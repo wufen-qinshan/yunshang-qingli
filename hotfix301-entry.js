@@ -1,0 +1,2 @@
+import './boot.js';
+for (const start of [()=>import('./portal.js'),()=>import('./console.js?v=300d'),()=>import('./hike.js'),()=>import('./live.js'),()=>import('./chat.js')]) start().catch(console.error);

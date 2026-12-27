@@ -3,7 +3,8 @@
 const saveData=new URLSearchParams(location.search).get('save')==='1'
 const [originalCore]=[[["campus.bin", 250276, "3f9e4e13df4e9671d6a9fca055cbcb6b4ed9052fd5ee9256f6508b7936044d63"], ["campus-01.bin", 250277, "1b1354e345b59cb268abc3e94e7731de6a7763018d6e0618f375bdf03aae4d66"], ["campus-02.bin", 250277, "2d22fce45fdd225cf39b6ec6d218f79f39e69467126c22d445797b526ed4060f"], ["campus-03.bin", 250277, "050d2c7b0583c5d365f47d302422556434d51c1ae6fe0863122f9fe5cf10eaaa"]]],extras={"atlas": [["ground-0.mesh", 466875, "4055d97b8b20a028145c206f6233f520d6f63553b56d00299855d735621120ea"], ["ground-1.mesh", 466875, "b8f25879ef2036b4859b47bc9382a0a03d7b77c75e5fb2e4a0bf7aecf1332e88"], ["ground-2.mesh", 466875, "d3eaf8e1bf393d1354b32bc65e5d31f939dcd9e4e41c78d2bd696ac9eb444e07"]], "walker": ["walker.mesh", 990583, "9a70c5e0b969ebfe671b48a1e09f264fc54a6483af32128b7cd52a81773844af"], "architecture": ["architecture.mesh", 622742, "6d831e9c55721ab14cb52fdaa2f66d791d6731fa2d05015959aaac71b9f1e1df"]}
 const compact={"walker":["eco180-walker-0.mesh",519600,"852773e9847ab49c7b48856282afe878426abe8ef2b9464eefa4ac1a7f8affb2"],"architecture":["eco180-architecture-0.mesh",226814,"387e782720ba47e523b896c12a4ed3ab36ce79d5f83900a9e6abddf068c03446"],"campus":[["eco180-campus-0.mesh",194945,"5b7ef4e247565279c02d2f766615edb157192beacce6103e1a4f3b22d6e3a8b7"],["eco180-campus-1.mesh",194945,"39c553ce5a21c1cd4bcfa26df737a91fd311abd12bd1c86bae9f1338173aec75"],["eco180-campus-2.mesh",194946,"3da918971928cf218f31da7a298db7c1f733a630fad957a7bdb8df95a6fdc62b"]]}
-const core=saveData?compact.campus:originalCore
+const core=saveData?[["hotfix301-campus-lite.mesh", 584836, "dac63064181eb495a74cdd15a8c8e8bb2ff9b584bb232523f8253af16aba30f8"]]:[["hotfix301-campus-full.mesh", 1001107, "e067ebe7aacb1bded8ae65eee5b88772edebecb94e207fbc6c57d6f50451843c"]]
+extras.atlas=[["hotfix301-ground.mesh", 1400625, "2a1d44aeee90ebe08c097094b2bad0cbc32b6c2a4e8030b6740b5667079db154"]]
 if(saveData)Object.assign(extras,{walker:compact.walker,architecture:compact.architecture})
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const cacheReady=Promise.race([Promise.resolve().then(()=>globalThis.caches?.open('qingli-3d-v16')).catch(()=>null),sleep(350)])
@@ -32,7 +33,7 @@ function read(spec,low=false,progress){
    let timer
    function active(){
     clearTimeout(timer)
-    timer=setTimeout(()=>controller.abort(),low?18000:9500)
+    timer=setTimeout(()=>controller.abort(),low?45000:35000)
     if(!low)window.campusLoading?.active()
    }
    active()
@@ -54,7 +55,7 @@ function read(spec,low=false,progress){
      data=bytes.buffer.slice(0,offset)
     }else{
      clearTimeout(timer)
-     timer=setTimeout(()=>controller.abort(),low?35000:25000)
+     timer=setTimeout(()=>controller.abort(),low?90000:75000)
      data=await r.arrayBuffer()
      progress?.(data.byteLength)
     }

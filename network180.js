@@ -5,7 +5,7 @@
   try{const m=localStorage.getItem(key);if(['auto','lite','full'].includes(m))return m}catch{}
   return 'auto'
  }
- const automatic=()=>!!navigator.connection?.saveData
+ const automatic=()=>{const c=navigator.connection;return !!(c?.saveData||/^(?:slow-2g|2g|3g)$/.test(c?.effectiveType||'')||matchMedia('(max-width: 720px) and (pointer: coarse)').matches)}
  function low(){
   const choice=mode()
   return choice==='lite'||(choice==='auto'&&automatic())

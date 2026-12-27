@@ -90,7 +90,7 @@ function trail300(phase){
 }
 
 function mode(real){
- if(real&&!$('photograph').getAttribute('src'))$('photograph').src='dusk150.jpg'
+ if(real&&!$('photograph').getAttribute('src'))$('photograph').src='photo301-dusk.jpg'
  stage.classList.toggle('photo',real)
  $('digital').setAttribute('aria-pressed',String(!real));$('real').setAttribute('aria-pressed',String(real))
  update()

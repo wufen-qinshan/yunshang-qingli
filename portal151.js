@@ -125,6 +125,8 @@
  const frame=$('scene210'),split=$('split210'),url=new URL(location.href)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  let index=0,ticket=0
+ const warmed=new Map()
+ function warm(i){if(warmed.has(i)||!panel.open)return;const img=new Image();img.fetchPriority='low';img.src=data[i].photo;warmed.set(i,img)}
  function reveal(){
   const value=Number(split.value)
   frame.style.setProperty('--split',value+'%')
@@ -160,13 +162,15 @@
    $('fetch210').hidden=false
    return
   }
-  pic.alt=st.name+' · 学校官网实景';pic.referrerPolicy='no-referrer';pic.src=st.photo
+  pic.alt=st.name+' · 学校官网实景';pic.referrerPolicy='no-referrer';pic.fetchPriority='high';pic.src=st.photo
   try{
    await Promise.all([pic.decode(),model.decode()])
    if(ticket!==current)return
    $('caption210').textContent=st.hint+' 实景来自学校官网，右图为原版 V300 三维运行画面。'
    frame.classList.remove('single')
    pic.hidden=false;split.disabled=false;split.value=50;reveal()
+   // Cache just the next station once the current photograph is visible.
+   setTimeout(()=>{if(ticket===current)warm((i+1)%data.length)},700)
   }catch{
    if(ticket!==current)return
    if(pic.naturalWidth){model.hidden=true;pic.hidden=false;split.value=100;reveal()}

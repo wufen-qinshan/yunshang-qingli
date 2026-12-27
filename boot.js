@@ -41,10 +41,10 @@ function monitor(){
   if(panel.hidden){clearInterval(watch);return}
   const elapsed=Math.round((Date.now()-started)/1000)
   if(elapsed>=5){
-   hint.textContent='已等待 '+elapsed+' 秒。可换画质重试，或先查看路线。'
+   hint.textContent='已等待 '+elapsed+' 秒，弱网仍在下载。可换画质或先查看路线。'
    retry.hidden=false;showRecovery()
   }
-  if(Date.now()-lastActive>=23000||elapsed>=90)fallback()
+  if(Date.now()-lastActive>=85000||elapsed>=240)fallback()
  },500)
 }
 window.campusLoading={update,active(){lastActive=Date.now()}}

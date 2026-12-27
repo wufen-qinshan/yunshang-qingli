@@ -69,7 +69,7 @@
   const src=$('lite').checked&&['p23','p33'].includes(id)?null:imgs[id]
   $('shot').hidden=!src
   if(src)$('shot').src=src;else $('shot').removeAttribute('src')
-  $('shot').alt=p.name+'模型示意'
+  $('shot').alt=p.name+'学校官网实景'
   const cut=cuts.find(c=>c.place===id)
   $('reel').hidden=!cut;$('reel').href='./?film='+(cut?.time??30)
   $('arrive').href='explore.html?place='+id+($('lite').checked?'&save=1':'&save=0')

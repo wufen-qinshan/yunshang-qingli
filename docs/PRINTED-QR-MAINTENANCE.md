@@ -7,3 +7,5 @@ esbuild hotfix301-entry.js --bundle --format=esm --target=es2022 --minify --outf
 The same original 3D models, route data and public guest limitations are retained. No account, WebSocket, or GPU server is deployed through this change.
 
 The comparison gallery additionally embeds small versions of all four real/model image pairs in its existing script, so switching displays the same source evidence without another HTTP request; high-resolution photographs upgrade in place.
+
+2026-12-27: The original 60-second 720p film remains byte-for-byte intact. The same timeline and sound were downsampled to 144p/240p/360p H.264 + AAC fast-start MP4 for weak connections; default is 240p with a timed 144p fallback, and user-selected 720p remains available. No content or music was added.

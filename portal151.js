@@ -3,70 +3,89 @@
  const $=id=>document.getElementById(id),modal=$('cinema'),v=$('film'),trigger=$('seeFilm'),jump=$('intoFrame')
 
  const chapters=[...document.querySelectorAll('#chapters button')]
- let pending=null,sequence=[],buffer
+ let pending=null,sequence=[],buffer,rescue,waiting=false,failed=false,attempt=0
  const shots=[0,11.25,22.5,30,38.5,51.5]
+ const files={144:'sky170-144p-qr.mp4',240:'sky170-240p-qr.mp4',360:'sky170-360p-qr.mp4',720:'sky170.mp4'}
+ const quality=$('filmQuality301'),retry=$('filmRetry301'),direct=$('filmOpen301')
+ let mode='auto',source='240'
+ const position=()=>Math.max(0,Math.min(59.95,pending??v.currentTime??0))
  function mark(t){
-  const i=Math.max(0,shots.findLastIndex(s=>s<=t))
+  let i=0,shot=null
+  shots.forEach((s,n)=>{if(s<=t)i=n})
   chapters.forEach((x,n)=>x.setAttribute('aria-pressed',String(n===i)))
   $('played170').style.transform='scaleX('+Math.min(1,t/60)+')'
-  const shot=sequence.filter(x=>x.time<=t).at(-1)
+  sequence.forEach(x=>{if(x.time<=t)shot=x})
   jump.hidden=!shot?.place
   if(!jump.hidden){
    const room=[12,13,14].includes(shot.n)
    jump.href='explore.html?place='+shot.place+(room?'&inside=1':shot.n===17?'&time=night':'')
-   jump.textContent='进入'+(room?'图书馆':Qingli69.core.place(shot.place).name)+' ↗'
+   jump.textContent='进入'+(room?'图书馆':window.Qingli69?.core?.place?.(shot.place)?.name||'场景')+' ↗'
   }
  }
  fetch('cuts170.json').then(r=>r.json()).then(list=>{sequence=list;mark(v.currentTime)}).catch(()=>{})
- function clearBuffer(){clearTimeout(buffer);$('network170').textContent=''}
- v.onwaiting=()=>{clearBuffer();buffer=setTimeout(()=>{if(modal.open&&v.readyState<3)$('network170').textContent='正在缓冲，可先打开下方四站路线。'},1500)}
- v.onplaying=clearBuffer
- v.onended=()=>{$('trail170').focus({preventScroll:true});$('network170').textContent='从正南门出发，走进片中的校园。'}
- const original='sky170.mp4'
- const mirror='https://yunshang-qingli.proudherb8.chatgpt.site/sky170.mp4'
- const sources=[...new Set([new URL(original,location.href).href,mirror])]
- const direct=modal.querySelector('a[download]')
- let source=0,attempt=0,failed=false
- function attach(i,t){
-  source=i;pending=t;failed=false
-  direct.href=sources[i]
-  direct.toggleAttribute('download',new URL(sources[i]).origin===location.origin)
-  v.src=sources[i];v.preload='auto'
-  mark(t)
+ function clearBuffer(){clearTimeout(buffer);clearTimeout(rescue);waiting=false;retry.hidden=true}
+ function message(text){$('network170').textContent=text}
+ function watchBuffer(){
+  if(waiting||!modal.open)return
+  waiting=true
+  buffer=setTimeout(()=>{if(modal.open&&v.readyState<3)message('正在加载 '+source+'p 短片… 弱网可选择更省流画质。')},700)
+  rescue=setTimeout(()=>{
+   if(!modal.open||v.readyState>=3)return
+   if(mode==='auto'&&source!=='144'){
+    const t=position();attach('144',t);message('网络很慢，已切换到 144p 省流版，继续原短片。');play()
+   }else{message('网络仍较慢，可以重试、选择更小画质或单独打开影片。');retry.hidden=false}
+  },24000)
+ }
+ function attach(level,t){
+  clearBuffer();source=level;pending=t;failed=false
+  direct.href=files[level]
+  v.preload='auto';v.src=files[level]
+  v.load();mark(t)
  }
  function play(){
   const id=++attempt
-  clearBuffer()
-  if(failed||!v.getAttribute('src'))attach(0,pending??0)
+  if(failed||!v.getAttribute('src'))attach(mode==='auto'?'240':mode,position())
   if(v.ended)v.currentTime=0
+  if(v.readyState<3)watchBuffer()
   const promise=v.play()
   promise?.catch(err=>{
    if(id!==attempt||!modal.open||!v.paused||err.name==='AbortError'||v.error)return
-   $('network170').textContent='请点播放器内的播放键继续。'
+   message('请点播放器内的播放键继续。')
   })
  }
- trigger.onclick=()=>{modal.showModal();play()}
+ trigger.onclick=()=>{if(!modal.open)modal.showModal();play()}
  $('closeFilm').onclick=()=>modal.close()
  modal.onclose=()=>{attempt++;clearBuffer();v.pause();trigger.focus({preventScroll:true})}
  v.ontimeupdate=()=>mark(v.currentTime)
+ v.onwaiting=watchBuffer
+ v.onstalled=watchBuffer
+ v.onplaying=()=>{clearBuffer();message(source==='144'?'省流画质正在播放，原始720p可在下方下载。':'')}
+ v.onended=()=>{clearBuffer();$('trail170').focus({preventScroll:true});message('从正南门出发，走进片中的校园。')}
  v.onerror=()=>{
-  clearBuffer()
-  const t=pending??v.currentTime
-  if(modal.open&&source+1<sources.length){
-   attach(source+1,t);play()
+  const t=position();clearBuffer()
+  if(modal.open&&mode==='auto'&&source!=='144'){
+   attach('144',t);message('已切换省流版，正在重试。');play()
   }else{
-   failed=true;pending=t
-   $('network170').textContent='视频暂时无法加载，点击章节重试，或直接打开影片。'
-   direct.textContent='打开影片 ↗'
+   failed=true;pending=t;message('视频暂时无法加载，可重试、切换画质或单独打开影片。');retry.hidden=false
   }
  }
  v.onloadedmetadata=()=>{
-  if(pending!==null)v.currentTime=pending
-  pending=null
+  if(pending!==null){
+   const t=pending;pending=null
+   if(Math.abs(v.currentTime-t)>.02)v.currentTime=t
+  }
  }
+ quality.onchange=()=>{
+  mode=quality.value
+  const t=position(),resume=!v.paused||failed
+  attach(mode==='auto'?'240':mode,t)
+  if(resume||modal.open)play()
+ }
+ retry.onclick=()=>{attach(source,position());play()}
  chapters.forEach((x,i)=>x.onclick=()=>{
-  const t=shots[i]+.05
+  const t=shots[i]+.025
   if(v.readyState&&!failed)v.currentTime=t
+  else if(failed)attach(source,t)
   else pending=t
   mark(t);play()
  })
@@ -75,8 +94,8 @@
  if(query.has('film')){
   const start=Number(query.get('film'))
   if(Number.isFinite(start)&&start>=0&&start<60){
-   modal.showModal();attach(0,start)
-   $('network170').textContent='已定位到所选场景，点播放继续。'
+   modal.showModal();attach('240',start)
+   message('已定位到所选场景，点播放继续。')
   }
  }
  if(location.hash==='#source300'||location.hash==='#routes'||location.hash==='#model'){

@@ -5,3 +5,5 @@ The original JS source remains in the repository. Rebuild the single public 3-D 
 esbuild hotfix301-entry.js --bundle --format=esm --target=es2022 --minify --outfile=hotfix301-public.js
 ```
 The same original 3D models, route data and public guest limitations are retained. No account, WebSocket, or GPU server is deployed through this change.
+
+The comparison gallery additionally embeds small versions of all four real/model image pairs in its existing script, so switching displays the same source evidence without another HTTP request; high-resolution photographs upgrade in place.

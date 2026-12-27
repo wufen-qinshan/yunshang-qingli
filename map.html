@@ -2,10 +2,19 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="application-name" content="qhit-campus">
-<script src="network180.js?v=300d"></script><title>三维校园 · 云上青理</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="routes.css"><link rel="stylesheet" href="lighting.css"><link rel="icon" href="data:,">
+<script src="network180.js?v=301qr"></script><script>/* Begin downloading the same V300 data while the renderer is arriving. */
+(()=>{const q=new URLSearchParams(location.search);if(q.get('inside')==='1')return;
+ const lite=q.get('save')==='1',map=location.pathname.endsWith('/map.html');
+ const core=lite?['hotfix301-campus-lite.mesh','dac63064181eb495a74cdd15a8c8e8bb2ff9b584bb232523f8253af16aba30f8']:['hotfix301-campus-full.mesh','e067ebe7aacb1bded8ae65eee5b88772edebecb94e207fbc6c57d6f50451843c'];
+ const walker=lite?['eco180-walker-0.mesh','852773e9847ab49c7b48856282afe878426abe8ef2b9464eefa4ac1a7f8affb2']:['walker.mesh','9a70c5e0b969ebfe671b48a1e09f264fc54a6483af32128b7cd52a81773844af'];
+ const arch=lite?['eco180-architecture-0.mesh','387e782720ba47e523b896c12a4ed3ab36ce79d5f83900a9e6abddf068c03446']:['architecture.mesh','6d831e9c55721ab14cb52fdaa2f66d791d6731fa2d05015959aaac71b9f1e1df'];
+ for(const [i,[file,hash]] of [core,...(map?[]:[walker]),arch].entries()){
+  const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.fetchPriority=i===0?'high':'auto';l.href=file+'?v='+hash;document.head.append(l);
+ }
+})()</script><title>三维校园 · 云上青理</title>
+<link rel="modulepreload" href="hotfix301-public.js?v=301parallel"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="routes.css"><link rel="stylesheet" href="lighting.css"><link rel="icon" href="data:,">
 
-<link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="console.css"><script type="module" src="console.js?v=300d"></script><link rel="modulepreload" href="boot.js?v=300d"><link rel="modulepreload" href="model.js"><link rel="modulepreload" href="vendor/three.module.js"><link rel="modulepreload" href="vendor/loaders/GLTFLoader.js"><link rel="modulepreload" href="lighting.js"><link rel="modulepreload" href="walk.js"><link rel="modulepreload" href="detail.js"><link rel="modulepreload" href="campus.js"><link rel="modulepreload" href="guide.js"><link rel="modulepreload" href="app.js"><link rel="modulepreload" href="planner.js"><link rel="modulepreload" href="vendor/OrbitControls.js"><style>
+<link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="console.css"><style>
         #loading:not([hidden]),#status:not([hidden]){z-index:18;display:grid;place-items:center;align-content:center;gap:0;pointer-events:auto}
         #status:not([hidden]){position:absolute;width:min(380px,93vw);padding:0;background:#0b283c;border:0;border-radius:20px;box-shadow:0 12px 50px #06203240}
         #loading:not([hidden]){background:radial-gradient(ellipse at 42% 72%,#205653,#0b3047 50%,#081d30)}
@@ -80,7 +89,7 @@
 <div id="status" role="status" class="panel"><section class="ql-wait"><strong>正在准备三维校园</strong><progress max="1" value=".04"></progress><small>若加载过慢，可切换到轻量地图。</small><div><a href="pocket.html">轻量地图</a><button type="button" hidden>重新加载</button></div></section></div>
 </main>
 <dialog><button id="dismiss" aria-label="关闭"><i data-i="x"></i></button><section id="body"></section></dialog>
-<script type="module" src="boot.js?v=300d"></script>
-<script type="module" src="chat.js"></script></body></html>
+<script type="module" src="hotfix301-public.js?v=301parallel"></script>
+</body></html>
 
 

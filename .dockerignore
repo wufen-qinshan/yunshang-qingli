@@ -1,0 +1,12 @@
+**/.git
+**/.venv
+**/.env*
+**/*.sqlite*
+**/*.db
+**/*.pem
+**/*.key
+**/__pycache__
+**/node_modules
+server/work
+server/data
+server/tools/v300.*

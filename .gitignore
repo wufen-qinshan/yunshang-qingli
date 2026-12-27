@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+.venv/
+*.sqlite*
+*.db
+*.log
+*.pem
+*.key
+server/data/
+server/work/
+server/tools/v300.zip
+server/tools/v300.sha256
+node_modules/

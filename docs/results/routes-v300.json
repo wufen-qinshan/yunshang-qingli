@@ -1,0 +1,18 @@
+{
+  "version": "云上青理 · V300 · 青海理工学院",
+  "points": 34,
+  "count": 1122,
+  "segments": 238,
+  "samples": 44688,
+  "detours": 1117,
+  "cuts": 5,
+  "worst": 0.497022695115902,
+  "shifted": 0,
+  "errors": [],
+  "mismatch": [],
+  "blocked": [],
+  "unsafe": [],
+  "asymmetric": [],
+  "timeDiff": [],
+  "badSteps": []
+}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校园活动 · 云上青理</title>
+<link rel="stylesheet" href="board.css"><link rel="icon" href="data:,"><script type="module" src="events.js"></script>
+<link rel="stylesheet" href="interface.css"></head>
+<body>
+<header><div class="frame"><a href="./"><img src="logo.png" alt="青海理工学院，回到首页"></a>
+<nav><a href="map.html">三维校园</a><a href="member.html">我的校园 ↗</a></nav></div></header>
+<main class="frame">
+<div class="mast">
+ <div><small>QHIT &nbsp; / &nbsp; CAMPUS EVENTS</small><h1>校园活动</h1></div>
+ <label class="departure">路线起点<select id="departure" aria-label="路线起点"></select></label>
+</div>
+<div class="tabs"><button id="upcoming" aria-pressed="true">近期活动</button><button id="mine" aria-pressed="false">我的报名</button><button id="reload">刷新</button></div>
+<div id="cards" aria-live="polite"></div>
+<p class="foot">学生作品 · 本机模拟报名，活动与名额仅供体验。时间均为北京时间。</p>
+</main>
+<template id="card"><article>
+ <div class="image"><span class="badge"></span><time></time></div>
+ <div class="copy"><h2></h2><a class="venue"></a><p class="detail"></p>
+ <div class="count"></div><progress></progress><div class="participate"><button></button><a class="route"></a></div></div>
+</article></template>
+<p id="status" role="status">正在读取活动…</p>
+</body></html>

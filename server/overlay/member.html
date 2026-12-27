@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的校园 · 云上青理</title><link rel="stylesheet" href="member.css"><link rel="icon" href="data:,">
+<script type="module" src="member.js"></script>
+<link rel="stylesheet" href="interface.css"></head>
+<body>
+<header><a href="./"><img src="logo.png" alt="青海理工学院，回到首页"></a>
+<a id="back" href="map.html">返回三维地图 ↗</a></header>
+<main>
+<section id="auth" hidden>
+ <div class="scenic"><div><small>QHIT &nbsp; / &nbsp; DIGITAL CAMPUS</small><h1>我的校园</h1><p>收藏常走的路线，和同学一起完善地图。</p></div></div>
+ <form id="credentials">
+  <h2 id="authTitle">登录云上青理</h2>
+  <p id="prompt">登录后可查看收藏和纠错进度。</p>
+  <label>邮箱<input type="email" id="email" required maxlength="254" placeholder="name@example.com" autocomplete="username"></label>
+  <label>密码<input type="password" id="password" required minlength="10" maxlength="128" placeholder="至少 10 个字符" autocomplete="current-password"></label>
+  <div id="verify" hidden><label>邮箱验证码<span class="row"><input id="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="6 位数字" autocomplete="one-time-code"><button type="button" id="sendCode">获取验证码</button></span></label></div>
+  <button class="primary" id="submit">登录</button>
+  <button type="button" id="switch">没有账号？注册新账号</button>
+  <small id="accountNotice">学生作品 · 账号仅保存在本机服务中。邮箱用作账号名，未验证归属。请勿使用学校统一认证密码。</small>
+ </form>
+</section>
+<section id="personal" hidden>
+ <div class="banner"><div><small>QHIT &nbsp; / &nbsp; MY CAMPUS</small><h1>我的校园</h1><span id="identity"></span></div><button id="logout">退出登录</button></div>
+ <div id="context" hidden>
+  <div class="row"><div><small id="type"></small><h2 id="target"></h2></div><button id="save" class="primary">加入收藏</button></div>
+  <details id="correction"><summary>提交地点纠错</summary>
+   <form id="propose">
+    <label>修改项<select id="field"><option value="desc">地点介绍</option><option value="name">地点名称</option></select></label>
+    <p id="before"></p><label>建议替换为<input id="value" required maxlength="120" placeholder="填写准确、完整的新内容，请勿包含个人信息"></label>
+    <button class="primary">提交审核</button>
+   </form>
+  </details>
+ </div>
+ <div class="tabs"><a href="explore.html?place=p29&amp;live=1">&#32852;&#26426;&#28459;&#28216; &#8599;</a><button id="favorites" aria-pressed="true">我的收藏</button><button id="edits" aria-pressed="false">纠错记录</button><a href="events.html?mine=1">我的活动 ↗</a></div>
+ <div id="items"></div>
+</section>
+<p id="status" role="status">正在读取账号…</p>
+</main>
+</body></html>

@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "引用时请同时注明实际使用的提交号。"
+title: "云上青理：三维校园漫游与路径导航"
+type: software
+authors:
+  - name: "wufen-qinshan"
+version: "V300"
+repository-code: "https://github.com/wufen-qinshan/yunshang-qingli"
+url: "https://wufen-qinshan.github.io/yunshang-qingli/visit.html"
+license: MIT

@@ -22,33 +22,66 @@
  v.onwaiting=()=>{clearBuffer();buffer=setTimeout(()=>{if(modal.open&&v.readyState<3)$('network170').textContent='正在缓冲，可先打开下方四站路线。'},1500)}
  v.onplaying=clearBuffer
  v.onended=()=>{$('trail170').focus({preventScroll:true});$('network170').textContent='从正南门出发，走进片中的校园。'}
- function play(){v.play().catch(()=>{if(modal.open&&v.paused)$('filmNote').textContent='请点播放器继续，或下载 MP4 观看。'})}
-
- trigger.onclick=()=>{modal.showModal();$('network170').textContent='原短片不随公网发布，可直接沿下方四站路线参观。'}
-
+ const original='sky170.mp4'
+ const mirror='https://yunshang-qingli.proudherb8.chatgpt.site/sky170.mp4'
+ const sources=[...new Set([new URL(original,location.href).href,mirror])]
+ const direct=modal.querySelector('a[download]')
+ let source=0,attempt=0,failed=false
+ function attach(i,t){
+  source=i;pending=t;failed=false
+  direct.href=sources[i]
+  direct.toggleAttribute('download',new URL(sources[i]).origin===location.origin)
+  v.src=sources[i];v.preload='auto'
+  mark(t)
+ }
+ function play(){
+  const id=++attempt
+  clearBuffer()
+  if(failed||!v.getAttribute('src'))attach(0,pending??0)
+  if(v.ended)v.currentTime=0
+  const promise=v.play()
+  promise?.catch(err=>{
+   if(id!==attempt||!modal.open||!v.paused||err.name==='AbortError'||v.error)return
+   $('network170').textContent='请点播放器内的播放键继续。'
+  })
+ }
+ trigger.onclick=()=>{modal.showModal();play()}
  $('closeFilm').onclick=()=>modal.close()
-
- modal.onclose=()=>{clearBuffer();v.pause();trigger.focus({preventScroll:true})}
-
+ modal.onclose=()=>{attempt++;clearBuffer();v.pause();trigger.focus({preventScroll:true})}
  v.ontimeupdate=()=>mark(v.currentTime)
-
- v.onerror=()=>{clearBuffer();$('network170').textContent='影片加载失败，可下载 MP4 或直接沿着镜头走。'}
-
- v.onloadedmetadata=()=>{if(pending!==null)v.currentTime=pending;pending=null}
-
- chapters.forEach((x,i)=>x.onclick=()=>{const t=shots[i]+.05;if(v.readyState)v.currentTime=t;else pending=t;mark(t);play()})
-
+ v.onerror=()=>{
+  clearBuffer()
+  const t=pending??v.currentTime
+  if(modal.open&&source+1<sources.length){
+   attach(source+1,t);play()
+  }else{
+   failed=true;pending=t
+   $('network170').textContent='视频暂时无法加载，点击章节重试，或直接打开影片。'
+   direct.textContent='打开影片 ↗'
+  }
+ }
+ v.onloadedmetadata=()=>{
+  if(pending!==null)v.currentTime=pending
+  pending=null
+ }
+ chapters.forEach((x,i)=>x.onclick=()=>{
+  const t=shots[i]+.05
+  if(v.readyState&&!failed)v.currentTime=t
+  else pending=t
+  mark(t);play()
+ })
  mark(0)
  const query=new URLSearchParams(location.search)
- if(false){
+ if(query.has('film')){
   const start=Number(query.get('film'))
   if(Number.isFinite(start)&&start>=0&&start<60){
-   modal.showModal();pending=start;v.src='sky170.mp4';v.preload='auto';v.load();mark(start)
+   modal.showModal();attach(0,start)
    $('network170').textContent='已定位到所选场景，点播放继续。'
   }
  }
-
-
+ if(location.hash==='#source300'||location.hash==='#routes'||location.hash==='#model'){
+  location.replace('https://yunshang-qingli.proudherb8.chatgpt.site/guide300/'+location.hash)
+ }
  addEventListener('pagehide',()=>v.pause())
 
  function stampCount(){try{$('stampsCount').textContent='已点亮 '+Object.keys(JSON.parse(localStorage.qlStamps151||'{}')).length+' / 34 处'}catch{}}

@@ -68,7 +68,7 @@ def create_app(folder,origin,invite=None,console_key=None,bundle=BUNDLE,hub_clas
             response.headers.update({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
                 'Cache-Control':'no-store' if request.path.startswith(('/api/','/native68/','/twin105/api/')) else 'no-cache',
                 'Permissions-Policy':'geolocation=(), microphone=(), camera=()',
-                'Content-Security-Policy':f"default-src 'self'; connect-src 'self' {ws_origin} data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.qhit.edu.cn; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"})
+                'Content-Security-Policy':f"default-src 'self'; connect-src 'self' {ws_origin} data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.qhit.edu.cn; media-src 'self' https://yunshang-qingli.proudherb8.chatgpt.site; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"})
         return response
 
     async def api(request):

@@ -95,7 +95,7 @@
  function reveal(){
   const value=Number(split.value)
   frame.style.setProperty('--split',value+'%')
-  split.setAttribute('aria-valuetext','模型示意 '+value+'%，模型 '+(100-value)+'%')
+  split.setAttribute('aria-valuetext','实景 '+value+'%，模型 '+(100-value)+'%')
   $('labelActual').hidden=value<25;$('labelModel').hidden=value>75
  }
  split.oninput=reveal
@@ -110,10 +110,11 @@
   const current=++ticket
   index=i;const st=data[i]
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
-  $('caption210').textContent=st.hint
+  $('caption210').textContent=st.hint+' 正从学校官网加载原图…'
+  $('source210').href=st.photo
   $('count210').textContent='0'+(i+1)+' / 04'
   setLink()
-  const lite=true
+  const lite=false
   frame.classList.add('single')
   pic.hidden=true;pic.removeAttribute('src')
   $('fetch210').hidden=true
@@ -122,20 +123,22 @@
   model.hidden=false
   if(!reduced.matches)model.animate([{opacity:.45,transform:'scale(1.025)'},{opacity:1,transform:'scale(1)'}],{duration:340,easing:'ease-out'})
   if(lite){
-   $('fetch210').textContent='载入模型示意 · '+st.size
-   $('fetch210').hidden=true
+   $('fetch210').textContent='载入实景 · '+st.size
+   $('fetch210').hidden=false
    return
   }
-  pic.alt=st.name+' · 模型示意';pic.src=st.photo
+  pic.alt=st.name+' · 学校官网实景';pic.referrerPolicy='no-referrer';pic.src=st.photo
   try{
    await Promise.all([pic.decode(),model.decode()])
    if(ticket!==current)return
+   $('caption210').textContent=st.hint+' 实景来自学校官网，右图为原版 V300 三维运行画面。'
    frame.classList.remove('single')
    pic.hidden=false;split.disabled=false;split.value=50;reveal()
   }catch{
    if(ticket!==current)return
    if(pic.naturalWidth){model.hidden=true;pic.hidden=false;split.value=100;reveal()}
-   $('fetch210').hidden=false;$('fetch210').textContent='重新加载模型示意'
+   $('caption210').textContent=st.hint+' 官网原图暂未加载，可直接打开原图或重试；右侧三维仍可使用。'
+   $('fetch210').hidden=false;$('fetch210').textContent='重新加载官网实景'
   }
  }
  $('fetch210').onclick=()=>show(index,true)

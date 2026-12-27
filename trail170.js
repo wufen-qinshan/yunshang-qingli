@@ -1,7 +1,7 @@
 (()=>{
  const $=id=>document.getElementById(id),core=Qingli69.core
  const base=['p29','p33','p22','p23'],key='ql.trail170'
- const imgs={p29:'gate150.jpg',p33:'axis152.jpg',p22:'roof150.jpg',p23:'arena170.jpg'}
+ const imgs={p29:'https://www.qhit.edu.cn/xyjs/kfrzxm.jpg',p33:'https://www.qhit.edu.cn/xyjs/xyjs2.jpg',p22:'https://www.qhit.edu.cn/xyjs/zhxszx3.JPG',p23:'https://www.qhit.edu.cn/xyjs/tyhdzx.jpg'}
  function read(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}}
  const saved=read(key)
  let order=Array.isArray(saved.order)&&saved.order.length===4&&new Set(saved.order).size===4&&saved.order.every(x=>base.includes(x))?saved.order:base.slice()

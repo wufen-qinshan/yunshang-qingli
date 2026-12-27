@@ -9,6 +9,8 @@ import {OrbitControls} from './vendor/OrbitControls.js'
 import {GLTFLoader} from './vendor/loaders/GLTFLoader.js'
 import {grove} from './grove.js'
 import {loadCampus,enrich} from './model.js'
+import {fastCore,fastDecor} from './map303-model.js'
+import placeData303 from './places.json'
 const $=s=>document.querySelector(s), el=id=>$('#'+id)
 const paths={
  walk:'M14 4a1.6 1.6 0 1 1-3.2 0A1.6 1.6 0 0 1 14 4M5 13l1-4 5-2 4 4 4 1M11 7l-1 7 5 3 1 5M10 14l-2 5-4 3',
@@ -35,18 +37,20 @@ const cats={教学:'#145fc6',生活:'#078a7f',运动:'#df612c',服务:'#8157c8',
 const map=el('map'), scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,1,6500)
 const v=(...args)=>new T.Vector3(...args),S=6237*.2/1650
 const pos=(p,y=0)=>v((p.x-825)*S,y,(p.y-760.5)*S)
+const economy303=new URLSearchParams(location.search).get('save')==='1'
 let renderer
-try{renderer=new T.WebGLRenderer({canvas:map,antialias:true,alpha:true})}
-catch(e){el('status').textContent='请开启浏览器硬件加速，再重新加载三维校园。';throw e}
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.55,Math.sqrt(2300000/(innerWidth*innerHeight))))
-renderer.shadowMap.enabled=true
+try{
+ renderer=new T.WebGLRenderer({canvas:map,antialias:!economy303,alpha:true,powerPreference:economy303?'low-power':'default'})
+}catch(e){throw new Error('WEBGL2_UNAVAILABLE: '+e.message)}
+renderer.setPixelRatio(Math.min(devicePixelRatio,economy303?1:1.55,Math.sqrt((economy303?720000:2300000)/(innerWidth*innerHeight))))
+renderer.shadowMap.enabled=!economy303
 renderer.shadowMap.type=T.PCFSoftShadowMap
 renderer.shadowMap.autoUpdate=false
 const ctrl=new OrbitControls(cam,map)
 ctrl.enableDamping=true;ctrl.dampingFactor=.12;ctrl.screenSpacePanning=false;ctrl.zoomToCursor=true
 ctrl.maxPolarAngle=1.28;ctrl.minZoom=.55;ctrl.maxZoom=23
 const sun=new T.DirectionalLight(0xfff6e0,2.28)
-sun.position.set(-720,1050,480);sun.castShadow=true
+sun.position.set(-720,1050,480);sun.castShadow=!economy303
 Object.assign(sun.shadow.camera,{left:-875,right:875,top:875,bottom:-875,near:50,far:2600})
 sun.shadow.camera.updateProjectionMatrix()
 sun.shadow.mapSize.setScalar(innerWidth>680?4096:2048)
@@ -286,39 +290,77 @@ map.onclick=e=>{
  if(!p)p=places.find(p=>{const q=pos(p),x=Math.abs(hit.point.x-q.x),z=Math.abs(hit.point.z-q.z);return ['p24','p25'].includes(p.id)?x<51&&z<91:photo&&x<27&&z<23})
  if(p)select(p);else if(current)stop()
 }
-async function init(){
- move(homeView(),0);animate(performance.now())
- const [gltf,poi,detail]=await Promise.all([loadCampus(new GLTFLoader()),fetch('./places.json').then(r=>r.json()),loadDetail(new GLTFLoader(),'architecture').catch(()=>null)])
- if(detail)detail.scene.traverse(o=>{
+function configure303(root,isCore){
+ root.traverse(o=>{
+  if(!o.isMesh)return
+  if(o.material.map&&isCore){
+   ground=o;modelMat=o.material;modelMat.map.anisotropy=Math.min(economy303?2:8,renderer.capabilities.getMaxAnisotropy())
+  }else{
+   o.castShadow=!economy303&&!o.name.includes("广场铺装")
+   const p=places.find(p=>o.name.startsWith(p.id+'_'))
+   if(p){p.mesh=o;if(p.id==='p29')p.h=32;o.material=o.material.clone()}
+  }
+  o.updateMatrix();o.matrixAutoUpdate=false;o.receiveShadow=!economy303&&!o.name.includes("广场铺装")
+ })
+}
+function detail303(detail){
+ if(!detail)return
+ detail.scene.traverse(o=>{
   if(!o.isMesh||!o.name.includes('广场铺装'))return
   o.material=o.material.clone()
   o.material.polygonOffset=true;o.material.polygonOffsetFactor=-2;o.material.polygonOffsetUnits=-3
  })
- if(detail)gltf.scene.add(detail.scene)
- campus=gltf.scene;places=poi
- campus.traverse(o=>{
-  if(!o.isMesh)return
-  if(o.material.map){
-   ground=o;modelMat=o.material;modelMat.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
-  }else{
-   o.castShadow=!o.name.includes("广场铺装")
-   const p=places.find(p=>o.name.startsWith(p.id+'_'))
-   if(p){p.mesh=o;if(p.id==='p29')p.h=32;o.material=o.material.clone()}
-  }
-  o.updateMatrix();o.matrixAutoUpdate=false;o.receiveShadow=!o.name.includes("广场铺装")
- })
- scene.add(campus)
- campus.traverse(o=>{if(o.isMesh&&o.name.startsWith('树阵_'))o.visible=false})
- grove(scene,campus,null,renderer,true)(825,760.5,0,0,0)
- createLighting({campus,scene,sun,ambient,renderer,onChange:()=>{dirty=true}})
+ configure303(detail.scene,false);campus.add(detail.scene);dirty=true
+}
+function background303(){
+ const label=document.getElementById('map303Detail')
+ const update=s=>{if(label)label.textContent=s}
+ async function load(){
+  update('原版核心已显示 · 正在补载建筑细节')
+  const results=await Promise.allSettled([fastDecor(new GLTFLoader()),loadDetail(new GLTFLoader(),'architecture')])
+  for(const r of results)if(r.status==='fulfilled')detail303(r.value)
+  try{
+   campus.traverse(o=>{if(o.isMesh&&o.name.startsWith('树阵_'))o.visible=false})
+   grove(scene,campus,null,renderer,true)(825,760.5,0,0,0)
+   createLighting({campus,scene,sun,ambient,renderer,onChange:()=>{dirty=true}})
+  }catch(e){console.warn('Optional map detail',e)}
+  document.documentElement.dataset.scenery=results.every(r=>r.status==='fulfilled')?'economy':'economy-core'
+  update(results.every(r=>r.status==='fulfilled')?'省流 · 原版细节已补齐':'省流 · 部分细节未载入')
+  dirty=true
+ }
+ requestAnimationFrame(()=>requestAnimationFrame(load))
+}
+async function init(){
+ move(homeView(),0);animate(performance.now())
+ let gltf,detail
+ if(economy303){
+  gltf=await fastCore(new GLTFLoader())
+  // Match the original daytime lighting for the first true model frame; the
+  // interactive light controller and decorative geometry arrive afterwards.
+  ambient.color.setHex(0xe8f4ff);ambient.groundColor.setHex(0xd1d9f4);ambient.intensity=1.63
+  sun.color.setHex(0xffebd0);sun.intensity=2.76
+ }else{
+  ;[gltf,detail]=await Promise.all([loadCampus(new GLTFLoader()),loadDetail(new GLTFLoader(),'architecture').catch(()=>null)])
+ }
+ campus=gltf.scene;places=placeData303
+ configure303(campus,true);scene.add(campus)
+ if(!economy303){
+  detail303(detail)
+  campus.traverse(o=>{if(o.isMesh&&o.name.startsWith('树阵_'))o.visible=false})
+  grove(scene,campus,null,renderer,true)(825,760.5,0,0,0)
+  createLighting({campus,scene,sun,ambient,renderer,onChange:()=>{dirty=true}})
+ }
  modelMat=ground.material
  renderer.shadowMap.needsUpdate=true
  places.forEach(addPlace);measureLabels();planner.init(places)
- el('status').hidden=true;dirty=true
- enrich(new GLTFLoader(),campus,()=>{renderer.shadowMap.needsUpdate=true;dirty=true})
+ // Render first; a hidden loader is evidence of a real, drawn Three.js frame.
+ renderer.render(scene,cam);dirty=true
+ document.documentElement.dataset.map303Drawn=String(renderer.info.render.triangles)
+ el('status').hidden=true
+ if(economy303){document.documentElement.dataset.scenery='economy-core';background303()}
+ else enrich(new GLTFLoader(),campus,()=>{renderer.shadowMap.needsUpdate=true;dirty=true})
  const params=new URLSearchParams(location.search)
  const target=places.find(p=>p.id===params.get('place'))
-
  if(params.has('from')&&params.has('to'))planner.open(params.get('from'),params.get('to'),params.get('via'))
  else if(params.has('route'))planner.open()
  else if(params.has('tour'))visit(Math.min(trip.length-1,Math.max(0,(parseInt(params.get('tour'))||1)-1)))

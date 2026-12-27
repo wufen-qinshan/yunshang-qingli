@@ -5,7 +5,8 @@
   try{const m=localStorage.getItem(key);if(['auto','lite','full'].includes(m))return m}catch{}
   return 'auto'
  }
- const automatic=()=>{const c=navigator.connection;return !!(c?.saveData||/^(?:slow-2g|2g|3g)$/.test(c?.effectiveType||'')||matchMedia('(max-width: 720px) and (pointer: coarse)').matches)}
+ const mobile=()=>matchMedia('(max-width:720px)').matches||!!navigator.userAgentData?.mobile;
+ const automatic=()=>{const c=navigator.connection;return !!(c?.saveData||/^(?:slow-2g|2g|3g)$/.test(c?.effectiveType||'')||mobile())}
  function low(){
   const choice=mode()
   return choice==='lite'||(choice==='auto'&&automatic())
@@ -24,7 +25,7 @@
   return cache.get(file)
  }
  function chosen(){try{return localStorage.getItem(key)!=null}catch{return false}}
- window.net180={mode,low,set,load,chosen}
+ window.net180={mode,low,set,load,chosen,mobile}
  addEventListener('DOMContentLoaded',()=>{
   const select=document.querySelector('#bandwidth180')
   if(!select)return
@@ -32,7 +33,9 @@
   function sync(){
    select.value=mode()
    const active=low()
-   enter.href='explore.html?place=p29'+(active?'&save=1':'')
+   const overview=mobile()
+   enter.href=(overview?'map.html':'explore.html')+'?place=p29'+(active?'&save=1':'')
+   if(enter.firstChild?.nodeType===3)enter.firstChild.nodeValue=overview?'三维校园总览 ':'进入校园 '
    document.querySelector('#netHint180').textContent=(active?'省流 · 基础纹理':'完整 · 高清地表与建筑')+'，短片点击后加载'
   }
   select.onchange=()=>{
@@ -41,5 +44,6 @@
   }
   sync();addEventListener('pageshow',sync);addEventListener('storage',sync)
   navigator.connection?.addEventListener?.('change',sync)
+  matchMedia('(max-width:720px)').addEventListener?.('change',sync)
  })
 })()

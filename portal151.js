@@ -158,7 +158,11 @@
   const station=data[index]
   const params=new URLSearchParams({place:station.id,time:$('period210').value})
   if(window.net180?.low())params.set('save','1')
-  $('visitStop').href='explore.html?'+params
+  const mobile=window.net180?.mobile?.(),walk='explore.html?'+params,overview='map.html?'+params
+  $('visitStop').href=mobile?overview:walk
+  $('visitStop').textContent=mobile?'三维查看此处 →':'进入此处 →'
+  const alt=$('galleryAlternate301')
+  if(alt){alt.href=mobile?walk:overview;alt.textContent=mobile?'第一人称步行漫游（需加载人物与更多细节）':'先看三维校园总览（无需加载漫游人物）'}
  }
  $('period210').onchange=setLink
  async function show(i,request=false){
@@ -218,7 +222,7 @@
  let restore300=null
  function open(i){restore300=document.activeElement;$('directory').close();panel.showModal();show(i);
   if(!navigator.connection?.saveData&&!document.getElementById('warmScene301')){
-    const l=document.createElement('link');l.id='warmScene301';l.rel='prefetch';l.as='script';l.href='hotfix301-public.js?v=301parallel';document.head.append(l)
+    const l=document.createElement('link');l.id='warmScene301';l.rel='prefetch';l.as='script';l.href=window.net180?.mobile?.()?'hotfix303-map.js?v=303map':'hotfix301-public.js?v=301parallel';document.head.append(l)
   }
  }
  window.compare250=id=>{const i=data.findIndex(x=>x.id===id);if(i>=0)open(i)}

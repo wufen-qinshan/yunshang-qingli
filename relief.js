@@ -90,7 +90,11 @@ function trail300(phase){
 }
 
 function mode(real){
- if(real&&!$('photograph').getAttribute('src'))$('photograph').src='photo301-dusk.jpg'
+ if(real&&!$('photograph').getAttribute('src')){
+  const photo=$('photograph')
+  photo.addEventListener('error',()=>{if(!photo.src.endsWith('photo301-dusk.jpg'))photo.src='photo301-dusk.jpg'},{once:true})
+  photo.src=window.net180?.low()?'photo301-dusk.jpg':'dusk150.jpg'
+ }
  stage.classList.toggle('photo',real)
  $('digital').setAttribute('aria-pressed',String(!real));$('real').setAttribute('aria-pressed',String(real))
  update()

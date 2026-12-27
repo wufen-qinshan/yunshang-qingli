@@ -1,5 +1,5 @@
 # V300 printed QR maintenance (2026-12-27)
-The printed `visit.html` address is unchanged. The immutable paper source e15e201 remains available, and this is an in-place network compatibility maintenance, not a new model or experiment. The original school photographs and model chunks are retained. The gallery uses resized progressive JPEG versions of the same source photographs; the original school links remain. Campus full, economy and atlas files are exact byte concatenations of their existing chunks. Mobile/slow auto mode initially selects the existing economy scene; users may select full resources in the menu or via the loading retry link. The complete desktop scene and route controls stay available.
+The printed `visit.html` address is unchanged. The paper-v300 snapshot f7b487f and the e15e201 maintenance revision remain available, and this is an in-place network compatibility maintenance, not a new model or experiment. The original school photographs and model chunks are retained. The gallery displays inline previews, then loads original local photographs when bandwidth allows. Smaller JPEGs remain available for data saving and recovery. Campus full, economy and atlas files are exact byte concatenations of their existing chunks. Auto mode selects the economy scene with Save-Data or reported 2G/3G connections. Screen width alone no longer changes the scene; users may select full resources in the menu or via the loading retry link. The complete desktop scene and route controls stay available.
 The original JS source remains in the repository. Rebuild the single public 3-D entry with official esbuild 0.25.12:
 ```
 esbuild hotfix301-entry.js --bundle --format=esm --target=es2022 --minify --outfile=hotfix301-public.js
@@ -18,3 +18,11 @@ Rebuild dedicated map and walking bundles using esbuild 0.25.12:
 esbuild map303-boot.js --bundle --format=esm --target=es2022 --minify --outfile=hotfix303-map.js
 esbuild hotfix303-walk-entry.js --bundle --format=esm --target=es2022 --minify --outfile=hotfix303-drive.js
 ```
+
+## Maintenance after the 303 driving fixes
+
+The campus entrance and the 24-seat text rooms share only the selected origin and destination. The Worker is separate from the QR host. See [service boundaries](../cloud/README.md).
+
+Automatic film selection uses 720p for forced full mode or a reported downlink of at least 6 Mbps on a regular connection, 360p on other regular mobile networks, and 144p or 240p with data saving. The player retains manual quality selection, direct download and fallback. For chapter tests use a host with HTTP Range support such as the Python server built with server/build.py.
+
+For the full-quality regression test, server/tests/parity300.py explicitly selects full mode and waits for each original campus photograph to replace its inline preview. It checks both desktop and mobile-sized views. This does not measure physical phone performance.

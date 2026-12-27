@@ -19,8 +19,10 @@ def verify(base, width):
         page.locator('#'+id).evaluate('im=>im.decode()')
         assert page.locator('#'+id).evaluate("im=>im.naturalWidth")==w
     go('visit.html')
+    page.evaluate("window.net180.set('full')")
+    page.reload(wait_until='domcontentloaded')
     page.locator('#real').click()
-    decoded('photograph',1280)
+    decoded('photograph',1920)
     page.wait_for_timeout(850)
     assert page.locator('#photograph').evaluate('im=>+getComputedStyle(im).opacity')>.9
     page.locator('#nightSky').click()
@@ -30,8 +32,9 @@ def verify(base, width):
     print('night, orbit, digital',width,flush=True)
     page.locator('#more').click()
     page.locator('#photoWalk').click()
-    for i,w in enumerate([720,1280,720,1280]):
+    for i,w in enumerate([720,3840,720,2802]):
         page.locator('#gallery152 nav button').nth(i).click()
+        page.wait_for_function("id=>document.querySelector('#stopPhoto').getAttribute('src')===window.stations210[id].original",arg=i)
         decoded('stopPhoto',w)
         page.locator('#stopPhoto').wait_for(state='visible')
     print('four stations',width,flush=True)

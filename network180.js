@@ -6,7 +6,7 @@
   return 'auto'
  }
  const mobile=()=>matchMedia('(max-width:720px)').matches||!!navigator.userAgentData?.mobile;
- const automatic=()=>{const c=navigator.connection;return !!(c?.saveData||/^(?:slow-2g|2g|3g)$/.test(c?.effectiveType||'')||mobile())}
+ const automatic=()=>{const c=navigator.connection;return !!(c?.saveData||/^(?:slow-2g|2g|3g)$/.test(c?.effectiveType||''))}
  function low(){
   const choice=mode()
   return choice==='lite'||(choice==='auto'&&automatic())
@@ -25,7 +25,13 @@
   return cache.get(file)
  }
  function chosen(){try{return localStorage.getItem(key)!=null}catch{return false}}
- window.net180={mode,low,set,load,chosen,mobile}
+ function filmQuality(){
+  if(mode()==='full')return '720'
+  const c=navigator.connection
+  if(low())return c?.saveData||/2g$/.test(c?.effectiveType||'')?'144':'240'
+  return (c?.downlink>=6 || (!mobile()&&!c?.downlink))?'720':'360'
+ }
+ window.net180={mode,low,set,load,chosen,mobile,filmQuality}
  addEventListener('DOMContentLoaded',()=>{
   const select=document.querySelector('#bandwidth180')
   if(!select)return

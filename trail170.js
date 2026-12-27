@@ -1,7 +1,7 @@
 (()=>{
  const $=id=>document.getElementById(id),core=Qingli69.core
  const base=['p29','p33','p22','p23'],key='ql.trail170'
- const imgs={p29:'https://www.qhit.edu.cn/xyjs/kfrzxm.jpg',p33:'https://www.qhit.edu.cn/xyjs/xyjs2.jpg',p22:'https://www.qhit.edu.cn/xyjs/zhxszx3.JPG',p23:'https://www.qhit.edu.cn/xyjs/tyhdzx.jpg'}
+ const imgs={p29:'gate150.jpg',p33:'axis152.jpg',p22:'roof150.jpg',p23:'arena170.jpg'}
  function read(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}}
  const saved=read(key)
  let order=Array.isArray(saved.order)&&saved.order.length===4&&new Set(saved.order).size===4&&saved.order.every(x=>base.includes(x))?saved.order:base.slice()
@@ -69,7 +69,7 @@
   const src=$('lite').checked&&['p23','p33'].includes(id)?null:imgs[id]
   $('shot').hidden=!src
   if(src)$('shot').src=src;else $('shot').removeAttribute('src')
-  $('shot').alt=p.name+'学校官网实景'
+  $('shot').alt=p.name+'实景'
   const cut=cuts.find(c=>c.place===id)
   $('reel').hidden=!cut;$('reel').href='./?film='+(cut?.time??30)
   $('arrive').href='explore.html?place='+id+($('lite').checked?'&save=1':'&save=0')

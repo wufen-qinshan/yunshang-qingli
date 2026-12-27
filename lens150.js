@@ -51,7 +51,7 @@ function compare(on){
  $('compare').textContent=on?'收起实景':'对照实景'
  if(on){
   play(false)
-  $('reference').querySelector('img').src=site[0]==='p29'?'https://www.qhit.edu.cn/xyjs/kfrzxm.jpg':dusk?'https://www.qhit.edu.cn/xyjs/zhxszx.JPG':'https://www.qhit.edu.cn/xyjs/zhxszx3.JPG'
+  $('reference').querySelector('img').src=site[0]==='p29'?'gate150.jpg':dusk?'pool150.jpg':'roof150.jpg'
   $('split').value=50;$('reference').style.setProperty('--crop','50%')
  }
 }

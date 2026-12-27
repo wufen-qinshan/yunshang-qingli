@@ -143,8 +143,8 @@
   const current=++ticket
   index=i;const st=data[i]
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
-  $('caption210').textContent=st.hint+' 正从学校官网加载原图…'
-  $('source210').href=st.photo
+  $('caption210').textContent=st.hint+' 正在加载校园实景…'
+  $('source210').href=['https://www.qhit.edu.cn/xyjs/kfrzxm.jpg','https://www.qhit.edu.cn/xyjs/xyjs2.jpg','https://www.qhit.edu.cn/xyjs/zhxszx3.JPG','https://www.qhit.edu.cn/xyjs/tyhdzx.jpg'][i]
   $('count210').textContent='0'+(i+1)+' / 04'
   setLink()
   const lite=false
@@ -170,8 +170,8 @@
   }catch{
    if(ticket!==current)return
    if(pic.naturalWidth){model.hidden=true;pic.hidden=false;split.value=100;reveal()}
-   $('caption210').textContent=st.hint+' 官网原图暂未加载，可直接打开原图或重试；右侧三维仍可使用。'
-   $('fetch210').hidden=false;$('fetch210').textContent='重新加载官网实景'
+   $('caption210').textContent=st.hint+' 照片暂未加载，可查看学校官网或重试。'
+   $('fetch210').hidden=false;$('fetch210').textContent='重新加载实景'
   }
  }
  $('fetch210').onclick=()=>show(index,true)

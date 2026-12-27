@@ -90,7 +90,7 @@ function trail300(phase){
 }
 
 function mode(real){
- if(real&&!$('photograph').getAttribute('src')){const img=$('photograph');img.referrerPolicy='no-referrer';img.onerror=()=>{img.onerror=null;img.src='scenes/hall.webp';document.querySelector('.locator').lastChild.textContent='官网照片加载失败 · 校园概念画'};img.src='https://www.qhit.edu.cn/xyjs/jbyj.jpg'}
+ if(real&&!$('photograph').getAttribute('src'))$('photograph').src='dusk150.jpg'
  stage.classList.toggle('photo',real)
  $('digital').setAttribute('aria-pressed',String(!real));$('real').setAttribute('aria-pressed',String(real))
  update()
@@ -382,7 +382,6 @@ const sky=document.querySelector('#observatory canvas'),ctx=sky.getContext('2d')
 let active=true,clock=0,frame=0
 function choose(name){
  stage.classList.toggle('orbit',name==='orbit')
- if(name==='orbit'){const img=document.querySelector('#dial img');if(img.dataset.photo){img.referrerPolicy='no-referrer';img.onerror=()=>{img.onerror=null;img.src='view210-p22.jpg'};img.src=img.dataset.photo;delete img.dataset.photo}}
  $('nightSky').setAttribute('aria-pressed',String(name==='orbit'))
  document.querySelector('.locator').lastChild.textContent={orbit:'智慧学术中心',real:'校园暮色',digital:'四站实景'}[name]
  mode(name==='real')

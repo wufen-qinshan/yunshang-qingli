@@ -1,3 +1,4 @@
+import {footSpeed,walkTime} from './pace300.js'
 import './stations210.js'
 import {park as createArtPark} from './park152.js'
 import {stamp} from './pass151.js'
@@ -18,7 +19,7 @@ import {installPerf70} from './perf70.js';
 import {createQuality} from './quality.js'
 import {snapshotButton} from './portrait.js'
 import {student,follow} from './student.js'
-import {interior,indoors} from './rooms.js'
+import {interior,indoors} from './rooms.js?v=300d'
 import {gardens51} from './gardens51.js'
 import {grove} from './grove.js'
 import {meadow} from './meadow.js'
@@ -302,7 +303,7 @@ async function start(){
   let prev=performance.now()
   function indoorFrame(now){
    if(!release)return
-   inside.tick(clamp((now-prev)/1000,0,.1),...controls(),third,dirty)
+   inside.tick(walkTime(now-prev),...controls(),third,dirty)
    prev=now;dirty=false;requestAnimationFrame(indoorFrame)
   }
   indoorFrame(prev)
@@ -713,7 +714,7 @@ async function start(){
   if(!ride.mode&&Math.hypot(a,b)>.08){
    featured=null
    if(running)pause()
-   const ds=dt*(keys.has('ShiftLeft')||keys.has('ShiftRight')?3.55:1.48)/unit/Math.max(1,Math.hypot(a,b))
+   const ds=dt*footSpeed(keys.has('ShiftLeft')||keys.has('ShiftRight'))/unit/Math.max(1,Math.hypot(a,b))
    const u=x+(Math.sin(yaw)*a+Math.cos(yaw)*b)*ds,v=y+(Math.sin(yaw)*b-Math.cos(yaw)*a)*ds
    if(canWalk(terrain,u,y))x=u
    if(canWalk(terrain,x,v))y=v
@@ -752,24 +753,30 @@ async function start(){
   }
  }
  let last=performance.now(),shadowY=Infinity,treeX=Infinity,treeY=Infinity
+ document.addEventListener('visibilitychange',()=>{last=performance.now();keys.clear();stick.onlostpointercapture()})
  function tick(now){
   requestAnimationFrame(tick)
-  const elapsed=now-last,dt=clamp(elapsed/1000,0,.1);last=now
+  const elapsed=now-last,footDt=walkTime(elapsed),dt=clamp(elapsed/1000,0,.1);last=now
   if(clock.step(dt))dirty=true
   quality.sample(elapsed,!inside.active&&!!(motorGame?.moving||running||joy!==null||keys.size||drag))
   if(inside.active){
    geo77.update({inside:true,now})
    quest106?.invalidate('进入室内，挑战结束。')
    motion106?.update({inside:true})
-   inside.tick(dt,...(motorGame?motorGame.indoor():controls()),third,dirty);dirty=false;return
+   inside.tick(footDt,...(motorGame?motorGame.indoor():controls()),third,dirty);dirty=false;return
   }
   if(!lean&&!document.documentElement.classList.contains("quiet27"))dome.material.uniforms.drift.value+=dt*.003
   if(climate(now,lean)||showers(now,lean))dirty=true
   const prevX=x,prevY=y
   if(motorGame){
-   const current=motorGame.step(dt)
+   const current=motorGame.step(dt,footDt)
    x=current.x;y=current.y;facing=yaw=current.a;dirty=true
-  }else if(!window.challenge27?.locked())advance(dt)
+  }else if(!window.challenge27?.locked()){
+   // Divide long walking frames into short collision checks. Vehicle integration stays independent.
+   const travel=ride.mode?dt:footDt
+   const count=Math.max(1,Math.ceil(travel/.04))
+   for(let i=0;i<count;i++)advance(travel/count)
+  }
   const moved=Math.hypot(x-prevX,y-prevY)*unit
   if(window.challenge27?.frame(now,x,y,yaw,moved))dirty=true
   if(motorGame)facing=yaw
@@ -778,7 +785,8 @@ async function start(){
   else if(facing===null||running)facing=yaw
   geo77.update({x,y,heading:facing??yaw,mode:motorGame?(el('road43')?.dataset.mode==='drive'?'驾驶':el('road43')?.dataset.mode==='transfer'?'上下车':'步行'):ride.mode?'骑行':'步行',route:route?{name:find(route.to)?.name||'目的地',remaining:Math.max(0,route.meters-distance)}:null,now})
   const qMode=motorGame?(el('road43')?.dataset.mode==='drive'?'drive':'walk'):ride.mode?'bike':'walk'
-  const qSpeed=qMode==='drive'?(Number(el('road43')?.dataset.driveSpeed)||0):dt>0?moved/dt:0
+  const actorDt=qMode==='walk'?footDt:dt
+  const qSpeed=qMode==='drive'?(Number(el('road43')?.dataset.driveSpeed)||0):actorDt>0?moved/actorDt:0
   motion106?.update({x,y,heading:facing??yaw,now,dt,speed:qSpeed,kind:qMode})
   quest106?.update({x,y,heading:yaw,now,dt,speed:qSpeed,kind:qMode,eligible:!route&&!window.racing27&&!running&&!args.has('wind')&&!args.has('race')&&(!motorGame||args.get('line')!=='1'),paused:document.hidden||!!document.querySelector('dialog[open]')})
   if(examining&&!document.documentElement.classList.contains('quiet27')&&now-lastRest>32){dirty=true;lastRest=now}
@@ -797,7 +805,7 @@ async function start(){
   if(motorGame)motorGame.render(dt,moved)
   else{
   if(examining)walker.watch(true,spin-Math.PI-facing,tilt-(closeUp?.065:.18))
-  settling=actor.pose(dt,moved,facing,false,(lean&&!examining)||document.documentElement.classList.contains('quiet27')?0:now/1000,ride.mode,ride.lift)
+  settling=actor.pose(actorDt,moved,facing,false,(lean&&!examining)||document.documentElement.classList.contains('quiet27')?0:now/1000,ride.mode,ride.lift)
   const viewAngle=ride.mode&&third&&!window.racing27?(sideView?1.95:.86*(1-T.MathUtils.smoothstep(ride.speed,0,3))):0
   orbit=T.MathUtils.damp(orbit,viewAngle,8,dt)
   if(Math.abs(orbit-viewAngle)>.002)dirty=true
@@ -806,7 +814,7 @@ async function start(){
   el('enter').disabled=ride.lift>0
   set('sideView',sideView?'跟随':'侧拍')
   const chase=third&&!examining&&!sideView&&!window.racing27&&!document.documentElement.classList.contains('wide41')
-  const targetSpeed=chase&&!document.documentElement.classList.contains('quiet27')?T.MathUtils.smoothstep(Math.max(ride.speed,moved/Math.max(.001,dt)),1.6,10.4):0
+  const targetSpeed=chase&&!document.documentElement.classList.contains('quiet27')?T.MathUtils.smoothstep(Math.max(ride.speed,moved/Math.max(.001,actorDt)),1.6,10.4):0
   chaseSpeed=T.MathUtils.damp(chaseSpeed,targetSpeed,6,dt)
   if(Math.abs(chaseSpeed-targetSpeed)<.008)chaseSpeed=targetSpeed
   else dirty=true
@@ -900,7 +908,7 @@ async function start(){
   history.replaceState(null,'','explore.html?place='+spawn.id)
  }
  if(args.get('drive')==='1'&&!route&&!['game','wind','friends','race','inside','portrait'].some(k=>args.has(k))){
-  const {motor}=await import('./motor.js')
+  const {motor}=await import('./motor.js?v=300d')
   motorGame=motor({scene,cam,terrain,actor,
    venues:places.filter(p=>indoors(p.id)).map(p=>({...p,door:coords(p)})),
    goInside:p=>{nearDoor=p;enter()},

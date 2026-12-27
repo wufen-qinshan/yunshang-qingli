@@ -1,3 +1,4 @@
+import {footSpeed} from './pace300.js'
 import * as T from './vendor/three.module.js'
 import {student,follow,defaults} from './student.js'
 
@@ -403,13 +404,16 @@ export function interior(renderer,cam,leave){
    const fit=2*Math.atan(.48/cam.aspect)*180/Math.PI
    const fov=seat?Math.min(112,Math.max(51,fit)):cam.aspect<1?79:64
    if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix();dirty=true}
-   const step=dt*1.38/Math.max(1,Math.hypot(a,b))
+   const length=dt*(footSpeed()*1.38/1.48),parts=Math.max(1,Math.ceil(length/.13))
+   const step=length/parts/Math.max(1,Math.hypot(a,b))
    if(!seat){
     yaw+=turn*dt*1.85
+    for(let part=0;part<parts;part++){
     const u=x+(Math.sin(yaw)*a+Math.cos(yaw)*b)*step,v=z+(Math.sin(yaw)*b-Math.cos(yaw)*a)*step
     const clear=(u,v)=>room.can(u,v)&&!seats.some(([px,pz])=>Math.hypot(u-px,v-pz)<.49)
     if(clear(u,z))x=u
     if(clear(x,v))z=v
+    }
     if(kind==='hall'&&z< -room.end+1.25&&Math.abs(x)<1.13){open(doorFor(place.id,floor));return}
    }
    let next=null

@@ -81,7 +81,6 @@ async function ask(q){
    render({answer:'按刚才的模拟路线重新计算。',tools:['context.resolve','route.plan'],action:lastRoute},'多轮会话');return
   }
   let result,mode='本地检索'
-  try{const response=await fetch('/api/coach67',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,current:current.value,useModel:$('useModel').checked})});if(response.ok&&response.headers.get('Content-Type')?.includes('application/json')){result=await response.json();mode='服务端知识检索'}}catch{}
   if(!result)result=answerLocal(records,q,current.value)
   if(result.tools?.includes('model.rerank'))mode='已配置模型辅助检索';else if(result.tools?.includes('model.fallback'))mode='模型不可用 · 本地回退'
   if(result.action?.kind==='nearby'){const rules=[[/自习|复习|学习/,'study'],[/机房|计算机|上机/,'computer'],[/食堂|吃饭|餐厅/,'dining'],[/图书馆|借书/,'library'],[/篮球|羽毛球|体育馆/,'court'],[/医院|医务/,'clinic'],[/超市|买东西/,'market']];result.action.facility=rules.find(([re])=>re.test(q))?.[1]}
@@ -114,4 +113,3 @@ $('reset').onclick=()=>{history=[];lastRoute=null;log.replaceChildren(node('p','
 addEventListener('storage',e=>{if(e.key?.startsWith('qingli.mission67'))drawTasks()})
 Promise.all([read('places'),read('knowledge67')]).then(([p,k])=>{places=p;records=k;for(const place of p){const option=node('option',place.name);option.value=place.id;current.append(option)}const id=new URLSearchParams(location.search).get('current');current.value=find(id)?id:'p29';$('engine').textContent='检索与工具已就绪';drawTasks()}).catch(e=>{$('engine').textContent='数据未载入';bubble(e.message)})
 
-fetch('/api/coach67-status').then(r=>r.ok?r.json():null).then(x=>{if(x?.modelAvailable)$('modelOpt').hidden=false}).catch(()=>{})

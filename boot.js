@@ -62,4 +62,4 @@ const direct=!map&&new URLSearchParams(location.search).get('inside')==='1'
 if(direct)update('正在准备房间',.18)
 else import('./model.js').then(m=>m.preloadOutdoor()).catch(()=>{})
 ;(map||document.getElementById('view')).addEventListener('webglcontextlost',fallback)
-import(map?'./app.js':'./explore.js').then(m=>m.ready).catch(fallback)
+import(map?'./app.js':'./explore.js?v=300d').then(m=>m.ready).catch(fallback)

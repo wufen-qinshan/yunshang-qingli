@@ -5,7 +5,7 @@
   try{const m=localStorage.getItem(key);if(['auto','lite','full'].includes(m))return m}catch{}
   return 'auto'
  }
- const automatic=()=>!!navigator.connection?.saveData||['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType)
+ const automatic=()=>!!navigator.connection?.saveData
  function low(){
   const choice=mode()
   return choice==='lite'||(choice==='auto'&&automatic())
@@ -14,7 +14,7 @@
   try{localStorage.setItem(key,m);return true}catch{return false}
  }
  const url=new URL(location.href),params=url.searchParams
- if(/\/(explore|map)\.html$/.test(url.pathname)&&!params.has('save')&&!params.has('hd')&&low()){
+ if(/\/(explore|map)(?:\.html)?$/.test(url.pathname)&&!params.has('save')&&!params.has('hd')&&low()){
   params.set('save','1')
   try{history.replaceState(history.state,'',url)}catch{}
  }
@@ -33,7 +33,7 @@
    select.value=mode()
    const active=low()
    enter.href='explore.html?place=p29'+(active?'&save=1':'')
-   document.querySelector('#netHint180').textContent=(active?'省流 · 首次漫游约 1.8 MB':'完整 · 首次漫游约 4.5 MB')+'，不含短片'
+   document.querySelector('#netHint180').textContent=(active?'省流 · 基础纹理':'完整 · 高清地表与建筑')+'，短片点击后加载'
   }
   select.onchange=()=>{
    if(set(select.value))sync()

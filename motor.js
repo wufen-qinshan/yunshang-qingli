@@ -1,3 +1,4 @@
+import {footSpeed} from './pace300.js'
 import * as T from './vendor/three.module.js'
 import {canWalk,unit,elevation} from './terrain.js'
 import {steering62,trails62} from './drive62.js'
@@ -362,7 +363,8 @@ export function motor({scene,cam,terrain,actor,beam,controls,release,venues,goIn
   $(id).classList.toggle('pressed',active)
   return Number(active)
  }
- function step(dt){
+ function step(dt,footDt=dt){
+  if(document.hidden||document.querySelector('dialog[open]'))footDt=0
   if(document.hidden||document.querySelector('dialog[open]'))dt=0
   clock+=dt
   const [a,b]=controls()
@@ -404,12 +406,15 @@ export function motor({scene,cam,terrain,actor,beam,controls,release,venues,goIn
    if(impact>1.5){message(busContact?'与接驳车接触 · 请退让':'有障碍，请调整方向');ping('tick')}
    if(!drag&&(Math.abs(car.v)>.08||cabin))pan=T.MathUtils.damp(pan,0,5,dt)
   }else if(!driving&&!['caught','result'].includes(police.phase)){
-   foot.a+=turn*dt*2.35
-   pace54=T.MathUtils.damp(pace54,gas*((held.has('ShiftLeft')||held.has('ShiftRight')||pads.has('gas48'))?3.55:1.48),gas?9:18,dt)
+   foot.a+=turn*footDt*2.35
+   pace54=T.MathUtils.damp(pace54,gas*footSpeed(held.has('ShiftLeft')||held.has('ShiftRight')||pads.has('gas48')),gas?9:18,footDt)
    if(Math.abs(pace54)<.04)pace54=0
-   const dest=offset(foot,0,pace54*dt)
+   const parts=Math.max(1,Math.ceil(Math.abs(pace54)*footDt/.13))
+   for(let part=0;part<parts;part++){
+   const dest=offset(foot,0,pace54*footDt/parts)
    const u=dest.x-car.x,v=dest.y-car.y,c=Math.cos(car.a),s=Math.sin(car.a)
    if(!shuttles.blocks(dest,true)&&canWalk(terrain,dest.x,dest.y)&&(Math.abs(u*c+v*s)*unit>1.28||Math.abs(u*s-v*c)*unit>2.34))Object.assign(foot,dest)
+   }
   }
   const chasing=['search','chase'].includes(police.phase)
   if(!peaceful)police.update(dt,clock,p,driving,damage)

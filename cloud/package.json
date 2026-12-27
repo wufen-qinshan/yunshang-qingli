@@ -1,0 +1,10 @@
+{
+  "name": "qingli-together",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/assemble.mjs",
+    "test": "node scripts/test.mjs",
+    "start": "node scripts/preview.mjs"
+  }
+}

@@ -13,3 +13,8 @@ server/work/
 server/tools/v300.zip
 server/tools/v300.sha256
 node_modules/
+
+/cloud/src/base.webp
+/cloud/src/network.json
+/cloud/worker/
+/cloud/dist/

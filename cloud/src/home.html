@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b282e"><title>青理同行 · 云上青理</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f3ed;color:#17373a;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}a{color:inherit;text-decoration:none}button,select,input,a{font:inherit;color:inherit}button,a,select{cursor:pointer}button{background:transparent;border:0;padding:0}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d99a39;outline-offset:3px}
+header,main{max-width:1260px;margin:auto;width:92%}header,nav,.row,.controls,.pair,.bubble,.meters{display:flex;align-items:center;gap:14px}header{justify-content:space-between;height:78px;border-bottom:1px solid #153f411f}.logo{font-weight:750;letter-spacing:.16em;font-size:19px;display:flex;gap:10px;align-items:center}nav{font-size:14px}.login{border-bottom:1px solid currentColor}
+main{display:grid;grid-template-columns:1.4fr 1fr;gap:clamp(24px,4vw,64px);align-items:start;padding:32px 0 56px}
+figure{margin:0;position:sticky;top:20px;border-radius:18px;background:radial-gradient(ellipse at center,#174947,#09242d);overflow:hidden;color:#e8f5ec;min-width:0}
+figcaption{position:absolute;inset:23px 26px auto;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#a3cebf;letter-spacing:2px}
+#atlas{width:100%;max-height:62vh;display:block;margin-top:46px}.meters{align-items:baseline;gap:9px;border-top:1px solid #ffffff24;margin:0 5%;padding:12px 0 18px;color:#bcd6d0}.meters b{font:500 clamp(27px,3.5vw,46px)/1.1 system-ui;color:white;font-variant-numeric:tabular-nums}.meters span{margin-left:auto;font-size:12px}
+aside{min-width:0}.tag{color:#407373;font-size:11px;letter-spacing:.2em;font-weight:700}h1{font-size:clamp(30px,3.1vw,46px);letter-spacing:.05em;line-height:1.22;margin:9px 0 18px}h2{font-size:19px;margin:0}.muted,small{color:#536c6c;font-size:13px}p{margin:8px 0 14px}
+.pair{gap:10px;margin:18px 0 13px;align-items:stretch}.fields{flex:1;min-width:0}label{display:flex;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid #cad3ce}label span{font-size:13px;color:#587574}select{min-width:0;flex:1;border:0;background:transparent;padding:8px 2px;font-weight:600;max-width:100%}#swap{width:40px;font-size:22px}
+.controls{gap:8px;flex-wrap:wrap}.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid #acbfba;padding:9px 14px;font-size:14px;font-weight:600;transition:background .16s,transform .18s}.btn:active{transform:scale(.97)}.btn:hover{background:#dfe9df}.primary{background:#086157;border-color:#086157;color:white;flex:1}.primary:hover{background:#124740}
+section,details{border-top:1px solid #becdc6;padding:17px 0 0;margin-top:18px}summary{cursor:pointer;font-weight:600}ol{margin:12px 0;padding-left:24px}li{padding:4px}li span{float:right;font-variant-numeric:tabular-nums}.row{justify-content:space-between}.item{padding:10px 0;border-bottom:1px solid #d2ddd5;flex-wrap:wrap;gap:4px}.item button:first-child{text-align:left;flex:1;min-width:140px}.link{color:#086157;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+[hidden]{display:none!important}#status{min-height:1.6em;color:#8b470c;margin:10px 0 0}#log{max-height:310px;overflow-y:auto;margin:12px 0}article{padding:8px 10px;background:#fff;border-radius:8px;margin:7px 0;overflow-wrap:anywhere}article.mine{background:#d9eadf}article small{display:flex;gap:10px;justify-content:space-between}article p{margin:3px 0}.bubble input,#copyField{flex:1;min-width:0;width:100%;background:#fff;padding:10px;border:1px solid #bacac4;border-radius:8px}.bubble button{flex:none}#copyField{margin-top:10px}.danger{color:#a03d28}
+@media(max-width:810px){header{height:62px}.logo{font-size:16px}nav{font-size:13px;gap:10px}main{display:flex;flex-direction:column;gap:18px;padding:16px 0 34px}figure{width:100%;position:relative;top:0}#atlas{height:clamp(182px,31svh,350px);margin-top:29px}figcaption{inset:12px 15px auto;font-size:10px}.meters{padding:9px 0}.meters b{font-size:23px}aside{width:100%}.tag{display:none}h1{font-size:28px;margin:1px 0 10px}.pair{margin:9px 0 16px}.btn{padding:8px 11px}section,details{margin-top:12px;padding-top:12px}}
+</style></head><body>
+<header><a class="logo" href="./"><svg viewBox="0 0 42 32" width="40" fill="none" stroke="#086157" stroke-width="3"><path d="M2 27 17 4l14 23H2Zm14 0L29 9l11 18H16Z"/></svg>青理同行</a><nav><a id="back">回到校园 ↗</a><a id="login" target="_top" class="login">登录</a></nav></header>
+<main><figure><figcaption><span>青海理工学院　/　步行路网</span><span>北 ↑</span></figcaption>
+<svg id="atlas" viewBox="-50 -40 1760 1650" role="img" aria-label="校园路线示意图">
+<defs><pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" stroke="#9fc9b4" stroke-opacity=".09" stroke-width="3" fill="none"/></pattern></defs>
+<rect x="-60" y="-60" width="1850" height="1750" fill="url(#grid)"/>
+<path d="M13 80 340 10 509 50 1050 180 1640 325 1640 1500 305 1470 13 80" fill="#23574e" fill-opacity=".36" stroke="#85b59d" stroke-width="3" stroke-dasharray="11 15"/>
+<image href="data:image/webp;base64,MAP_IMAGE" x="0" y="0" width="1650" height="1521" opacity=".54"/><g id="roads" stroke="#dbe7d9" stroke-opacity=".59" stroke-width="8" fill="none" stroke-linejoin="round"></g>
+<g id="spots"></g><g id="line"></g></svg>
+<div class="meters"><b id="meters">—</b>米<b id="minutes">—</b>分钟<span>模型估算</span></div></figure>
+<aside><div class="tag">QINGLI　 /　 CAMPUS WALKS</div><h1>一起走校园</h1>
+<div class="pair"><div class="fields"><label><span>起点</span><select id="src"></select></label><label><span>终点</span><select id="dst"></select></label></div><button id="swap" aria-label="交换起终点">⇅</button></div>
+<div class="controls"><a class="btn primary" id="walk">三维带路 ↗</a><button class="btn" id="save">云收藏</button><button class="btn" id="share">分享路线</button></div>
+<p role="status" id="status"></p><input id="copyField" aria-label="复制链接" hidden readonly>
+<details><summary id="stepsTitle">分段指引</summary><ol id="steps"></ol></details>
+<section id="lobby"><div class="row"><h2>约同学出发</h2><button class="btn" id="create">创建同行房间</button></div><p class="muted">登录后发起邀请，分享同一条路线，在房间里约定集合时间。限 24 人，24 小时后失效。</p></section>
+<section id="invitation" hidden><h2>收到同行邀请</h2><p class="muted">加入后显示房间编号，其他成员能读到你的发言。只把链接分享给同行者。</p><button class="btn primary" id="join">加入同行</button>　<button id="ignore" class="link">忽略邀请</button></section>
+<section id="room" hidden><div class="row"><h2 id="roomTitle">同行房间</h2><button class="btn" id="invite">复制邀请</button></div><p id="roomSub" class="muted"></p><div id="log" role="log" aria-live="polite"></div>
+<form class="bubble"><input id="text" required maxlength="140" autocomplete="off" placeholder="说说在哪里集合…" aria-label="同行消息"><button class="btn primary">发送</button></form>
+<p class="muted">约每 5 秒刷新，保留最近 100 条，显示最新 50 条。请勿发送真实位置或联系方式。</p>
+<div class="row"><button class="link" id="exit">返回路线选择</button><button id="close" class="link danger" hidden>结束房间</button></div></section>
+<section><h2>我的行程</h2><div id="personal"></div><p id="notice" class="muted">可匿名查看路线。使用 ChatGPT 登录后，可跨设备读取收藏和同行房间。此处不保存邮箱、密码或真实轨迹。</p></section></aside></main>
+<script>/*CLIENT*/</script></body></html>

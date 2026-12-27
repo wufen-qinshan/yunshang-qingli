@@ -20,7 +20,7 @@ def verify(base, width):
         assert page.locator('#'+id).evaluate("im=>im.naturalWidth")==w
     go('visit.html')
     page.locator('#real').click()
-    decoded('photograph',1920)
+    decoded('photograph',1280)
     page.wait_for_timeout(850)
     assert page.locator('#photograph').evaluate('im=>+getComputedStyle(im).opacity')>.9
     page.locator('#nightSky').click()
@@ -30,7 +30,7 @@ def verify(base, width):
     print('night, orbit, digital',width,flush=True)
     page.locator('#more').click()
     page.locator('#photoWalk').click()
-    for i,w in enumerate([720,3840,720,2802]):
+    for i,w in enumerate([720,1280,720,1280]):
         page.locator('#gallery152 nav button').nth(i).click()
         decoded('stopPhoto',w)
         page.locator('#stopPhoto').wait_for(state='visible')

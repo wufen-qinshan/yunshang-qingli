@@ -9,6 +9,19 @@ ROOT = BASE.parent
 BUNDLE = BASE / 'tools/v300.zip'
 
 
+def connected_page(name, data):
+    # Public bundles embed the guest version of live.js. Load the overlay modules instead.
+    walk = name == 'explore.html'
+    bundle = 'hotfix303-drive.js?v=303drive' if walk else 'hotfix303-map.js?v=303map2'
+    html = data.decode().replace('<script defer src="together300.js?v=1"></script>', '')
+    tag = '<script type="module"' + (' id="bootstrap290"' if walk else '') + ' src="' + bundle + '"></script>'
+    if tag not in html:
+        raise ValueError(f'Check connected entry for {name}')
+    modules = ['portal', 'console', 'hike', 'live', 'chat'] if walk else ['console', 'chat']
+    entry = ''.join(f'<script type="module" src="{m}.js"></script>' for m in modules)
+    return html.replace(tag, entry + tag).replace(bundle, 'boot.js').encode()
+
+
 def build():
     files = json.loads((BASE / 'web-files.json').read_text('utf8'))
     if len(files) != len(set(files)):
@@ -27,6 +40,10 @@ def build():
             if name in ('index.html', 'visit.html'):
                 data = (data.decode().replace('账号与设备连接（本机版）','账号与设备连接')
                         .replace('离线模式，本公网版本仅保留本地收藏。','离线模式，登录后跨端同步。').encode())
+            if name in ('explore.html', 'map.html'):
+                data = connected_page(name, data)
+            if name == 'portal151.js':
+                data = data.replace(b'hotfix303-map.js?v=303map2', b'boot.js').replace(b'hotfix303-drive.js?v=303drive', b'boot.js')
             if name == 'shared69.js':
                 data = data.replace('公开静态站不支持这些服务。正式公网服务器尚未开通。'.encode(), b'')
             out.writestr(ZipInfo(name, (2026,1,1,0,0,0)), data, compress_type=ZIP_DEFLATED)

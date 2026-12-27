@@ -1,0 +1,1 @@
+export const geo75=Object.freeze({"epsg":4543,"pixelMetres":0.2,"raster":[6237,5748],"latitude":36.7484466,"longitude":101.734959,"gridNorthAzimuth":-0.157894,"inverseForwardResidualM":8e-07,"timeZoneHours":8});

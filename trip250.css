@@ -1,0 +1,71 @@
+#assistant{max-width:930px}
+#assistant>.card{padding:18px 22px;margin-top:12px}
+#assistant h1{margin-bottom:4px}
+#assistantStatus{margin:7px 0 14px}
+.setup250,.tripMeta,.tripTools,.tripMore,.choices250,.memory250{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#assistant .setup250 label{margin:0;font-size:14px}
+#assistant .setup250 select{width:auto;flex:1;min-width:110px;margin:0;padding:8px 12px;height:43px}
+#examples{margin:12px 0;gap:7px}
+#ask,#ask input{margin:0}
+#assistant .mini{font-size:13px}
+#assistant .memory250{margin:10px 0;min-height:32px}
+#active250{font-size:14px;color:#155b65;margin-right:auto;flex:1 0 35%}
+#messages article{margin:0 0 14px}
+#messages article h2{font-size:19px;margin:4px 0 8px}
+#messages :is(.trip250,.choices250) :is(a,button){margin:0}
+#messages .tripMeta{gap:12px;color:#477084;font-size:14px}
+.tripMeta strong{font-size:26px;font-weight:750;color:#0f5062;letter-spacing:-.04em}
+.tripMeta a{margin-left:auto!important}
+.atlas250{margin:14px 0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.atlas250 canvas{width:100%;height:100%;max-height:240px;min-height:130px;object-fit:contain;background:#102e43;border-radius:12px;align-self:center}
+.legs250{display:flex;flex-direction:column;gap:6px;justify-content:center}
+.leg250{text-align:left;background:#f2f6f9;border-radius:10px;padding:11px 14px;line-height:1.5;font-size:15px;border-left:4px solid transparent}
+.leg250[aria-pressed=true]{background:#dcf6ef;color:#00514b;border-color:#009083}
+.leg250 span,.data250{display:block;font-size:13px;color:#4e6879}
+#messages .trip250 details{margin:15px 0;padding:12px 0;border-block:1px solid #dce7ee}
+.trip250 summary{cursor:pointer;color:#245b77;font-size:14px}
+.step250{width:100%;padding:10px 0;border-bottom:1px solid #ebf0f4;text-align:left;font-size:14px}
+.step250:hover,.leg250:hover{background:#e4f1f6}
+.data250{margin-top:12px}
+.ok250,.late250{font-weight:650;margin-top:10px;color:#007762}
+.late250{color:#ae3c0f}
+.choices250 button{min-height:44px}
+#assistant :is(button,a,summary):focus-visible{outline:3px solid #1477be;outline-offset:2px}
+@media(max-width:660px){
+ #assistant>.card,#assistant #messages .card{padding:14px}
+ #assistant h1{font-size:26px}
+ #assistant .setup250 label{font-size:13px}
+ #assistant .setup250 button{width:100%}
+ #examples{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:3px}
+ #examples button{flex:none}
+ #active250:not(:empty){flex-basis:100%}
+ #messages .atlas250{grid-template-columns:1fr;gap:8px}
+ .atlas250 canvas{height:auto;max-height:178px}
+ .leg250{padding:8px;font-size:14px}
+ #messages .tripMeta a{margin-left:0!important}
+ .tripTools :is(button,a){font-size:14px;padding:10px}
+ .memory250{justify-content:flex-end}
+ #messages .choices250{display:grid;grid-template-columns:1fr}
+ #messages .choices250 button{text-align:left}
+}
+#ask{scroll-margin-top:92px}
+#map250{font-size:14px;line-height:1.45}
+@media(max-width:660px){
+ #examples{flex-wrap:wrap;overflow:visible}
+ #examples button{flex:auto}
+ #examples button:nth-child(n+4){display:none}
+ .tripTools>*,.choices250 button,.leg250{min-height:44px}
+ .tripTools{gap:6px}
+}
+
+#journeys290{margin:13px 0;color:#194d62;font-size:14px}
+#journeys290 summary{cursor:pointer;padding:8px 0;min-height:36px}
+#count290{color:#527085;margin-inline-start:7px}
+.journey290{display:flex;align-items:center;gap:10px;margin-bottom:5px;border-radius:12px;background:white;padding:10px 14px}
+.open290{text-align:left;flex:1;line-height:1.65;min-height:46px}
+.open290 span{display:block;color:#536c81;font-size:13px}
+#saved290 .mini{min-height:42px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .journey290{transition:box-shadow .2s,background .2s}
+ .journey290:hover,.journey290:focus-within{background:#f7fffe;box-shadow:inset 3px 0 #16867c,0 4px 16px #1236480b}
+}

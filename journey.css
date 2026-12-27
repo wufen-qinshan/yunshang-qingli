@@ -1,0 +1,24 @@
+#windPanel{width:min(440px,93vw);max-height:91dvh;padding:clamp(20px,4vw,32px);border:0;border-top:5px solid #ffbd42;color:#fff4d8;background:#092839f7;box-shadow:0 20px 70px #001c2ab3;font:1rem/1.7 system-ui;text-align:left;user-select:text}
+#windPanel::backdrop{background:#02172466}
+#windPanel small{color:#92eadd;font-size:.9rem;letter-spacing:.07em}
+#windPanel h2{color:#ffcb60;font:italic 1000 2.1rem/1.15 system-ui;margin:.6rem 0}
+#windPanel div{display:flex;flex-wrap:wrap;gap:8px;margin-top:1.4rem}
+#windPanel :is(a,button){border:0;border-radius:4px;box-shadow:none;background:#20485d;color:white;font:650 .94rem/1 system-ui;height:46px;padding:0 16px}
+#windPanel div>:first-child,#windPanel :is(a,button):hover{background:#ffcb60;color:#082234}
+#windHud{position:absolute;z-index:3;top:15px;left:50%;transform:translateX(-50%);background:#072537f2;display:flex;gap:18px;padding:10px 19px;min-height:60px;color:#fffbeb;text-align:left;box-shadow:0 5px 15px #02182533;white-space:nowrap;border-radius:6px;overflow:hidden}
+#windHud i{color:#ffbd42;font:900 1.8rem/1 system-ui}
+#windHud strong{font:800 1.3rem/1.1 Consolas,monospace;color:#ffce70}
+#windHud em{font-style:normal}
+#windHud small{display:block;color:#86efea;font-size:.84rem}
+#windHud u{position:absolute;bottom:0;height:3px;left:0;background:#ffbc46}
+.windRun #missions27{visibility:hidden}
+@media(max-width:900px){#windHud{top:calc(60px + env(safe-area-inset-top));padding:7px 12px;gap:12px;font-size:.87rem}}
+@media(max-height:520px) and (orientation:landscape){#windHud{top:8px;font-size:.8rem;min-height:46px;gap:8px;padding:5px 10px}#windHud strong{font-size:1rem}.windRun #pals27 span{display:none}}
+#windDash{position:fixed;z-index:3;bottom:22px;right:204px;min-width:108px;padding:0 12px;height:40px;border-radius:6px;color:white;font:700 .94rem system-ui;touch-action:manipulation;background:linear-gradient(to right,#64ffdc var(--energy),#33566b var(--energy)) left bottom/100% 4px no-repeat,#07384be8}
+#windDash small{font-size:.77rem;color:#c5f6ef}
+#windDash:disabled{color:#c6dbdb}
+.surge #windDash{background:#ffbc46;color:#082234}
+.surge #windDash small{color:#082234}
+@media(max-width:900px),(pointer:coarse){#windDash{bottom:18px;right:78px;min-width:74px;height:46px}#windDash small{display:none}}
+@media(max-height:520px) and (orientation:landscape){#windDash{bottom:12px;right:78px}}
+@media(prefers-reduced-motion:no-preference){html:not(.quiet27) .surge:before{content:'';position:fixed;z-index:1;pointer-events:none;inset:0;background:repeating-conic-gradient(from 25deg,#fef6b959 0deg .28deg,transparent .36deg 11deg,#bcf8ff66 11deg 11.2deg,transparent 11.3deg 17deg);mask-image:radial-gradient(ellipse,transparent 57%,black 87%);animation:windRush .4s ease-out infinite}@keyframes windRush{to{transform:scale(1.16);opacity:.2}}}

@@ -1,0 +1,188 @@
+/* Route view. The line follows the same projection as the campus model. */
+#routeTrace{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.trail{animation:march 1.3s linear infinite}
+@keyframes march{to{stroke-dashoffset:-24}}
+@media(prefers-reduced-motion:reduce){.trail{animation:none}}
+.routePoint{position:absolute;display:flex;align-items:center;white-space:nowrap;gap:6px;padding:5px 11px 5px 5px;background:#fff;border-radius:9px;color:#0b2844;font-weight:600;box-shadow:0 3px 12px #102b4944;font-size:13px;transform:translate(calc(-50% + var(--shift)),calc(-100% - 12px));--color:#03866e}
+.routePoint.below{transform:translate(calc(-50% + var(--shift)),12px)}
+#endPoint{--color:#d84829}
+.routePoint strong{background:var(--color);color:#fff;font-size:12px;line-height:22px;width:22px;border-radius:6px;text-align:center}
+.routePoint:after{content:"";position:absolute;left:calc(50% - var(--shift));bottom:-12px;transform:translate(-50%,50%);width:12px;height:12px;border-radius:50%;background:var(--color);border:3px solid white;box-shadow:0 0 0 1px #143b7133,0 1px 4px #07172f55}
+.routePoint.below:after{bottom:auto;top:-12px;transform:translate(-50%,-50%)}
+#planner{position:absolute;top:var(--edge);left:var(--edge);width:clamp(295px,25vw,360px);overflow:auto;max-height:calc(100% - 100px - var(--edge));scrollbar-width:thin;padding:0 19px 15px;overscroll-behavior:contain}
+.planHead{display:flex;align-items:center;gap:9px;color:#fff;background:linear-gradient(105deg,#082a4d,#074368);padding:14px 19px;margin:0 -19px 16px}
+.planHead>i{color:#78edff}
+.planHead h2{font-size:17px;letter-spacing:.06em;margin:0}
+#exitRoute{width:30px;height:30px;border-radius:50%;margin-left:auto;background:#ffffff1c}
+#exitRoute:hover{color:#8af7ff}
+.planFields{background:#f1f6fa;border:1px solid #dce8f0;display:flex;align-items:center;padding:0 6px 0 12px;border-radius:10px}
+.planFields>div{flex:1}
+.planFields label{display:flex;align-items:center;gap:8px;font-size:14px}
+.planFields label+label{border-top:1px solid #d9e5f0}
+.planFields label span{font-size:12px;font-weight:600;color:#00765f}
+.planFields label+label span{color:#c63e20}
+.planFields select{font:inherit;color:inherit;background:none;flex:1;border:none;padding:11px 0;cursor:pointer;font-weight:500}
+#swap{border-radius:50%;width:34px;height:34px;margin:0 4px 0 12px;color:#0759a6;background:#fff;box-shadow:0 2px 5px #1c3d6b1a}
+#swap:hover{background:#d6ecff}
+.stats{display:flex;justify-content:space-between;align-items:center;padding:16px 0 12px;font-size:13px}
+.stats b{font:600 23px/1 "Bahnschrift","Microsoft YaHei",sans-serif;color:#0d4984}
+.stats span{margin:0 10px;border-left:1px solid #b5c9da}
+#fitPath{font-weight:500;gap:4px;color:#075da8}
+#fitPath svg,#directions svg,#goEnd svg{width:16px}
+#directions{border-top:1px solid #e3edf4}
+summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:11px 0;font-size:14px}
+#directions[open] summary i{transform:rotate(180deg)}
+#directions p,.notice{font-size:11px;line-height:1.6;color:#556e84;margin:9px 0 0}
+#steps{list-style:none;padding:0 0 0 9px;margin:4px 0;max-height:24vh;overflow:auto;scrollbar-width:thin}
+#steps li{display:flex;justify-content:space-between;margin-left:1px;padding:0 10px 13px 14px;border-left:1px dashed #94b1cb;position:relative;font-size:13px}
+#steps li:before{content:"";width:7px;height:7px;border-radius:50%;background:#3284d7;position:absolute;left:-4px;top:6px}
+#steps li span{color:#647b8f}
+#goEnd{width:100%;color:#fff;background:#093c63;font-size:14px;padding:9px 0;border-radius:8px;margin-top:6px}
+#goEnd:hover{background:#105881}
+#same{margin:13px 0 3px;color:#ac3b25}
+#actions button{font-size:13px;padding:9px 6px;flex:1;white-space:nowrap}
+#routes:disabled{opacity:.6}
+@media(min-width:901px) and (max-width:1210px){nav{gap:2vw;left:55%}nav button,nav .back{font-size:14px}#brand{width:185px}}
+@media(max-width:900px){#official{display:none}nav{position:static;transform:none;gap:14px}}
+@media(max-width:680px){
+ #about{display:none}
+ #planner{width:calc(100% - 24px);top:auto;bottom:12px;max-height:calc(100% - 32px);z-index:4;padding:0 14px 10px}
+ .planHead{margin:0 -14px 10px;padding:8px 14px}.planHead h2{font-size:15px}
+ .planFields select{padding:7px 0}.stats{padding:11px 0 8px}.stats b{font-size:20px}
+ #plannerInfo{display:grid;grid-template-columns:1fr auto;align-items:center}
+ .stats{grid-column:1/-1}
+ #directions{border:none}
+ #directions[open]{grid-column:1/-1}
+ #directions[open]+button{display:none}
+ #goEnd{font-size:13px;margin-top:0;padding:5px 12px}
+ #directions summary{gap:10px;justify-content:start;font-size:13px;padding:7px 0}
+ .notice{margin-top:5px;font-size:10px}
+ .routing #layers{top:12px;bottom:auto}.routing footer,.routing #tags,.routing #full{display:none}
+ .routing .tools button{height:32px}
+ .routePoint{font-size:11px;gap:4px;padding:4px 8px 4px 4px}
+ .routePoint strong{font-size:11px;line-height:19px;width:19px}
+}
+@media(max-width:680px) and (max-height:655px){
+ .planHead{padding-block:4px}.planFields select{padding:5px 0}
+ .routing aside{gap:3px}.routing #north{margin-bottom:0;width:40px;height:40px}
+ .routing #north svg{height:20px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #planner{width:262px;max-height:calc(100% - 24px);top:12px;bottom:auto;left:10px}
+ .routing #hint,.routing footer,.routing #tags,.routing #full{display:none}
+ .planHead{padding-block:6px;margin-bottom:7px}
+ .planFields select{padding-block:5px}
+ .stats{padding-block:7px}
+}
+
+header [data-chat]{color:#9beeff;white-space:nowrap}
+header nav{gap:clamp(15px,3vw,55px);left:53%}
+#actions{display:grid;grid-template-columns:repeat(2,1fr)}
+#actions button{padding:8px 6px}#actions button:only-child{grid-column:1/-1}
+#explore{font-size:14px;padding:8px 12px;color:#084877;font-weight:600}
+.planButtons{display:flex;gap:8px;margin-top:6px}
+#goWalk,#goEnd{flex:1;font-size:14px;margin:0;border-radius:8px;padding:9px 0}
+#goWalk{background:#093c63;color:white}#goEnd{background:#edf5fc;color:#084877}
+#goWalk:hover{background:#105881}
+@media(max-width:1100px){header nav{gap:1.7vw;left:55%}header nav button,header nav a{font-size:14px}#brand{width:178px}}
+@media(max-width:850px){header [data-chat] span{display:none}header [data-chat]{width:30px;height:40px}}
+@media(max-width:680px){#explore{font-size:12px;padding:6px}#brand{width:36vw}header nav{gap:2vw}header nav button{font-size:12px}#goWalk,#goEnd{font-size:13px;padding:6px 0}.planButtons{margin-top:0}}
+@media(max-width:380px){#brand{width:31vw}header nav{gap:6px}}
+@media(min-width:901px) and (max-width:1140px){#hint{display:none}}
+
+#steps{overscroll-behavior:contain}
+#directions summary{color:#075b93;font-weight:600}
+@media(max-width:680px){
+ #plannerInfo{grid-template-columns:1fr}
+ #directions,.planButtons{grid-column:1/-1}
+ #directions summary{justify-content:space-between}
+ #directions p{display:none}
+ .planButtons{margin-top:3px}
+ .planButtons a,.planButtons button{min-height:34px}
+}
+
+
+#steps li{padding:0 0 0 10px}
+#steps li:before{top:11px}
+#steps a{display:flex;width:100%;justify-content:space-between;padding:5px 6px;border-radius:5px}
+#steps a:hover,#steps a:focus-visible{background:#e1f4ff;color:#005892;outline-offset:-2px}
+#steps li span{white-space:nowrap}
+#steps li span:after{content:' ↗';color:#0866a9}
+@media(min-width:681px){#steps{max-height:min(20vh,160px)}}
+@media(max-width:680px){#steps{max-height:min(17dvh,127px)}}
+
+@media(max-width:680px){
+ main:not(.routing) footer{bottom:66px;gap:6px;flex-direction:column;align-items:end}
+}
+/* Keep map controls within the short side of a landscape phone. */
+@media(max-height:550px) and (orientation:landscape){
+ main:not(.routing) aside{display:grid;grid-template-columns:repeat(2,auto);gap:6px}
+ main:not(.routing) #north{grid-column:1/-1;justify-self:end;margin:0;width:42px;height:42px}
+ main:not(.routing) #north svg{height:21px}
+ main:not(.routing) footer{bottom:12px;gap:5px}
+ main aside .tools{padding:2px 3px}
+ main aside .tools button{width:33px;height:34px}
+ .routing aside{gap:4px}
+ .routing #north{margin-bottom:0;width:40px;height:40px}
+ .routing #north svg{height:20px}
+ .routing #layers{left:282px;top:auto;bottom:12px}
+ .routing #layers button{font-size:12px;padding:7px}
+ .routing #layers i,.routing #explore,.routing #layers #lightModes button span{display:none}
+ .routing #layers #lightModes button{min-width:31px;padding:0 5px;height:31px}
+}
+@media(max-height:550px) and (orientation:landscape) and (max-width:595px){
+ .routing #layers{padding:3px}
+ .routing #layers button{padding-inline:4px}
+ .routing #layers #lightModes{padding-right:0}
+}
+@media(max-width:680px) and (orientation:portrait){
+ /* Leave the route endpoints and zoom controls above the scrollable sheet. */
+ #planner{max-height:calc(100% - 222px)}
+}
+@media(max-height:550px) and (orientation:landscape) and (max-width:550px){
+ #planner{width:225px;padding-inline:10px}
+ .planHead{margin-inline:-10px}
+ .routing #layers{left:241px}
+ .routing #layers #lightModes button{min-width:28px}
+}
+@media(max-width:680px) and (min-height:656px) and (orientation:portrait){
+ #planner{max-height:calc(100% - 260px)}
+}
+@media(max-height:700px) and (max-width:680px), (max-height:550px) and (orientation:landscape){
+ /* Keep the walk action available before the optional steps on short screens. */
+ #plannerInfo{display:flex;flex-direction:column;align-items:stretch}
+ .stats{order:-2}
+ .planButtons{order:-1;margin:0 0 4px}
+ .planButtons a,.planButtons button{min-height:34px;padding-block:5px}
+ #steps{max-height:none;overflow:visible}
+ #directions summary{padding-block:5px}
+}
+
+.mapTools,.member{display:flex;align-items:center;gap:14px}
+.member{font-size:14px;gap:6px;white-space:nowrap}
+#saveTrip{margin-left:auto;font-size:13px;white-space:nowrap;color:#b7f5ff;padding:4px 2px}
+#exitRoute{margin-left:0}
+#saveTrip[hidden]+#exitRoute{margin-left:auto}
+@media(max-width:1150px){.member span{display:none}.member{width:30px;height:40px}.mapTools{gap:6px}}
+@media(max-width:385px){.mapTools{gap:0}header nav{gap:5px}#brand{width:30vw}}
+@media(max-height:550px) and (orientation:landscape){article{max-height:calc(100dvh - 150px);overflow:auto}}
+
+#roadOverlay{position:absolute;inset:0;pointer-events:none;stroke:#e24933;stroke-width:6;stroke-linecap:round;fill:none}
+#roadOverlay circle{fill:#d4392d;stroke:white;stroke-width:2}
+#roadOverlay path:last-child{stroke:white;stroke-width:2.2}
+#roadNotice{font-size:12px;padding:8px 10px;background:#fff4dd;color:#92411d;border-radius:7px;margin-top:9px;overflow-wrap:anywhere}
+#choices{display:flex;gap:7px;margin-bottom:11px;grid-column:1/-1}
+#choices button{flex:1;display:grid;gap:0;font-size:12px;color:#5b6786;border:1px solid #d9d6ed;border-radius:8px;padding:5px 0;background:#faf9ff}
+#choices strong{font-size:13px;color:#6650ba}
+#choices button[aria-pressed=true]{border-color:#277eda;background:#eaf6ff;color:#075193}
+#choices button[aria-pressed=true] strong{color:#035495}
+@media(max-height:700px),(max-width:680px){
+ #choices{margin:3px 0 5px;gap:4px}
+ #choices button{font-size:11px;padding:2px}
+ #choices strong{font-size:12px}
+}
+#choices span{font-size:11px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#choices button{min-width:0;grid-template-columns:minmax(0,1fr)}
+#roadNotice summary{font-size:12px;padding:4px 0 0;text-decoration:underline}
+#roadNotice details div{padding-top:6px}
+@media(max-height:550px) and (orientation:landscape){#choices span{display:none}}

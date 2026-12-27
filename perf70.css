@@ -1,0 +1,8 @@
+#qualityMenu #perf70{display:block;position:static;margin:16px 0 0;padding:16px 0 0;border-top:1px solid #819cad66;color:inherit}
+#perf70 h3{font-size:17px;margin:0}#qualityMenu #perf70 p{margin:.4em 0;color:inherit}
+#perf70 output{display:block;white-space:pre-line;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.65}
+#perf70 footer{position:static;display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+#qualityMenu #perf70 button{position:static;width:auto;height:auto;min-height:40px;border:1px solid #829db0;border-radius:10px;padding:8px 12px;background:#183953;color:#fff;font-size:14px}
+#perf70 button:focus-visible{outline:3px solid #f8bf54;outline-offset:2px}
+#perf70 [hidden],#perf70Toast[hidden]{display:none!important}
+#perf70Toast{position:fixed;z-index:29;left:50%;top:max(70px,12%);transform:translateX(-50%);max-width:90vw;width:max-content;box-sizing:border-box;border:1px solid #94b6cb;border-radius:10px;padding:9px 14px;background:#112f46;color:white;font:14px/1.5 system-ui;pointer-events:none}

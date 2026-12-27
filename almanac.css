@@ -1,0 +1,113 @@
+/* 青理 · 三时，借校园同一机位对照三个季节 */
+body:not(.arrival) :is(#seasons,#weatherArt){display:none}
+.arrival{--tint:#ffd591;--sky:#3476a0;--dawn:#ffe6bb;--night:#071f37;--sun:#ffbf69}
+.arrival[data-season=green]{--tint:#d6f1b3;--sky:#198db6;--dawn:#d7f0e0;--night:#053338;--sun:#ffecaa}
+.arrival[data-season=snow]{--tint:#d4efff;--sky:#5386ab;--dawn:#d6e5f4;--night:#122946;--sun:#ffefd2}
+.arrival .hero{background:linear-gradient(var(--sky),var(--dawn) 48%);min-height:610px}
+.arrival .hero:before{display:none}
+.arrival header{background:linear-gradient(#06213d99,transparent);border:0}
+.arrival .shade{background:linear-gradient(0deg,var(--night),transparent 25%),linear-gradient(90deg,var(--night),transparent 62%),linear-gradient(0deg,#05243e44,transparent 58%)}
+.arrival #horizon .arch{top:0;object-position:68% 7%;filter:saturate(1.13) contrast(1.04)}
+.arrival .sol{top:13%;left:74%;width:min(13vw,20vh);background:var(--sun);box-shadow:0 0 0 1.4vw #ffe79826,0 0 0 1.46vw #fff6cf88,0 0 0 3vw #fff1ab1c,0 0 54px #ffe2a654;transition:background .6s}
+.arrival .flight{left:49%;top:17%;width:13vw;stroke:#173f55}
+.wisp{position:absolute;inset:0;background:radial-gradient(ellipse 29% 1.3% at 63% 20%,#fff5d990,transparent),radial-gradient(ellipse 18% 1% at 87% 14%,#fff8e597,transparent);animation:air 25s ease-in-out infinite alternate}
+.arrival #welcome{width:37vw;left:4.7vw;top:48.6%;color:#fff8e6;display:flex;align-items:center;flex-direction:column}
+.arrival .hero>#isohypses{opacity:.125;stroke:#b3e1e9;width:31%}
+.titleArt{display:flex;align-items:center;gap:1.55vw;position:relative}
+.spine{font:500 clamp(12px,1vw,17px)/1.2 STSong,SimSun,serif;letter-spacing:.3em;writing-mode:vertical-rl;display:flex;align-items:center;gap:16px;color:var(--tint)}
+.spine span{display:flex;gap:14px;align-items:center}
+.spine span:after{content:"";height:34px;width:1px;background:currentColor}
+.arrival #welcome h1{margin:0;position:relative;line-height:0}
+.arrival #welcome h1 img{display:block;width:min(23vw,38svh);filter:drop-shadow(0 3px 7px #03122555)}
+.arrival #welcome h1 b{position:absolute;bottom:7%;left:-6%;font:500 clamp(12px,1.08vw,19px)/1.18 KaiTi,serif;border:1px solid #ffc9a9;background:#ae3921;outline:2px solid #ae3921;transform:rotate(-5deg)}
+.folio{margin-top:2svh;font:500 clamp(14px,1.25vw,23px)/1.5 system-ui;letter-spacing:.19em;text-shadow:0 2px 6px #001c2e}
+.arrival #welcome .actions{margin-top:3.6svh;gap:13px}
+.arrival #welcome .actions a{border-radius:3px;letter-spacing:.04em}
+.arrival #welcome .actions .primary{color:#102d38;background:var(--tint)}
+.arrival #welcome .actions .secondary{color:white;background:#12334a9c;border-color:#fff8}
+.arrival #welcome .departures button{color:#fff8ea;text-shadow:0 1px 5px #002442}
+.arrival #welcome .departures button:before{border-color:#f7ecd685}
+.arrival #welcome .departures svg{color:var(--tint)}
+.arrival #welcome .departures button:hover{color:var(--tint)}
+#seasons{position:absolute;right:var(--gutter);top:calc(var(--bar) + 2.4svh);display:flex;flex-direction:column;align-items:end;gap:7px;z-index:2}
+.dial{display:flex;align-items:center;padding:4px;background:#082b41c9;border:1px solid #fffcda73;border-radius:4px;box-shadow:0 6px 26px #00224027}
+.dial button{font:500 14px/1.4 system-ui;gap:6px;padding:10px 15px;border-radius:2px}
+.dial button[aria-pressed=true]{background:var(--tint);color:#082e45}
+.dial button:hover{box-shadow:inset 0 0 0 1px var(--tint)}
+.dial svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.seasonText{letter-spacing:.26em;font:600 16px/1.7 SimSun,serif;color:#fff;text-shadow:0 1px 4px #062e46,0 1px 12px #062e46}
+#weatherArt{pointer-events:none;position:absolute;inset:0;overflow:hidden}
+#weatherArt i{position:absolute;top:-3%;width:12px;height:6px;border-radius:100% 0 100% 0;background:#ffb346;animation:drift 13s linear infinite}
+[data-season=snow] #weatherArt i{border-radius:50%;width:5px;height:5px;background:white;box-shadow:0 0 4px white}
+[data-season=green] #weatherArt i{background:#e5f99a;width:8px;height:4px}
+@keyframes drift{0%{opacity:0}25%{opacity:.8}60%{opacity:.3}100%{opacity:0;transform:translate(-17vw,110vh) rotate(var(--r)) rotateX(440deg)}}
+.calm #weatherArt i,.calm .wisp{animation-play-state:paused}
+.arrival .switchSky{bottom:calc(4svh + 89px)}
+.arrival footer{padding-top:2svh;border-top:1px solid #fffeeb52;bottom:2.9svh}
+@media(min-aspect-ratio:11/10) and (max-width:1120px){
+ .arrival #welcome{width:43vw;left:2.5vw}
+ .arrival #welcome .actions a{padding:0 1.1em}
+}
+@media(max-aspect-ratio:11/10){
+ .arrival .hero{min-height:625px}
+ .arrival #horizon .arch{height:68%;top:19%;object-position:70% 50%}
+ .arrival .shade{background:linear-gradient(var(--night) 0%,transparent 42%,transparent 53%,var(--night) 84%)}
+ .arrival #welcome{width:100%;inset:0;top:0}
+ .titleArt{position:absolute;top:calc(var(--bar) + 1.7%);gap:0;display:block}
+ .spine{writing-mode:horizontal-tb;justify-content:center;letter-spacing:.25em;gap:10px;font-size:12px}
+ .spine span{gap:10px}.spine span:after{height:1px;width:24px}
+ .arrival #welcome h1{left:auto;top:auto;transform:none;width:auto;margin-top:1svh}
+ .arrival #welcome h1 img{width:min(67vw,32svh)}
+ .arrival #welcome h1 b{left:auto;right:-4%;bottom:21%;font-size:10px}
+ .folio{top:calc(var(--bar) + 13.9%);margin:0;font-size:12px;text-align:center;letter-spacing:.13em}
+ .arrival .sol{left:11%;top:30%;width:18vw}
+ .arrival .flight{top:31%;left:34%;width:18vw}
+ #seasons{top:calc(var(--bar) + 19%);right:5%;gap:3px}
+ .dial button{font-size:12px;gap:3px;padding:8px 9px}
+ .dial svg{width:16px;height:16px}
+ .seasonText{display:none}
+ .arrival .switchSky{bottom:auto;top:calc(var(--bar) + 19%);right:auto;left:4%;gap:5px}
+ .arrival .switchSky button{background:#0b364cbb;height:39px;width:38px;padding:0}
+ .arrival .switchSky button span{display:none}
+ .arrival .switchSky i{font-size:15px}
+ .arrival #welcome .actions{bottom:24.1%}
+ .arrival #welcome .actions a{padding:0 1.25em}
+ .arrival footer{bottom:max(2.5%,env(safe-area-inset-bottom));padding-top:2svh}
+}
+@media(max-height:570px) and (orientation:landscape){
+ .arrival .hero{min-height:346px}
+ .titleArt .spine,.seasonText{display:none}
+ .arrival #welcome h1 img{width:34vw}
+ .arrival #welcome h1 b{left:auto;right:-8%;font-size:10px}
+ .arrival #welcome .actions a{height:36px;font-size:12px;padding:0 1em}
+ .arrival #welcome .departures button{font-size:11px}
+ .arrival .switchSky{bottom:22%}
+ .dial button{font-size:11px;padding:4px 8px}
+ .dial svg{width:15px}
+ .folio{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#weatherArt i,.wisp{animation:none}}
+
+/* Horizon spacing */
+@media(min-aspect-ratio:11/10){
+ .arrival .sol{left:60%;top:12%;width:min(12vw,18vh)}
+ .arrival .flight{left:41%;width:11vw}
+ .arrival #welcome h1 b{left:auto;right:-5%;bottom:4%}
+}
+@media(min-aspect-ratio:11/10) and (max-width:1120px){
+ .arrival .sol{left:57%}
+ #seasons .dial button{padding:7px 10px}
+}
+@media(max-height:570px) and (orientation:landscape){
+ .arrival #welcome h1 b{right:-9%}
+}
+@media(max-aspect-ratio:11/10){
+ .arrival .sol{top:32%;left:18%}
+ .arrival .flight{left:43%;top:33%}
+}
+
+@media(max-width:460px){
+ .arrival #welcome .departures button+button{margin-left:2.2vw}
+ .arrival #welcome .departures button+button:before{margin-right:0}
+ .arrival #welcome .departures button{gap:4px;font-size:clamp(11px,3vw,13px)}
+}

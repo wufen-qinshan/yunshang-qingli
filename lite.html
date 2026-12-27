@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>定制多站行程 · 云上青理</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="board.css"><link rel="stylesheet" href="interface.css">
+<link rel="stylesheet" href="lite.css"><script type="module" src="lite.js"></script><meta name="qingli-build" content="v300-public-static-1227"></head>
+<body><header><div class="frame"><a href="./"><img src="logo.png" alt="返回首页"></a><nav><a href="map.html">三维地图</a><a href="events.html">活动 ↗</a></nav></div></header>
+<main class="frame">
+<div class="mast"><div><small>QHIT　/　WALKING TOUR</small><h1>定制多站行程</h1></div><button id="share">复制行程链接</button></div>
+<div class="layout">
+<section class="config">
+<div class="row"><h2>想去哪里？</h2><button id="sample">恢复示例</button></div>
+<p>固定起点，最多再选 7 站，自动优化顺序。</p>
+<label>从<select id="start" aria-label="起点"></select>出发</label>
+<div id="tags"></div><select id="add" aria-label="添加目的地"></select>
+<div id="summary" role="status">正在读取校园路网…</div>
+<ol id="legs"></ol>
+</section>
+<section class="atlas"><div class="row"><h2>步行导览</h2><small id="source">校园路网</small></div>
+<svg viewBox="-20 -30 1700 1610" role="img" aria-label="校园路网与推荐行程" id="atlas"></svg>
+<div class="legend"><span>● 起点</span><span>● 途经</span><span>● 终点</span><span>北 ↑</span></div></section>
+</div><p class="foot">学生作品 · 按每分钟 75 米估算，不含停留时间。路网为模拟数据，通行请遵循现场指引。</p>
+<dialog><p>长按复制当前行程链接</p><input readonly aria-label="当前行程链接"><button id="dismiss">关闭</button></dialog></main></body></html>
+

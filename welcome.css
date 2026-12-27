@@ -1,0 +1,115 @@
+/* The first view is a rendered piece of the explorable campus. */
+body:not(.arrival) :is(#welcome,#journey,#horizon,#windPause),.arrival :is(.landscape,.reel,#field,.beacon,#pin,#scan,.terrain){display:none}
+.arrival{--ice:#ffe3a6}
+.arrival .hero{background:linear-gradient(#146da4,#85c4db 37%,#ffda9c 64%,#e8b66d 75%)}
+.arrival header{background:#06244234;border-color:#fbebcb42}
+.arrival [data-chat],.arrival nav [aria-current]{color:#fff3c7}
+.arrival nav [aria-current]:after{box-shadow:none}
+#horizon{position:absolute;inset:0;z-index:-4;overflow:hidden;pointer-events:none}
+.arch,.clouds,.range,.sunburst,#wind{position:absolute;inset:0;width:100%;height:100%}
+.arch{object-fit:cover;object-position:68% 53%;filter:saturate(1.21) contrast(1.04)}
+.clouds{background:radial-gradient(ellipse 35% 2.5% at 81% 29%,#fffbe6aa,transparent),radial-gradient(ellipse 28% 2.1% at 92% 27%,#fffcea9c,transparent),radial-gradient(ellipse 24% 1.5% at 67% 24%,#fff9dd6b,transparent),radial-gradient(ellipse 46% 2% at 16% 33%,#ffeaccaa,transparent),radial-gradient(ellipse 31% 4% at 39% 44%,#fff0ccbb,transparent);animation:air 26s ease-in-out alternate infinite}
+@keyframes air{to{transform:translate3d(8%,1.5%,0)}}
+.range{background:linear-gradient(#4c84a5 39%,#8397a2 60%,#c7b1a2 70%);clip-path:polygon(0% 49%,9% 56%,16% 48%,26% 58%,37% 43%,45% 53%,49% 48%,59% 60%,66% 50%,70% 53%,77% 47%,81% 55%,89% 48%,100% 59%,100% 100%,0% 100%)}
+.sunburst{background:radial-gradient(ellipse at 96% 31%,#ffdf8980,transparent 38%),linear-gradient(118deg,transparent 56%,#fff0aa23 66%,transparent 70%);mix-blend-mode:screen}
+.arrival .shade{background:linear-gradient(90deg,#062847cf,#0e3b5ba6 26%,#092f4111 55%,transparent 79%),linear-gradient(#03233c66,transparent 24%,transparent 62%,#082334cf 96%)}
+#wind i{display:block;position:absolute;left:var(--x);top:-5%;width:var(--size);height:calc(var(--size)*.54);border-radius:100% 0 100% 4%;background:linear-gradient(155deg,#ffe88f 53%,#ed8833 56%);animation:fall var(--d) var(--delay) linear infinite}
+#wind i:nth-child(4n){filter:blur(1.5px);background:#ffb753}
+@keyframes fall{0%{transform:translate(7vw,0) rotateZ(15deg)}34%{transform:translate(-4vw,38svh) rotateZ(145deg) rotateX(63deg)}66%{transform:translate(-6vw,70svh) rotateZ(302deg) rotateX(124deg)}100%{transform:translate(-18vw,110svh) rotateZ(var(--spin)) rotateX(187deg)}}
+.calm #wind i,.calm .clouds{animation-play-state:paused}
+.switchSky{position:absolute;right:var(--gutter);top:calc(var(--bar) + 26px);display:flex;gap:8px;z-index:2}
+.switchSky button{border-radius:32px;padding:0 14px;height:38px;background:#092c46aa;border:1px solid #f7f9eb66;color:#fff;font-size:13px}
+#windPause{width:38px;padding:0}
+body:not(.arrival) .switchSky{right:auto;left:var(--edge)}
+#welcome{position:absolute;top:46%;left:var(--edge);transform:translateY(-50%);color:#fffcf3}
+.autumnMark{display:flex;align-items:center;gap:14px;font-size:clamp(14px,1.19vw,23px);letter-spacing:.16em;text-shadow:0 2px 6px #092a4577}
+.autumnMark span{width:32px;height:1px;background:#ffdd97}
+.autumnMark svg{width:32px;color:#ffdc8c}
+#welcome h1{margin:2vh 0 0 -1.4vw;display:flex;align-items:center}
+#welcome h1:after{content:none}
+#welcome h1 img{width:min(39vw,68vh);filter:drop-shadow(0 4px 9px #0926474d)}
+#welcome h1 b{color:#fff6e6;background:#b94b2d;border:2px solid #fbd9ac;outline:2px solid #aa482d;font:600 clamp(10px,1.05vw,19px)/1.13 KaiTi,serif;writing-mode:vertical-rl;padding:5px 3px;transform:rotate(5deg);border-radius:4px;letter-spacing:.13em}
+#welcome .actions{margin-top:3.2vh}
+#welcome .actions a{border-radius:30px;font-size:clamp(15px,1.25vw,21px);gap:11px}
+#welcome .primary{background:#ffe39c;box-shadow:0 7px 26px #503c1a33;color:#192e3a;padding-inline:2.2em}
+#welcome .secondary{background:#0d3655aa;color:white;border:1px solid #fffa}
+#welcome .primary:hover{background:#fff3ce}
+#welcome .quick{color:#fff7e5;font-size:14px}
+.arrival .geo *{color:#fcf1dd}
+#journey{display:flex;align-items:center;gap:3.8vw;padding:12px 0}
+#journey a{gap:13px;position:relative;text-align:left;color:#fffaf0;text-shadow:0 2px 8px #0920328c}
+#journey a+a:before{content:"";position:absolute;left:-1.9vw;top:17%;height:66%;width:1px;background:#ffe6ae66}
+#journey svg{width:clamp(31px,2.8vw,52px);stroke:#ffdc90;fill:none;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+#journey small,#journey strong{display:block;white-space:nowrap}
+#journey small{font-size:12px;color:#fff3d7;letter-spacing:.1em}
+#journey strong{font-size:clamp(17px,1.33vw,24px);font-weight:600;letter-spacing:.06em}
+#journey a:hover{color:#ffdc90;transform:translateY(-3px)}
+@media(max-aspect-ratio:1/1){
+ .arrival .hero{background:linear-gradient(#104b79,#3289bb 33%,#ffdfad 68%)}
+ .arch{top:29%;height:64%;object-position:76% 55%}
+ .arrival .shade{background:linear-gradient(#04243c66,transparent 34%,transparent 65%,#0b253abb 83%,#0b253a 93%)}
+ #welcome{top:calc(var(--bar) + 5svh);transform:none;left:6vw}
+ #welcome h1{margin:1.5svh 0 0 -2vw}
+ #welcome h1 img{width:min(67vw,35svh)}
+ #welcome .actions{margin-top:1.9svh}
+ #welcome .actions a{font-size:14px;padding-inline:4.6vw;gap:8px;height:43px}
+ #welcome .quick{margin-top:13px;font-size:13px}
+ .autumnMark{font-size:12px;gap:9px}
+ .autumnMark svg{width:23px}.autumnMark span{width:17px}
+ .switchSky{top:calc(var(--bar) + 12px);right:4vw;gap:4px}
+ .switchSky button{font-size:11px;height:30px;padding:0 9px;gap:6px}
+ #windPause{width:30px}
+ body:not(.arrival) .switchSky{left:auto;right:var(--gutter);top:calc(var(--bar) + 9svh)}
+ .arrival footer{left:5vw;right:5vw;gap:2svh;bottom:max(2.8svh,env(safe-area-inset-bottom))}
+ #journey{gap:4vw;padding:0}
+ #journey a{gap:7px}#journey svg{width:26px}
+ #journey small{font-size:11px}#journey strong{font-size:15px}
+}
+@media(max-width:660px) and (orientation:portrait){
+ #journey{justify-content:space-between;width:100%}
+ #journey a+a:before{display:none}
+ #welcome{top:calc(var(--bar) + 3.8svh)}
+ .arch{top:31%;height:58%}
+}
+@media(max-width:375px){
+ #welcome{top:calc(var(--bar) + 7svh)}
+ #welcome .quick{font-size:11px;margin-top:5px}
+ #journey svg{width:21px}
+ .arch{top:34%;height:55%}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #welcome{top:45%}#welcome h1 img{width:34vw}
+ .switchSky{top:56px}.switchSky button{height:31px}
+ #welcome .quick,.autumnMark,#journey small{display:none}
+ #welcome .actions a{height:36px;font-size:12px;padding-inline:15px}
+ #journey strong{font-size:14px}#journey svg{width:22px}#journey a{gap:4px}
+}
+
+
+@media(max-aspect-ratio:1/1){
+ .range{top:25%;height:59%;opacity:.58}
+ #welcome .quick{color:#fff;text-shadow:0 1px 5px #093452;font-weight:600}
+ .arch{object-position:76% 55%}
+}
+
+#offlinePanel{width:min(425px,92vw);border-radius:24px;color:#effbff;background:#0b2437;box-shadow:0 24px 80px #00142566}
+#offlinePanel .dialogHead button{font-size:26px;width:36px;height:36px;border-radius:50%;background:#ffffff12;color:white}
+.offlineCover{height:135px;padding:17px;display:flex;flex-direction:column;justify-content:end;align-items:start;background:linear-gradient(0deg,#041c34e8,transparent 90%),url(scenes/plateau.webp) center 62%/cover;border-radius:14px}
+.offlineCover strong{font:650 24px/1.6 "Microsoft Yahei",sans-serif;letter-spacing:3px}
+.offlineCover span{font-size:13px}
+#offlinePanel p{margin:17px 0 12px;line-height:1.75;font-size:15px}
+#offlinePanel small{display:block;color:#a6c4d2;font-size:12px;line-height:1.7;margin-top:16px}
+#offlinePanel progress{display:block;width:100%;height:7px;accent-color:#73e8ce;margin-bottom:16px}
+#offlinePanel progress::-webkit-progress-bar{background:#ffffff25}
+#offlinePanel progress::-webkit-progress-value{background:#73e8ce}
+#offlinePanel [hidden]{display:none!important}
+.offlineControls{display:flex;gap:12px}
+.offlineControls button{flex:1;min-height:44px;background:#ffffff11;color:#d4f7ff;border-radius:10px;font-size:14px}
+#offlineSave{background:#84efd5;color:#092b35;font-weight:650}
+#offlineSave:disabled{opacity:.68}
+@media(max-width:480px){
+ #welcome .departures{gap:6px;flex-wrap:wrap}
+ #welcome .departures button{font-size:12px;padding:7px 9px;gap:4px}
+ #welcome .departures svg{width:15px;height:15px}
+}
+@media(max-width:375px){#welcome .departures svg,#offlineOpen svg{display:none}}

@@ -1,0 +1,182 @@
+#pov,#enter,.insideTop,.insideInfo,#lesson{position:absolute;z-index:2;color:white;border-radius:12px;background:#09283eeb;border:1px solid #c8ffff4a;box-shadow:0 5px 26px #09264326}
+#pov{right:var(--edge);top:calc(var(--edge) + 56px);font-size:13px;padding:9px 13px}
+#enter,.insideInfo button,#choicesRoom button{background:#ffe399;color:#152e3c;font-weight:bold;padding:11px 18px}
+#enter{left:50%;transform:translateX(-50%);bottom:22%;white-space:nowrap}
+@media(min-width:721px) and (min-height:521px){
+ #enter{left:var(--edge);bottom:calc(var(--edge) + 118px);transform:none;max-width:33vw}
+ body:has(#nav:not([hidden])) #enter{bottom:calc(var(--edge) + 200px)}
+}
+#rooms{position:absolute;inset:0;pointer-events:none}
+#rooms>*{pointer-events:auto}
+.indoors :is(header,#dock,#help,#radar,#cue,#life,#tripNotice,#enter){display:none!important}
+.insideTop,.insideInfo,#lesson>div{display:flex;align-items:center;gap:13px}
+.insideTop{left:var(--edge);top:var(--edge);padding:9px 14px;font-size:14px}
+.insideTop select{position:static;opacity:1;width:auto;height:34px;padding:0 5px;color:#fbffff;background:#23536b;border-radius:7px;border:0;font:inherit}
+.insideTop button{padding:5px;color:#9eebed}
+.insideInfo{left:50%;transform:translateX(-50%);width:max-content;max-width:96vw;bottom:max(18px,env(safe-area-inset-bottom));padding:10px 13px;font-size:14px}
+.insideInfo button,#choicesRoom button{border-radius:8px}
+#lesson{bottom:6%;width:min(460px,94vw);left:50%;transform:translateX(-50%);padding:20px;z-index:4}
+#lesson>div{justify-content:space-between}
+#lesson strong{display:block;margin-top:12px;font-size:17px}
+#answer{font-size:14px;color:#d9edf3;margin:8px 0 14px}
+#choicesRoom button{flex:1}
+body:has(#lesson:not([hidden])) :is(#stick,.insideInfo,#pov){display:none!important}
+@media(max-width:720px){
+ #pov{font-size:12px;padding:8px;top:calc(var(--edge) + 50px)}
+ #cue:not([hidden])~#pov{top:calc(var(--edge) + 117px)}
+ #enter{bottom:119px;padding:9px 15px}
+ body:has(#nav:not([hidden])) #enter{bottom:300px}
+ .insideTop{left:8px;top:max(10px,env(safe-area-inset-top));width:calc(100% - 16px);gap:5px;justify-content:space-between;font-size:12px;padding:7px 5px}
+ .insideTop select{padding:0;width:auto;font-size:12px;max-width:26vw}
+ .insideInfo{gap:8px;flex-wrap:wrap;justify-content:center;font-size:13px;max-width:94vw}
+ .insideInfo button{padding:9px 14px}
+ .indoors #stick{bottom:145px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #pov{top:64px!important}
+ #enter,body:has(#nav:not([hidden])) #enter{bottom:auto;top:32%;font-size:12px}
+ .insideInfo{max-width:60vw;bottom:9px}
+ .indoors #stick{bottom:10px}
+ .insideTop{width:auto}
+ #lesson{bottom:8px;padding:10px}
+}
+
+#rideDock{position:absolute;right:var(--edge);top:calc(var(--edge) + 108px);display:flex;gap:6px;align-items:center;z-index:2}
+.indoors #rideDock,#rideSpeed:empty{display:none}
+#rideDock button,#rideSpeed{font:600 13px/1 system-ui;background:#0b283ede;color:#fff;min-width:38px;min-height:39px;border-radius:10px;border:1px solid #fff4;padding:0 10px;touch-action:manipulation}
+#rideSpeed{position:absolute;right:0;top:calc(100% + 6px);line-height:37px;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+#rideDock #leap{background:#ffdf99;color:#112a3c;min-width:55px}
+#keyMap{color:white;background:#0c2e41;border:1px solid #fff4;padding:22px;border-radius:16px;max-width:min(420px,92vw);font:14px/1.65 system-ui}
+#keyMap h2{margin:0}#keyMap button{width:100%;background:#ffdf99;color:#0c2e41;padding:9px;border-radius:7px}
+#keyMap::backdrop{background:#09223288}
+@media(max-width:900px),(pointer:coarse){
+ #rideDock{top:auto;bottom:32%;flex-direction:column;align-items:flex-end;right:12px}
+ #rideSpeed{top:0;right:46px;font-size:11px}
+ #rideDock button{min-height:43px;min-width:43px}
+ #rideDock #leap{border-radius:50%;height:55px}
+ body:has(#nav:not([hidden])) #rideDock{bottom:42%}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #rideDock,body:has(#nav:not([hidden])) #rideDock{flex-direction:row;right:12px;bottom:auto;top:108px}
+ #rideSpeed{top:47px;right:0}
+}
+
+#rideDock [hidden]{display:none!important}
+@media(max-width:900px),(pointer:coarse){
+ #rideDock,body:has(#nav:not([hidden])) #rideDock{bottom:max(31%,289px)}
+ #rideDock #sideView{position:absolute;right:53px;top:0}
+ #rideSpeed{top:50px;right:90px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #rideDock,body:has(#nav:not([hidden])) #rideDock{bottom:auto}
+ #rideDock #sideView{position:static}
+ #rideSpeed{top:47px;right:0}
+}
+
+
+#rideDock button{white-space:nowrap}
+#rideDock #sideView{min-width:52px}
+@media(max-width:425px) and (max-height:730px){
+ #rideDock,body:has(#nav:not([hidden])) #rideDock{bottom:274px}
+ #rideDock #leap{min-width:50px;height:50px}
+ #rideDock #sideView{right:52px}
+ #rideSpeed{top:48px;right:84px;min-height:32px;line-height:30px}
+ body:not(.indoors) #mini{width:88px}
+ body:not(.indoors) #stick{width:88px;height:88px}
+}
+
+#companions{color:#ffdc94}#companions.online{color:#97f8d7}
+#hike{width:min(420px,94vw);max-height:90dvh;overflow:auto;background:#faf7ed;color:#123846;padding:22px;border:none;border-radius:17px;font:14px/1.65 system-ui}
+#hike::backdrop{background:#03182696}
+#hike [hidden]{display:none!important}
+#hike header,#hikeForm,#hike .token,#hikePeople>div{display:flex;position:static;align-items:center;justify-content:space-between;gap:8px}
+#hike h2{margin:0;font:700 23px/1.4 SimSun,serif}
+#hike button,#hike input{border-radius:8px;background:#dce9e5;padding:10px 12px;font:600 14px/1.45 system-ui;color:#124350;border:0}
+#hike input{flex:1;min-width:0;background:#fff;border:1px solid #cad6d0}
+#hike #hikeCreate,#hikeForm button,#hike #hikeCopy{background:#0b505b;color:white}
+#hikeCreate,#hikeExit,#hikeLink{width:100%}
+#hike #hikeExit{background:#ffe5d4;color:#8e341c;margin-top:16px}
+#hikeState{color:#22645e;font-weight:650}
+#hikeForm,#hikePeople{margin:14px 0}
+#hikePeople>div{min-height:44px;border-bottom:1px solid #d5dad5}
+#hikePeople button{padding:5px 10px;white-space:nowrap}
+#hikeSay{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#hikeSay button{font-size:13px;font-weight:500;flex:auto}
+#hike small{font-size:12px;color:#4d646a}
+#hikeToken{font:700 clamp(16px,4.7vw,21px)/1.4 Consolas,monospace}
+#hike button:hover{filter:brightness(.93)}
+#hike button:focus-visible,#hike input:focus-visible{outline:2px solid #bf5222}
+#nameplates [hidden]{display:none!important}
+@media(max-width:380px){#hike{padding:15px}#hike #hikeCopy{font-size:12px;padding:10px 7px}}
+
+#hike{width:min(466px,95vw);max-height:92dvh;box-sizing:border-box}
+#hike header button{padding:5px 13px;font-size:21px}
+#hike .roomTabs{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0 8px;gap:4px}
+#hike .roomTabs button{position:relative;padding-inline:4px}
+#hike .roomTabs [aria-pressed=true],#hike #send27{background:#115656;color:white}
+#hike .ping:after{content:'';position:absolute;top:3px;right:5px;width:7px;height:7px;background:#d55a27;border-radius:50%}
+#roomFeed{max-height:min(340px,31dvh);min-height:86px;overflow:auto;overscroll-behavior:contain}
+#roomFeed article{padding:11px 14px;border:1px solid #183b4014;background:#fffffc;border-radius:11px;margin:5px 0}
+#roomFeed .myNote{background:#e8f2e9}
+#roomFeed article div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#roomFeed article small{margin-left:auto}
+#roomFeed p{overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;line-height:1.55;margin:6px 0}
+#hike #roomFeed button{font-size:12px;padding:4px 9px;background:#1849520b}
+#roomComposer{display:flex;align-items:stretch;gap:7px;margin:10px 0}
+#roomComposer textarea{width:0;flex:1;background:white;color:#163634;border-radius:10px;resize:vertical;min-height:42px;padding:8px 11px;font:16px/1.35 system-ui;border:1px solid #bfd4ce;user-select:text}
+#hikePeople span{flex:1}
+#nameplates span{max-width:176px;overflow-wrap:anywhere;white-space:normal}
+
+#hike .roomTabs button{white-space:nowrap;min-height:42px}
+#hike .token{background:#e3eae2;border-radius:10px;padding-left:12px}
+#hike .roomTabs{gap:3px}
+#raceRoom{padding-top:4px}
+.heat28{background:linear-gradient(112deg,#0d333c 8%,#133d43e8 43%,#21415360),url(scenes/plateau.webp) 60% 66%/cover;color:#fffbf0;position:relative;padding:15px 19px;border-radius:13px;overflow:hidden}
+.heat28>div:first-child{display:flex;align-items:center;justify-content:space-between;font:600 13px system-ui;color:#b5eee6}
+.heat28 strong{color:#172e38;font:700 13px system-ui;background:#ffda8b;padding:4px 9px;border-radius:5px}
+#raceRoom h3{font:italic 850 27px/1.45 system-ui;color:#ffdc91;margin:7px 0 0}
+#metrics28{font-size:13px;color:white;font-weight:600;margin-top:8px}
+#pick28{display:flex;gap:6px;overflow:auto;scrollbar-width:thin;padding:10px 0 6px}
+#pick28 button{flex:none;padding:8px 10px;background:#e6ebe3;font-size:13px}
+#pick28 [aria-pressed=true]{background:#144b50;color:white}
+#standings28{padding:0;list-style:none;margin:5px 0;max-height:24dvh;overflow:auto}
+#standings28 li{display:flex;align-items:center;gap:14px;min-height:42px;padding:5px 12px;color:#496363;border-bottom:1px solid #d5dfd9}
+#standings28 li.mySeat{background:#e1eee6;border-radius:9px;color:#104b48}
+#standings28 li:first-child i{color:#b95c1a}
+#standings28 i{font:bold italic 21px Georgia;color:#5a7774}
+#standings28 li>div{flex:1}
+#standings28 span{font:650 14px system-ui}
+#standings28 progress{width:93%;height:8px;display:block;margin:4px 0;accent-color:#147465}
+#raceHelp{font-size:13px;line-height:1.55;color:#4b6466}
+#raceButtons{display:flex;gap:8px}
+#raceButtons button{flex:1;min-height:44px}
+#raceButtons button:last-child,#raceButtons button[data-race=ready]{background:#104b51;color:white}
+#raceButtons button[data-race=go]{background:#ffcb71;color:#153a41}
+#raceButtons button:disabled{opacity:.55;cursor:not-allowed}
+#hike:has(#raceRoom:not([hidden])) #hikeExit{background:transparent;color:#944028;font-size:13px;margin:6px 0 0;padding:6px}
+#hike:has(#raceRoom:not([hidden])) #hikeState{margin:8px 0;font-size:12px}
+#relay27 .manifest27{display:flex;align-items:center;justify-content:space-between}
+#relay27 #teamStart{color:#fce5ac;background:transparent;border:1px solid #deb87980;padding:5px 9px;height:34px}
+#relay27 #teamStart:hover{background:#ffe5a7;color:#173c41}
+#rank28{position:fixed;top:max(86px,calc(env(safe-area-inset-top) + 77px));left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 12px;font:650 13px system-ui;background:#123438db;color:#ffdf8a;z-index:3;pointer-events:none;border-radius:7px}
+.sprint28 #runHud em{font-size:13px;color:#ffdc85}
+@media(max-width:900px){#rank28{top:123px}#hike:has(#raceRoom:not([hidden])){padding:14px}}
+@media(max-height:520px) and (orientation:landscape){#rank28{top:67px}#hike:has(#raceRoom:not([hidden])){max-height:96dvh}#runHud{max-width:44vw}#runHud b{max-width:28vw;overflow:hidden;text-overflow:ellipsis}}
+
+#count28:not([hidden]){display:grid;place-items:center;position:fixed;top:31%;left:50%;translate:-50% -50%;width:88px;height:88px;z-index:3;pointer-events:none;border:3px solid #ffda7c;box-shadow:0 6px 32px #05233355,0 0 0 6px #082a3455;border-radius:50%;background:#092d36ed;color:#ffe0a6;font:italic 850 42px/1 system-ui}
+#count28:not([hidden]):not(:empty){text-align:center}
+@media(max-width:600px),(max-height:520px){#count28:not([hidden]){width:64px;height:64px;font-size:28px;top:34%}}
+@media(max-height:520px){#count28:not([hidden]){top:45%}}
+#crew35{margin-top:10px;padding:12px;background:#133e49;color:#fff4d5;border-radius:10px}
+#crew35 summary{font-weight:700;cursor:pointer}
+#crew35 b{float:right;color:#ffd069}
+#crew35 p{margin:8px 0}
+#crew35 div{display:flex;gap:7px;flex-wrap:wrap}
+#crew35 button{flex:auto;background:#ffe6a9;color:#133e49;padding:8px}
+#crew35 small{color:#c3efea;display:block;margin-top:8px;font-size:13px}
+
+#nameplates{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#nameplates>div{position:absolute;display:flex;flex-direction:column;gap:5px;align-items:center;will-change:transform}
+#nameplates b{padding:3px 10px;border-radius:15px;font-size:12px;color:white;background:#0c394dee;border:1px solid #e1fffa61}
+#nameplates span{max-width:210px;overflow-wrap:anywhere;background:#fffef3;color:#14394d;padding:6px 11px;border-radius:12px;box-shadow:0 3px 16px #06183947}
+#nameplates span:empty{display:none}

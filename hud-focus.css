@@ -1,0 +1,29 @@
+body.walk27:not(.motor43) #liveBadge:not(.on){display:none!important}
+body.walk27 #hud27 button,body.walk27 #rideDock button,body.walk27 #dock #free{border:1px solid #b8e6ff30;color:#eef9ff;background:#071a2bdd;backdrop-filter:blur(12px);box-shadow:0 4px 14px #02112713}
+body.walk27 #hud27 button:hover,body.walk27 #rideDock button:hover{background:#123c58}
+body.walk27 #hud27 #missions27{color:#a2f6fe}
+body.walk27 #walk106[data-state="停留"],body.walk27 #free>small{display:none}
+body.walk27 #free h1{font-size:15px;margin:0;color:#effaff}
+body.walk27 #menu27{padding:23px;border-radius:20px;width:min(420px,94vw);background:linear-gradient(135deg,#102c40,#061727);color:#ebf8ff;box-shadow:0 16px 64px #0005;border:1px solid #b7ecff36}
+#menu27 .modePicker{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:4px;background:#041320;border-radius:11px;margin:14px 0}
+#menu27 .modePicker button{color:#a1bfce;background:transparent}
+#menu27 .modePicker button[aria-pressed=true]{color:#10283c;background:#91ecf6}
+#menu27 .qGrid{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#menu27 .qGrid [data-cmd]{flex-direction:row;gap:11px;font-size:14px;font-weight:500;height:65px;color:#e3f4fb;background:#c1ebff0c;border:1px solid #b3eaff16}
+#menu27 .qGrid svg{color:#86d5e9}
+#menu27 .qGrid button:hover{background:#1f4458}
+#menu27 .qHead button{background:transparent;border:1px solid #b9ecff29;color:white}
+#menu27 #locations27{color:white}
+#menu27 #locations27 select{width:100%;background:#e2f4fe}
+@media(max-height:470px){#menu27 .qGrid{grid-template-columns:repeat(3,minmax(0,1fr))}#menu27 .qGrid [data-cmd]{height:48px;font-size:12px;gap:5px}}
+@media(max-width:440px){body.walk27 #menu27{padding:17px}#menu27 .qGrid [data-cmd]{height:57px;gap:7px;font-size:13px}}
+
+#menu27:not([data-group="2"]) .qGrid>button:not([data-cmd]){display:none!important}
+#menu27 .qGrid>button:not([data-cmd]){background:#1c3c50;color:#def5ff;flex-direction:row;height:65px;order:8}
+
+#portal #looks [data-row=heroes] button{position:relative;overflow:hidden;transition:transform .17s,box-shadow .25s;background:#e4eff6;color:#153052}
+#portal #looks [data-row=heroes] button[aria-pressed=true]{color:white;background:#224663;box-shadow:inset 0 0 0 1px #94c4df}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #portal #looks [data-row=heroes] button:hover{transform:translateY(-2px);box-shadow:0 5px 12px #16283823}
+ #portal #looks [data-row=heroes] button:hover:after{content:"";position:absolute;inset:0;background:radial-gradient(70px circle at var(--x) var(--y),#69cdfa67,transparent);pointer-events:none}
+}

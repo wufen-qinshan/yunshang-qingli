@@ -1,0 +1,27 @@
+body{background:#f2f6fa;color:#10273f}.top{padding-block:14px}.right151,.mapCtl{display:flex;align-items:center;gap:10px}.right151 [data-sound]{font-size:12px;padding:8px}
+.panorama{min-height:560px;height:76svh;justify-content:space-between;padding:0 max(6vw,(100vw - 1460px)/2);gap:5%}
+.panorama:after{background:linear-gradient(96deg,#021429cc 0%,#041a3080 40%,#081c3b15 79%),linear-gradient(#04172980,transparent 46%,#031328bf)}
+.panorama>img{object-position:50% 57%}
+.panorama .welcome151{margin:18px 0 0;flex-shrink:0}
+#contour{background:transparent!important;border-radius:0;margin:0;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.8}
+.welcome151 small{color:#ddf7ff;display:flex;align-items:center;font-size:13px;letter-spacing:.22em}
+.welcome151 small i{width:8px;height:8px;border-radius:100%;background:#9af5ff;box-shadow:0 0 16px 3px #53ddff;margin-right:15px}
+.panorama h1{font:bold clamp(62px,7.6vw,141px)/1.25 "Microsoft YaHei",sans-serif;letter-spacing:.025em;margin:19px 0 13px;background:linear-gradient(#fff 25%,#ceeaff 95%);background-clip:text;color:transparent}
+.panorama p{letter-spacing:.12em;color:#def2ff}.actions150{gap:14px;margin-top:38px}
+.actions150>a,.actions150 button{border-radius:7px;padding:15px 23px;font-size:15px;transition:.2s;background:#aff5ff;color:#071f30}.actions150 button{color:white;background:#09192d65;border:1px solid #ffffff66}.actions150 button:before{display:none}
+.actions150>a:hover,.actions150 button:hover{transform:translateY(-3px);box-shadow:0 6px 28px #54c9ff47}
+#seeFilm{isolation:isolate;position:relative;width:min(35vw,480px);aspect-ratio:1.73;overflow:hidden;display:flex;align-items:end;justify-content:space-between;text-align:left;padding:20px;box-shadow:0 30px 60px #010b2099,inset 0 0 0 1px #ffffff87;border-radius:14px;color:white;background:#0c2944;margin-top:42px}
+#seeFilm img,#seeFilm:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;transition:transform .8s}#seeFilm:after{content:"";z-index:-1;background:linear-gradient(#05122519,#00193636 50%,#020e24e8);box-shadow:inset 0 0 0 1px #b9e8fc99;border-radius:inherit}
+#seeFilm:hover img{transform:scale(1.06)}#seeFilm strong{font-size:19px;letter-spacing:2px}#seeFilm em{font:12px system-ui;color:#dcf8ff;letter-spacing:.12em;margin-left:6px}
+#seeFilm time{font:14px monospace;padding-bottom:6px}.orb{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:64px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#07223db5;outline:1px solid white;box-shadow:0 0 0 9px #e2faff2e;backdrop-filter:blur(7px)}.orb svg{width:48%}.orb:before{position:absolute;content:"";inset:-14px;border-radius:50%;border:1px solid #c5eeff65;border-top:2px solid #abf5ff;animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}.location150,#home .experience106 small{color:#a8ddf4}#home .experience106 small{color:#166081}#home .experience106 a:hover b{color:#007e94}
+#campusMap{display:block;width:100%;height:auto;aspect-ratio:1.22;touch-action:none;cursor:grab;margin:8px 0 12px;background:#eaf2ed}
+#walk151[hidden]{display:none}#routeDetails h2{margin-top:22px}
+#assistant{max-width:880px;margin:auto}#assistant #messages article{border-left:4px solid #288a9c;padding:20px 24px}
+#messages p{white-space:pre-line;line-height:1.9;color:#294359;margin:8px 0}#messages :is(a,button){margin:7px 10px 0 0}
+#nav h1,#assistant h1,#mine h1{font-size:36px;letter-spacing:1px}
+body .mini{color:#1c5573;background:#def0f8}.primary{background:#0a5876}
+button,a{transition:transform .12s ease,background-color .18s}button:active,a:active{transform:scale(.97)}
+@media(max-width:840px){.panorama{flex-direction:column;align-items:start;justify-content:center;gap:0;height:auto;min-height:0;padding:110px 6vw 74px}.panorama .welcome151{margin:0}.panorama h1{font-size:clamp(48px,13vw,78px);margin:12px 0 9px}.panorama p{font-size:13px}.actions150{margin-top:22px}.actions150>a,.actions150 button{font-size:14px;padding:12px 18px}#seeFilm{margin:27px 0 0;width:100%;aspect-ratio:2.35;padding:10px 15px}.orb{width:45px;top:42%}.orb:before{inset:-10px}#seeFilm strong{font-size:16px}#seeFilm time{font-size:12px}.location150{bottom:14px}.right151{gap:0}.right151 button{white-space:nowrap}.right151 .status{padding:7px}.top .brand{gap:7px}.top .brand small{letter-spacing:1px;font-size:8px}.top .brandmark{width:35px}.welcome151 small{font-size:11px}}
+@media(max-width:390px){.right151 .status{display:none}.actions150{gap:10px}.actions150 button,.actions150>a{padding:10px 13px}.panorama p{letter-spacing:0}.orb{width:37px}}
+@media(prefers-reduced-motion:reduce){.orb:before{animation:none}*{transition:none!important}}

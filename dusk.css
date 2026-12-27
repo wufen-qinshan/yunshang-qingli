@@ -1,0 +1,101 @@
+.arrival{--edge:6.4vw;--ice:#ffda8b}
+.arrival .hero{background:linear-gradient(180deg,#52a8ca 2%,#b1dae6 25%,#fff5d8 55%);min-height:520px}
+.arrival header{background:#0b364c;border:0}
+.arrival header [aria-current]:before{display:none}
+.arrival .arch{object-position:67% 12%;filter:saturate(1.09) contrast(1.04)}
+.arrival .shade{background:linear-gradient(to top,#062438 0,#062438c9 9%,transparent 23%),linear-gradient(90deg,#f6f2e7 0%,#f6f2e7f7 18%,#f6f2e7da 31%,#f6f2e700 53%)}
+#isohypses{position:absolute;inset:auto auto 0 0;width:54%;height:100%;fill:none;stroke:#0e6171;z-index:1}
+.arrival #horizon{overflow:visible}
+.arrival .hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,#2143530a 0 1px,transparent 1px 48px),repeating-linear-gradient(#2143530a 0 1px,transparent 1px 48px);mask-image:linear-gradient(90deg,#000,transparent 52%)}
+.arrival #welcome{color:#0a3b50;top:48%;left:var(--edge);transform:translateY(-50%);animation:printIn .62s ease-out}
+.ridge{display:flex;align-items:center;gap:12px;letter-spacing:.18em;font:600 clamp(12px,1vw,18px)/1.4 system-ui;color:#246271}
+.ridge svg{width:3.1em}
+.ridge span{width:38px;height:1px;background:currentColor}
+#welcome h1{font:900 min(8vw,14svh)/1.2 STSong,"Songti SC",SimSun,serif;letter-spacing:-.03em;margin:2.6svh 0 1.7svh -.04em;white-space:nowrap;color:#07354b;gap:.12em}
+#welcome h1 b{transform:none;background:#bb4b2b;outline:1px solid #bb4b2b;border:1px solid #f6f2e7;border-radius:1px;font-size:.166em;letter-spacing:.08em}
+.folio{font-size:clamp(14px,1.3vw,23px);font-weight:550;letter-spacing:.13em}
+#welcome .actions{gap:1vw;margin-top:5.2svh}
+#welcome .actions a{height:clamp(48px,6.6svh,64px);padding:0 1.65em;font-size:clamp(15px,1.13vw,20px);border-radius:4px;box-shadow:none;font-weight:600;transition:transform .2s,background .2s}
+#welcome .actions a:hover{transform:translateY(-3px)}
+#welcome .actions .primary{color:white;background:#ad431f}
+#welcome .actions .primary:hover{background:#923412}
+#welcome .actions .secondary{color:#123d4c;background:#fffcf0bd;border:1px solid #194554}
+#welcome .departures{gap:0;margin-top:2svh}
+#welcome .departures button{color:#143f50;background:none;box-shadow:none;padding:6px 0;border:none;font-weight:500;gap:6px;font-size:clamp(13px,1vw,17px)}
+#welcome .departures button:hover{color:#a53618}
+#welcome .departures svg{width:1.26em;height:1.26em}
+#welcome .departures button+button{margin-left:1.2vw}
+#welcome .departures button+button:before{content:"";border-left:1px solid #29556777;height:1em;margin-right:calc(1.2vw - 6px)}
+#welcome .departures+.quick{display:none}
+.arrival .switchSky{top:auto;bottom:calc(4svh + 85px);right:var(--gutter)}
+.arrival .switchSky button{border-radius:3px;background:#0b364cdb}
+.arrival footer{bottom:4svh}
+.arrival #journey svg{color:#ffd697}
+.sol{position:absolute;left:72%;top:17%;width:min(9vw,15vh);aspect-ratio:1;border-radius:50%;background:#ffcf77;box-shadow:0 0 0 1.1vw #ffe79833,0 0 0 1.2vw #ffe79888,0 0 0 2.7vw #fff1ab29}
+.flight{position:absolute;top:20%;width:14vw;left:48%;animation:soar 22s ease-in-out infinite alternate}
+@keyframes soar{to{transform:translate(10vw,-2vh)}}
+@keyframes printIn{from{opacity:0;translate:0 12px}}
+body:not(.arrival) #landmarks{display:none}
+#landmarks{position:absolute;inset:0;pointer-events:none}
+#landmarks a{position:absolute;transform:translate(-50%,-100%);padding-bottom:42px;pointer-events:auto;font:500 14px/1.5 system-ui}
+#landmarks span{display:flex;gap:8px;align-items:center;background:#09374cec;border-radius:2px;color:white;white-space:nowrap;padding:7px 12px;border-left:3px solid #ffd282}
+#landmarks a:hover span{background:#a43f20}
+#landmarks i{font-size:10px}
+#landmarks a:before,#landmarks a:after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
+#landmarks a:before{width:1px;height:42px;background:#fff}
+#landmarks a:after{width:8px;height:8px;border:2px solid white;bottom:-6px;background:#e06732;border-radius:50%;box-shadow:0 0 0 5px #ffae635c;animation:mark 3.5s ease-out infinite}
+@keyframes mark{55%{box-shadow:0 0 0 14px #ff965000}}
+#landmarks a:nth-child(2):after{animation-delay:-1.6s}
+.calm :is(.flight,#landmarks a:after){animation-play-state:paused}
+@media(max-aspect-ratio:11/10){
+ .arrival .hero{min-height:618px}
+ .arrival .arch{object-position:70% 50%;top:20%;height:70%}
+ .arrival .shade{background:linear-gradient(#f6f2e7 20%,#f6f2e7a6 30%,transparent 45%,transparent 60%,#072d45cb 72%,#072d45 84%)}
+ .arrival #welcome{inset:0;transform:none;pointer-events:none;text-align:center;animation:none}
+ #welcome .ridge{justify-content:center;position:absolute;top:calc(var(--bar) + 2.5%);width:100%;gap:8px;font-size:11px}
+ #welcome .ridge svg{width:30px}
+ #welcome h1{justify-content:center;position:absolute;top:calc(var(--bar) + 6.4%);width:100%;margin:0;font-size:min(15vw,8svh)}
+ #welcome h1 b{font-size:11px}
+ .folio{position:absolute;top:calc(var(--bar) + 16.8%);font-size:13px;width:100%}
+ #welcome .actions,#welcome .departures{justify-content:center;position:absolute;left:0;right:0;pointer-events:auto}
+ #welcome .actions{bottom:24%;gap:12px}
+ #welcome .actions a{height:45px;padding:0 1.34em;font-size:15px}
+ #welcome .actions .secondary{background:#fffaf0;border:0}
+ #welcome .departures{bottom:18%}
+ #welcome .departures button{font-size:13px;color:white}
+ #welcome .departures button+button{margin-left:3vw}
+ #welcome .departures button+button:before{margin-right:calc(3vw - 6px);border-color:#fffa}
+ .arrival .switchSky{top:32%;bottom:auto;right:4%}
+ .arrival .switchSky button{font-size:11px;height:32px}
+ .arrival #windPause{width:32px}
+ .sol{top:32%;left:12%;width:15vw}.flight{top:33%;left:30%;width:22vw}
+ #landmarks a:not([data-spot=p22]){display:none}
+ #landmarks a{font-size:12px;padding-bottom:29px}
+ #landmarks a:before{height:29px}
+ .arrival footer{bottom:max(2.5%,env(safe-area-inset-bottom));gap:2svh;flex-direction:column;left:5vw;right:5vw}
+ .arrival #journey{width:100%;justify-content:space-between;margin:0;padding:0}
+}
+@media(max-height:570px) and (orientation:landscape){
+ .arrival .hero{min-height:340px}
+ #welcome .actions a{height:35px;font-size:12px}
+ #welcome .departures button,.ridge{font-size:11px}
+ .folio{font-size:12px}
+ #landmarks a{font-size:11px}
+ #landmarks a:not([data-spot=p22]){display:none}
+ .arrival .switchSky{bottom:22%}
+}
+@media(prefers-reduced-motion:reduce){.arrival #welcome,.flight,#landmarks a:after{animation:none}}
+
+#isohypses{opacity:.12;width:37%;height:100%;mask-image:linear-gradient(90deg,black,transparent 90%)}
+.arrival #horizon #isohypses{display:none}
+.arrival .hero>#isohypses{z-index:-1;pointer-events:none}
+#landmarks a:focus-visible,#welcome :focus-visible{outline-color:#a34021}
+.arrival .flight{left:52%;top:14%;z-index:1}
+.arrival .sol{top:14%;left:77%}
+@media(max-aspect-ratio:11/10){
+ .arrival .flight{left:32%;top:32%}
+ .arrival .sol{left:12%;top:32%}
+ .arrival .hero>#isohypses{width:53%;height:42%;top:0;bottom:auto;opacity:.1}
+}
+
+body:not(.arrival) #isohypses{display:none}

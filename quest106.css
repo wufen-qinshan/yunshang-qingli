@@ -1,0 +1,54 @@
+#quest106Hud[hidden],#quest106Hud [hidden],#quest106Dialog [hidden]{display:none!important}
+#quest106Hud{position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:74px;width:min(338px,calc(100vw - 22px));padding:11px 13px;box-sizing:border-box;border:1px solid #e8b96fab;border-radius:13px;background:#0c2632ee;color:#f6f3e8;box-shadow:0 6px 22px #0006;font:12px/1.45 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+#quest106Hud button,#quest106Dialog button,#quest106Dialog a{padding:6px 9px;min-height:32px;height:auto;border:1px solid #d0bd8470;border-radius:7px;background:#203c45;color:#fff4d8;font:600 12px/1.3 system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-shadow:none}
+#quest106Hud button:focus-visible,#quest106Dialog :focus-visible{outline:2px solid #ffdb7d;outline-offset:2px}
+#quest106Hud button[aria-pressed=true]{color:#0c292f;background:#ffdb7d}
+.q106-top,.q106-goal,.q106-actions,.q106-dialog-top{display:flex;align-items:center;gap:9px}
+.q106-top{justify-content:space-between;padding-bottom:7px}
+#quest106Title{font-weight:750;font-size:14px;color:#ffdd88}
+#quest106Clock{margin-left:auto;font-size:16px;color:#ffdf95}
+#quest106Collapse{width:32px;min-height:28px}
+.q106-goal{padding:5px 0;border-block:1px solid #ffffff25}
+#quest106Arrow{display:flex;align-items:center;justify-content:center;background:#304746;border-radius:50%;color:#ffe28e;font-size:24px;font-weight:800;width:37px;height:37px;flex-shrink:0;transition:transform .14s}
+.q106-goal div{min-width:0;flex:1}.q106-goal b,.q106-goal small{display:block}.q106-goal b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.q106-goal small{font-size:11px;color:#bfdbd7}
+#quest106Speed{font-size:11px;color:#abd7ca;white-space:nowrap}
+#quest106Checkpoints{display:flex;gap:5px;margin-top:7px}
+#quest106Checkpoints span{display:grid;place-items:center;width:22px;height:22px;border:1px solid #a5b9b970;border-radius:50%;color:#acc0c3}
+#quest106Checkpoints [data-status="done"]{background:#72d9a6;color:#102a29;border-color:#72d9a6}
+#quest106Checkpoints [data-status="current"]{background:#ffda85;color:#183137;border-color:#ffda85}
+#quest106Message{margin:5px 0;color:#d7e8e5;min-height:16px}
+#quest106Hold{width:100%;height:5px;accent-color:#ffce70;display:block;margin:3px 0 7px}
+.q106-actions{justify-content:flex-end;gap:6px}
+#quest106Hud[data-phase="done"]{border-color:#8de4ba}#quest106Hud:is([data-phase="timeout"],[data-phase="invalid"]){border-color:#e9a67e}
+#quest106Dialog{width:min(510px,94vw);max-height:88dvh;overflow:auto;padding:20px;box-sizing:border-box;color:#edf5f1;background:#0c2532;border:1px solid #dfbc7577;border-radius:15px;font:14px/1.5 system-ui;box-shadow:0 24px 100px #0019247d}
+#quest106Dialog::backdrop{background:#071f30b8}
+.q106-dialog-top{justify-content:space-between}.q106-dialog-top small{font-size:10px;color:#adc6c6;letter-spacing:.1em}
+.q106-dialog-top h2{font-size:23px;margin:3px 0;color:#ffda87}
+#quest106Dialog p{font-size:13px;color:#c5dadc;margin:8px 0}
+#quest106Dialog #quest106Notice:not(:empty){color:#ffda85}
+#quest106Courses{display:grid;gap:9px}
+#quest106Courses article{padding:12px;border:1px solid #8ba7aa44;border-radius:10px;background:#11313d}
+#quest106Courses h3{font-size:16px;margin:0;color:#fbebc6}
+#quest106Courses article small{display:block;color:#acd9c9;margin:4px 0}
+#quest106Courses article>div{display:flex;gap:8px;margin-top:8px}
+#quest106Courses article button{background:#ffcf72;color:#16313a}
+#quest106Courses article button:disabled{opacity:.5;cursor:not-allowed}
+body.indoors #quest106Menu{display:none}
+body:has(#quest106Hud:not([hidden])) #geo77{top:280px}
+@media(max-width:900px),(pointer:coarse){
+ #quest106Hud{top:58px;width:min(318px,calc(100vw - 20px));padding:8px 10px}
+ #quest106Hud button,#quest106Dialog button,#quest106Dialog a{min-height:36px}
+ #quest106Hud .q106-top{padding-bottom:4px}
+ body.motor43 #quest106Hud{top:116px}
+ body:has(#quest106Hud:not([hidden])) #mission67Hud{top:280px}
+ body:has(#quest106Hud:not([hidden])) #geo77{top:330px}
+}
+@media(max-height:520px){#quest106Hud{top:55px!important;width:290px;max-height:calc(100dvh - 66px);overflow:auto}#quest106Hud .q106-actions button{min-height:29px}}
+@media(prefers-reduced-motion:reduce){#quest106Arrow{transition:none}}
+
+#walk106{display:block;color:#aee5d4;font:600 11px/1.4 system-ui;margin-top:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#road43:not(.onFoot) #meter43{display:grid;grid-template-columns:auto auto auto;column-gap:6px;row-gap:1px}
+#drive106{grid-column:1/-1;font:600 11px/1.2 system-ui;color:#c4eadf;white-space:nowrap;font-variant-numeric:tabular-nums}
+#drive106:is([data-state="制动"],[data-state="倒车"]){color:#ffe7a0}
+#drive106[data-state="高于建议30km/h"]{color:#ffb5a1}
+@media(max-width:460px){#walk106{font-size:10px}#drive106{font-size:10px}#road43:not(.onFoot) #meter43{column-gap:4px}}

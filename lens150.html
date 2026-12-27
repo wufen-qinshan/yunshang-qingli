@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>高原取景 · 云上青理</title><link rel="stylesheet" href="lens150.css">
+<body><header><a href="/">← 云上青理</a><strong>高原取景</strong><a id="enter" href="explore.html">进入漫游 ↗</a></header>
+<main><div id="viewfinder"><canvas id="camera" aria-label="三维校园取景器"></canvas><div id="frame"></div><div id="reference" hidden><img alt="学校官网实景参考"><span>官网实景 · 非同机位</span></div>
+<div id="label"><b id="name"></b><span id="count"></span></div><div id="guide" role="status">正在载入三维校园…</div></div>
+<div id="compareTools" hidden><button id="compare" aria-pressed="false">对照实景</button><input id="split" hidden type="range" min="0" max="100" value="50" aria-label="左右对照分界"><a href="https://www.qhit.edu.cn/zjql/xyfg.htm" rel="noopener" target="_blank">图片来源 ↗</a></div><nav id="stations" aria-label="取景点"></nav>
+<div class="controls"><button id="play">暂停</button><input id="slider" type="range" min="0" max="1000" value="0" aria-label="航线位置"><button id="sun">暮色</button><button id="snap" disabled>拍摄</button></div>
+<section><p>暂停后拖动滑杆，让取景框变成金色，再点「拍摄」。空格暂停，回车拍摄。<br>每处保留最高分，照片保存在当前浏览器，点击缩略图可下载。</p><div id="album"></div></section></main>
+<script type="module" src="lens150.js"></script></body></html>

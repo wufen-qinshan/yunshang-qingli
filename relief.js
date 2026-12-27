@@ -21,7 +21,7 @@ function place300(){
  const leg=core.route('p29',id)
  stage.dataset.station=id
  destination300.textContent=station.name
- destination300.setAttribute('aria-label','查看'+point.name+'模型')
+ destination300.setAttribute('aria-label','查看'+point.name+'模型与路线示意')
  $('ordinal300').textContent='0'+(spot300+1)+' / 04'
  const topLimit=small?document.querySelector('.welcomeActions').getBoundingClientRect().bottom-stage.getBoundingClientRect().top+18:(
   document.querySelector('.top').getBoundingClientRect().height+8)
@@ -90,7 +90,7 @@ function trail300(phase){
 }
 
 function mode(real){
- 
+ if(real&&!$('photograph').getAttribute('src'))$('photograph').src='dusk150.jpg'
  stage.classList.toggle('photo',real)
  $('digital').setAttribute('aria-pressed',String(!real));$('real').setAttribute('aria-pressed',String(real))
  update()
@@ -383,7 +383,7 @@ let active=true,clock=0,frame=0
 function choose(name){
  stage.classList.toggle('orbit',name==='orbit')
  $('nightSky').setAttribute('aria-pressed',String(name==='orbit'))
- document.querySelector('.locator').lastChild.textContent={orbit:'智慧学术中心',real:'校园暮色',digital:'四站模型'}[name]
+ document.querySelector('.locator').lastChild.textContent={orbit:'智慧学术中心',real:'模型暮色',digital:'四站模型'}[name]
  mode(name==='real')
  if(name==='digital'&&assets300)build(...assets300)
  if(name==='orbit')$('digital').setAttribute('aria-pressed','false')

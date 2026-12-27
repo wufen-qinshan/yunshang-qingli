@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23082640%22/%3E%3Cpath fill=%22%239beaff%22 d=%22M3 25 13 8l4 7-2 4-2-4-6 10Zm9 0L22 8l9 17H21l-2-4h5l-2-5-5 9Z%22/%3E%3C/svg%3E"><script src="network180.js"></script><title>开放校园 · 自由漫游 · 云上青理</title><link rel="stylesheet" href="explore.css"><link rel="stylesheet" href="lighting.css">
+
+<link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="walk11.css"><link rel="stylesheet" href="portal.css"><script type="module" src="portal.js"></script><link rel="stylesheet" href="console.css"><script type="module" src="console.js"></script><link rel="stylesheet" href="journey.css"><link rel="modulepreload" href="boot.js"><link rel="modulepreload" href="model.js"><link rel="modulepreload" href="vendor/three.module.js"><link rel="modulepreload" href="vendor/loaders/GLTFLoader.js"><link rel="modulepreload" href="lighting.js"><link rel="modulepreload" href="walk.js"><link rel="modulepreload" href="detail.js"><link rel="modulepreload" href="campus.js"><link rel="modulepreload" href="guide.js"><link rel="modulepreload" href="explore.js"><link rel="modulepreload" href="student.js"><link rel="modulepreload" href="ride.js"><link rel="modulepreload" href="highland.js"><link rel="modulepreload" href="rooms.js"><link rel="modulepreload" href="terrain.js"><link rel="modulepreload" href="venues.js"><link rel="modulepreload" href="portrait.js"><link rel="modulepreload" href="life.js"><link rel="modulepreload" href="activities.js"><style>
+        #loading:not([hidden]),#status:not([hidden]){z-index:18;display:grid;place-items:center;align-content:center;gap:0;pointer-events:auto}
+        #status:not([hidden]){position:absolute;width:min(380px,93vw);padding:0;background:#0b283c;border:0;border-radius:20px;box-shadow:0 12px 50px #06203240}
+        #loading:not([hidden]){background:radial-gradient(ellipse at 42% 72%,#205653,#0b3047 50%,#081d30)}
+        .ql-wait{display:flex;flex-direction:column;align-items:flex-start;gap:13px;width:min(360px,92vw);text-align:left;color:#f9fff9;padding:26px;box-sizing:border-box;font:16px/1.6 "Microsoft YaHei UI",sans-serif}
+        .ql-wait small{min-height:43px;color:#bfdae4;font-size:14px}
+        .ql-wait strong{font-size:20px;letter-spacing:1px}
+        .ql-wait progress{height:6px;border:0;background:#ffffff26;display:block;width:100%;border-radius:8px;overflow:hidden;accent-color:#83f0d7}
+        .ql-wait progress::-webkit-progress-bar{background:#ffffff16}
+        .ql-wait progress::-webkit-progress-value{background:#83f0d7;transition:width .24s}
+        .ql-wait div{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+        .ql-wait a,.ql-wait button,.ql-detail-retry{border-radius:9px;display:inline-flex;align-items:center;background:#a4f6df;color:#092739;border:0;font:14px/1.5 "Microsoft YaHei UI",sans-serif;padding:0 14px;min-height:40px;height:auto;cursor:pointer;text-decoration:none}
+        .ql-wait button{color:#f9ffff;background:#ffffff20}
+        .ql-detail-retry{position:fixed;top:31%;right:12px;z-index:4;font-size:13px;background:#11324aeb;color:white}
+        .indoors .ql-detail-retry,.ql-wait [hidden]{display:none!important}
+        </style><script type="module" src="hike.js"></script><meta name="qingli-build" content="v300-public-static-1227"><link rel="stylesheet" href="live.css"><script type="module" src="live.js"></script><link rel="stylesheet" href="perf70.css"><link rel="stylesheet" href="hud-focus.css"><style>
+#loading:not([hidden]){overflow:auto;align-content:safe center;touch-action:pan-y}
+#loading .ql-wait{max-height:100dvh;overflow-y:auto;touch-action:pan-y;padding-block:18px}
+#leg180{width:100%;font-size:14px;line-height:1.65;touch-action:pan-y;overflow-wrap:anywhere;user-select:text}
+#leg180 summary{font-weight:700;color:#a8f4db;cursor:pointer}
+#leg180 p{color:#bbd9e6;margin:4px 0;font-size:12px}
+#leg180 ol{padding-left:24px;margin:0}
+#leg180 li{padding:4px 0;border-top:1px solid #ffffff1f}
+</style></head><body>
+<canvas id="view" aria-label="角色校园漫游，拖动转向　<kbd>E</kbd> 进出楼，WASD 移动"></canvas>
+<header>
+ <div class="viewTools"><a id="back" aria-label="返回三维地图" href="map.html"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>校园地图</span></a><div id="lightModes" role="group" aria-label="模拟时段"></div></div>
+ <div id="compass"><span></span><b id="heading"></b><span></span></div>
+ <div class="tools"><button id="quality" title="漫游画质" aria-label="漫游画质" aria-haspopup="dialog">自动</button><button id="reset" title="返回起点" aria-label="返回起点"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
+ <label><svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12Z"/><circle cx="12" cy="10" r="2.6"/></svg><span>切换地点</span><select id="jump" aria-label="切换地点"><option value="">选择漫游地点</option></select></label></div>
+</header>
+<button id="life" aria-pressed="false" aria-label="校园动态"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M2 21v-2a7 6 0 0114 0v2M15 4a3 3 0 0 1 0 6M17 13q5 1 5 7"/></svg><span>校园动态</span></button>
+<div id="tripNotice" role="status" hidden></div>
+<div id="cue" hidden><b id="direction"></b><div><strong id="cueText"></strong><span id="cueRoad"></span></div></div>
+<button id="radar" aria-label="路线总览" title="查看和规划步行路线" aria-haspopup="dialog"><canvas width="400" height="400" id="mini"></canvas><span>北</span><strong>路线总览</strong></button>
+<dialog id="overview" aria-labelledby="overviewTitle">
+ <div class="overviewTitle"><h2 id="overviewTitle">路线总览</h2><a id="compare" href="map.html?route=1">比较路线 ↗</a><button id="dismissTrip" aria-label="关闭路线总览">×</button></div>
+ <div class="tripBody">
+  <div class="planMap"><canvas id="overviewMap" aria-label="步行路线全览图"></canvas><span>↑ 北</span><small>模拟路线 · 以现场指引为准</small></div>
+  <div class="tripOptions">
+   <div class="terminals">
+    <label><b>起</b><select id="tripFrom" aria-label="漫游起点"></select></label>
+    <label><b>终</b><select id="tripTo" aria-label="漫游终点"></select></label>
+    <button id="swapTrip" aria-label="交换起点和终点" title="交换起点和终点">⇅</button>
+   </div>
+   <p id="tripInfo" role="status"></p>
+   <div class="segHead">点击路段，从这里开始漫游</div>
+   <div id="segments"></div>
+   <button id="applyTrip">进入这条路线</button>
+  </div>
+ </div>
+</dialog>
+<button id="pov" aria-label="切换视角">切到第一人称</button>
+<button id="enter" hidden></button><a hidden id="onward"></a><div class="travelTools"><button data-chat aria-label="校园助手">助手</button><button data-portal="directory"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg>地点</button><button data-portal="closet"><svg viewBox="0 0 24 24"><path d="M8 3a4 4 0 0 0 8 0l6 3-2 5-3-1v11H7V10l-3 1-2-5z"/></svg>换装</button></div>
+<section id="rooms" hidden>
+ <div class="insideTop"><button id="outdoors">← 出楼</button><strong id="roomTitle"></strong><select id="floor" aria-label="选择楼层"></select><select id="roomSelect" aria-label="选择房间"></select></div>
+ <div class="insideInfo"><small>模拟室内</small><span id="roomHint"></span><button id="lessonStart"></button></div>
+ <section id="lesson" hidden aria-label="课堂练习">
+  <div><small>计算机基础 · 模拟课堂</small><button id="lessonLeave">离座 ×</button></div>
+  <strong id="ask"></strong><p id="answer" role="status"></p><div id="choicesRoom"></div>
+ </section>
+</section>
+<div id="rideDock"><output id="rideSpeed"></output><button id="sideView" hidden>侧拍</button><button id="keysHelp" aria-label="操作说明">?</button><button id="travelMode">骑单车</button><button id="leap">跳跃</button></div>
+<dialog id="keyMap" aria-labelledby="keyTitle"><h2 id="keyTitle">校园漫游</h2>
+<p>W A S D　前后左右移动　·　Shift 奔跑</p><p>方向键 ↑ ↓ 前后　·　← → 转向</p><p>空格　跳跃或刹车　·　E 进出楼</p><p>B 自行车　·　V 电动车　·　F 下车　·　C 侧拍</p><p>骑行时 W 加速，S 减速，A D 转向。进楼和自动带路会收起车辆。</p><p>手机用左侧摇杆移动，滑动画面转向。点右侧按钮切换交通工具、跳跃或刹车。</p><button>知道了</button></dialog>
+<div id="stick"><i></i></div>
+<section id="dock">
+ <div id="free"><small>自由漫游</small><h1 id="near"></h1><button id="returnRoute" hidden>恢复路线指引 ↗</button></div>
+ <div id="nav" hidden>
+  <small id="goal"></small><h1 id="road"></h1><div id="progress"><div></div><input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="拖动预览路线进度"></div>
+  <div class="buttons"><button id="play">开始带路</button><button id="speed">3×</button><button id="exit">自由行走</button></div>
+ </div>
+</section>
+<div id="help"><span><kbd>W A S D</kbd> 移动　<kbd>Shift</kbd> 跑　<kbd>空格</kbd> 跳 / 刹　<kbd>B V F</kbd> 骑行 / 下车　<kbd>E</kbd> 进出楼</span><strong>左侧摇杆移动　滑动画面转向</strong><small>学生作品 · 示意路线，请以现场指引为准</small></div>
+<div id="loading" role="status"><section class="ql-wait"><strong>正在准备三维校园</strong><progress max="1" value=".04"></progress><small>若加载过慢，可切换到轻量地图。</small><div><a href="pocket.html">轻量地图</a><button type="button" hidden>重新加载</button></div></section></div>
+<script type="module" src="chat.js"></script><script>
+// Inline in explore.html so that even a failed boot.js can show directions.
+(()=>{
+ const panel=document.getElementById('loading'),section=panel.querySelector('section')
+ const q=new URLSearchParams(location.search),film=q.get('tour')==='film'
+ const fallback=panel.querySelector('a'),retry=panel.querySelector('button')
+ retry.onclick=()=>location.reload()
+ fallback.href='pocket.html'+location.search
+ function directions(){
+  if(document.getElementById('leg180'))return true
+  try{
+   const copy=JSON.parse(sessionStorage.getItem(film?'ql.legs180':'ql.directions290'))
+   const key=q.get('stops')||[q.get('from'),q.get('to')].join('.')
+   const stops=key.split('.'),i=Number(q.get('leg')||0)
+   if(!copy||copy.stops!==key||!Number.isInteger(i)||i<0||i>=stops.length-1||stops.length>6)return false
+   if(stops[i]!==q.get('from')||stops[i+1]!==q.get('to')||!stops.every(x=>/^p(?:[0-2]\d|3[0-3])$/.test(x)))return false
+   const leg=copy.legs?.[i]
+   if(!Array.isArray(leg)||leg.length<2||leg.length>100||leg.some(x=>typeof x!=='string'||x.length>240))return false
+   const card=document.createElement('details'),title=document.createElement('summary'),list=document.createElement('ol')
+   card.id='leg180';card.open=true
+   title.textContent='第 '+(i+1)+' 段 · '+leg[0]
+   const sub=document.createElement('p')
+   sub.textContent='模型步行指引 · 从本段起点算起'
+   for(const text of leg.slice(1)){const item=document.createElement('li');item.textContent=text;list.append(item)}
+   card.append(title,sub,list);section.append(card)
+   return true
+  }catch{return false}
+ }
+ window.directions290=directions
+ function missing(){
+  if(window.campusLoading||panel.hidden)return
+  panel.querySelector('strong').textContent='三维引导文件未能加载'
+  panel.querySelector('progress').hidden=true;retry.hidden=false
+  panel.querySelector('small').textContent=directions()?'下面保留了这一段的文字路线。':'可先打开轻量地图，恢复网络后再试。'
+  if(film){fallback.href='trail170.html';fallback.textContent='回路书'}
+ }
+ window.addEventListener('error',e=>{if(e.target?.id==='bootstrap290')missing()},true)
+ setTimeout(missing,7000)
+})()
+
+</script><script type="module" id="bootstrap290" src="boot.js"></script>
+</body></html>

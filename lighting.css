@@ -1,0 +1,65 @@
+.viewTools,#lightModes{display:flex;align-items:center}
+.viewTools{gap:12px}
+#lightModes{padding:4px;gap:2px}
+.viewTools #lightModes{height:46px;background:#061e34dc;backdrop-filter:blur(12px);border:1px solid #dcf6ff52;border-radius:10px;box-shadow:0 6px 22px #03132421}
+#lightModes button{display:flex;align-items:center;justify-content:center;gap:5px;height:36px;min-width:36px;padding:0 9px;color:inherit;border-radius:7px;font-size:13px;white-space:nowrap}
+#lightModes svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#lightModes button:hover{background:#60c6fa26}
+#lightModes button[aria-pressed=true]{background:#9cecff;color:#04253f;font-weight:600}
+[data-light=sunset] #lightModes button[aria-pressed=true]{color:#542808;background:#ffcd91}
+[data-light=night] #lightModes button[aria-pressed=true]{color:#142450;background:#b9d8ff}
+#layers #lightModes{border-left:1px solid #c5d4df;padding-block:0;padding-left:7px}
+#layers #lightModes button{padding:0 8px}
+#layers #lightModes button:not([aria-pressed=true]) span{display:none}
+[data-light=night] main:not(.aerial){background:radial-gradient(ellipse at 50% 45%,#204269,#061323)}
+[data-light=sunset] main:not(.aerial){background:radial-gradient(ellipse at 50% 45%,#ffdec2,#b297a8)}
+[data-light=night] main:not(.aerial) footer{color:#deeeff}
+[data-light=night] main:not(.aerial) #source{background:#102945eb;color:#fff}
+@media(max-width:1410px){#hint{display:none}}
+@media(max-width:1080px){
+ .viewTools #lightModes button:not([aria-pressed=true]) span{display:none}
+ #layers #lightModes button span{display:none}
+ #layers #lightModes button{min-width:31px;padding:0 6px}
+}
+@media(max-width:905px){
+ #compass span{display:none}
+ #compass{font-size:13px}
+}
+@media(max-width:760px){
+ #compass{display:none}
+ #lightModes button span{display:none}
+ .viewTools{gap:6px}
+}
+@media(max-width:680px){
+ #layers #lightModes{padding-left:4px}
+ #layers #lightModes button{min-width:30px;padding:0 5px;height:30px}
+ #layers #lightModes svg{height:16px;width:16px}
+ main:has(article:not([hidden])) footer{display:none}
+ main.routing #explore{display:none}
+}
+@media(max-width:640px){
+ .viewTools #lightModes{height:41px;padding:3px;gap:1px}
+ .viewTools #lightModes button{min-width:32px;height:33px;padding:0 6px}
+}
+@media(max-width:460px){
+ .tools label span{display:none}
+ .tools label{padding-inline:12px}
+}
+@media(max-width:385px){
+ #back span{display:none}
+ #back{width:39px;padding:0}
+ #layers #explore{padding-inline:4px}
+ #layers #lightModes button{min-width:27px}
+ #layers button{padding-inline:5px}
+}
+@media(max-width:335px){
+ .viewTools #lightModes button{min-width:30px}
+ .tools button{width:34px}
+ .tools label{padding-inline:9px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .viewTools #lightModes button span{display:none}
+ #back span{display:none}
+ #cue{top:68px;left:50%;padding-block:5px}
+ #layers #lightModes button span{display:none}
+}

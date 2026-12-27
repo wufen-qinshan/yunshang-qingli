@@ -1,0 +1,21 @@
+/* V106: accessible entry points; preserve the existing tab/state contract. */
+:root{--v106-night:#152a42;--v106-ink:#243c53;--v106-paper:#f8f6f1;--v106-blue:#315fbf}
+.experience106{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.experience106>a{position:relative;display:grid;grid-template-rows:auto auto auto;gap:4px;padding:17px 35px 17px 17px;border-radius:16px;min-width:0;border:1px solid transparent;transition:transform .16s ease,border-color .16s ease}
+.experience106>a:hover{transform:translateY(-2px)}
+.experience106>a:active{transform:scale(.985)}
+.experience106 small{font-size:10px;font-weight:700;letter-spacing:1.6px}
+.experience106 b{font-size:17px;line-height:1.4}
+.experience106 span{font-size:11px;line-height:1.45}
+.experience106 i{position:absolute;right:11px;top:12px;font-size:20px;font-style:normal}
+.play106{background:var(--v106-night);color:#f8fbff;border-color:#253c54!important}
+.play106 small,.play106 span{color:#d0deed}
+.map106{color:#293e54;background:#f8f6f1;border-color:#e3dccc!important}
+.map106 small,.map106 span{color:#586c80}
+.access77-link{background:#eef2f8;color:#304966;border-color:#dae4ef}
+.access77-link small{color:#58708a}
+@media(max-width:390px){.experience106{gap:8px}.experience106>a{padding:13px 25px 13px 12px}.experience106 b{font-size:15px}.experience106 i{right:8px;top:9px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.experience106>a{transition:none}.experience106>a:hover,.experience106>a:active{transform:none}}
+
+/* Existing model cover has a black unrendered upper edge; crop in display, never modify the source model. */
+.hero img{transform:scale(1.23);transform-origin:50% 100%;object-position:center bottom}

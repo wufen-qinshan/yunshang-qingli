@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="application-name" content="qhit-campus">
+  <meta name="theme-color" content="#041426">
+  <meta name="description" content="青海理工学院学生制作的交互式三维校园导览。搜索楼宇、漫游校园，或规划步行路线。">
+  <title>V65 · 追风计划 · 云上青理 · 青海理工学院三维校园</title>
+  <link rel="preload" as="image" href="scenes/plateau.webp">
+  <link rel="stylesheet" href="home.css">
+  <link rel="icon" href="data:,">
+  <script type="module" src="home.js"></script>
+  <link rel="stylesheet" href="aurora.css">
+  <link rel="stylesheet" href="welcome.css">
+<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="dusk.css"><link rel="stylesheet" href="almanac.css"><script type="module" src="portal.js"></script><link rel="stylesheet" href="console.css"><link rel="stylesheet" href="postmark.css"><script type="module" src="console.js"></script><meta name="qingli-build" content="v300-public-static-1227"><script type="module" src="invite.js"></script></head>
+<body class="arrival" data-season="plateau">
+  <main class="hero" id="start">
+    <div id="horizon" aria-hidden="true">
+      
+      <div class="sol"></div><div class="wisp"></div><svg class="flight" viewBox="0 0 220 70" fill="none" stroke="#174c60" stroke-width="2.2"><path d="M1 22q16-3 23 10 5-15 24-19M64 45q10-2 17 7 3-10 14-14M148 16q10-3 17 5 5-10 18-12M112 60q6-1 10 4 2-6 10-8"/></svg>
+      <img src="scenes/plateau.webp" fetchpriority="high" class="arch" alt="">
+      <svg id="isohypses" viewBox="0 0 660 800" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="landscape"  aria-hidden="true">
+      <img class="view active" fetchpriority="low" data-src="scenes/hall.webp" alt="">
+      <img class="view" fetchpriority="low" data-src="scenes/arena.webp" alt="">
+      <img class="view" fetchpriority="low" data-src="scenes/class.webp" alt="">
+    </div>
+    <div class="shade"></div><div id="weatherArt" aria-hidden="true"></div>
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="beacon" aria-hidden="true"><i></i><i></i><i></i></div>
+    <header>
+      <a class="brand" href="./"><img alt="青海理工学院" src="logo.png"></a>
+      <nav id="nav" aria-label="主导航">
+        <a class="play27" href="game.html">追风计划</a><a href="map.html">三维校园</a>
+        <a href="map.html?route=1">路线规划</a>
+        <a href="explore.html?place=p29&amp;live=1">角色漫游</a>
+        <a class="eventLink" href="events.html">校园活动</a>
+        <a class="mobileOnly" href="pocket.html">口袋地图</a><button data-panel="about">学校概况</button>
+        <a href="https://www.qhit.edu.cn/" class="mobileOnly" target="_blank" rel="noopener">学校官网 <i data-icon="external"></i></a>
+      </nav>
+      <div class="tools"><button data-chat aria-label="校园助手"><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M14 3Q15 15 28 17Q15 18 14 31Q13 18 1 17Q13 15 14 3M25 0Q25 7 32 7Q25 7 25 14Q25 7 18 7Q25 7 25 0"/></svg><span>校园助手</span></button>
+        <button class="tool" data-panel="search" aria-label="搜索校园地点" title="搜索校园地点  /"><i data-icon="search"></i></button>
+        <button class="tool" id="sound" aria-label="播放背景音乐" title="播放背景音乐" aria-pressed="false"><i data-icon="wave"></i></button>
+        <a class="member" href="member.html" title="我的校园 · 本机收藏" aria-label="我的校园 · 本机收藏"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8.5 6.5 0 0 1 16 0v2"/></svg><span>我的校园</span></a><a class="official" href="https://www.qhit.edu.cn/" target="_blank" rel="noopener">学校官网 <i data-icon="external"></i></a>
+        <button class="mobileOnly tool" aria-label="打开导航" id="menu" aria-controls="nav" aria-expanded="false"><i data-icon="menu"></i></button>
+      </div>
+    </header>
+    <div id="landmarks" aria-label="封面地标">
+      <a data-spot="p22" href="explore.html?place=p22&amp;time=day"><span>智慧学术中心 <i data-icon="external"></i></span></a>
+      <a data-spot="p19" href="explore.html?place=p19"><span>学思楼 <i data-icon="external"></i></span></a>
+      <a data-spot="p13" href="explore.html?place=p13"><span>学生活动中心 <i data-icon="external"></i></span></a>
+    </div>
+    <section id="welcome">
+      <div class="titleArt"><div class="spine"><span>青海 · 西宁</span>高原校园漫游志</div>
+      <h1><img src="skyname.svg" alt="云上青理"><b>青理</b></h1></div>
+      <div class="folio">青海理工学院</div>
+      <div class="actions"><a href="explore.html?place=p29&amp;live=1" class="primary"><i data-icon="play"></i> 从南门出发</a><a href="game.html" class="secondary">追风计划</a></div>
+      <div class="departures"><button data-portal="album"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/></svg>相册</button><button data-portal="directory"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg>全部地点</button><button data-portal="closet"><svg viewBox="0 0 24 24"><path d="M8 3a4 4 0 0 0 8 0l6 3-2 5-3-1v11H7V10l-3 1-2-5z"/></svg>角色换装</button><button id="offlineOpen" style="display:none" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>离线校园</span></button></div><a href="lite.html" class="quick"><i data-icon="way"></i>定制多站行程 <i data-icon="external"></i></a>
+    </section>
+    <div id="trailLinks"><a href="coach67.html" id="coach67Link">&#26234;&#24935;&#26657;&#22253; V67 &#8599;</a><a id="openAtlas27" href="map.html">打开三维地图 <i data-icon="arrow"></i></a><a href="explore.html?place=p29&amp;friends=1&amp;race=1" id="joinRace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 22V3m0 1c6-4 9 4 15 0v10c-6 4-9-4-15 0"/></svg>组队竞速</a></div><section id="seasons" aria-label="切换校园季节">
+      <div class="dial"><button data-season="spring" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M16 29V11M16 18C4 18 4 5 4 5s12 0 12 13M16 15C28 15 28 3 28 3S16 3 16 15"/></svg>春芽</button><button data-season="green" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M5 27 23 10M9 23Q3 8 26 5 29 28 9 23M15 17V12M15 17H21"/></svg>盛夏</button>
+      <button data-season="plateau" aria-pressed="true"><svg viewBox="0 0 32 32"><path d="M3 24H29M7 28H25M16 3V8M5 8 9 12M27 8 23 12M3 17H6M26 17H29M9 24A8 8 0 1 1 23 24"/></svg>金秋</button>
+      <button data-season="snow" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M16 2V30M4 9 28 23M4 23 28 9M12 5 16 9 20 5M12 27 16 23 20 27M5 14 10 12 9 7M23 25 22 20 27 18M5 18 10 20 9 25M23 7 22 12 27 14"/></svg>冬雪</button></div>
+      <div class="seasonText" aria-live="polite">秋染青理</div>
+    </section>
+    <div class="switchSky"><button id="postcard" aria-pressed="false"><i data-icon="scan"></i><span>光影画廊</span></button><button id="windPause" aria-label="暂停动效" aria-pressed="false"><i data-icon="pause"></i></button></div>
+    <section class="intro" hidden>
+      <div class="eyebrow" lang="en"><b aria-hidden="true"></b>QHIT &nbsp; / &nbsp; DIGITAL CAMPUS</div>
+      <h1><img src="wordmark.svg" alt="云上青理"></h1>
+      <p>青海理工学院 · 三维校园导览</p>
+      <div class="actions">
+        <a class="primary" href="map.html">进入三维地图 <i data-icon="arrow"></i></a>
+        <a class="secondary" href="map.html?tour=1"><i data-icon="play"></i> 七站导览</a>
+      </div>
+      <a href="lite.html" class="quick"><i data-icon="way"></i>定制多站行程 <i data-icon="external"></i></a>
+    </section>
+    <a class="pin" id="pin" href="map.html?place=p22">
+      <span class="pinName"><i data-icon="building"></i><span id="place" aria-live="polite">智慧学术中心</span><i data-icon="external"></i></span>
+      <span class="stem"></span><span class="target"></span>
+    </a>
+    <button id="scan" title="查看建筑线框" aria-pressed="false"><i data-icon="scan"></i><span>全息扫描</span></button>
+    <svg class="terrain" viewBox="0 0 900 180" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <footer>
+      <div class="geo">
+        <div class="location"><i data-icon="crosshair"></i>西宁 · 青海 <span></span><time id="zone"></time></div>
+        <button class="credit" data-panel="credits">学生作品　/　作品说明 <i data-icon="info"></i></button>
+      </div>
+      <section id="journey" aria-label="校园生活">
+       <a href="explore.html?place=p19&amp;inside=1" data-id="p19"><svg viewBox="0 0 32 32"><path d="M3 6h26v17H3zM10 27l6-4 6 4M8 11h11M8 16h6"/><circle cx="23" cy="17" r="2"/></svg><div><small>学思楼</small><strong>去上课</strong></div></a>
+       <a href="explore.html?place=p02&amp;inside=1" data-id="p02"><svg viewBox="0 0 32 32"><path d="M4 27V6m24 21V10M4 13h24M4 22h24M8 10V8h5v2M9 22v-9m6 9v-9M9 17h6"/></svg><div><small>唐古书院</small><strong>回寝室</strong></div></a>
+       <a href="explore.html?place=p03&amp;inside=1" data-id="p03"><svg viewBox="0 0 32 32"><path d="M4 26h24M6 26V8l10-4 10 4v18M11 12h2m6 0h2m-10 5h2m6 0h2m-7 9v-5h4v5"/></svg><div><small>西海书院</small><strong>逛书院</strong></div></a>
+      </section>
+      <section class="reel" aria-label="校园场景切换">
+        <div class="counter"><strong id="index">01</strong><span></span>03</div>
+        <div class="frames">
+          <button aria-label="切换到智慧学术中心夜景" title="智慧学术中心 · 夜景" aria-pressed="true"><img src="scenes/hall-s.webp" alt=""><span>蓝调之夜</span></button>
+          <button aria-label="切换到体育运动中心晚霞" title="体育运动中心 · 晚霞" aria-pressed="false"><img src="scenes/arena-s.webp" alt=""><span>暮色场馆</span></button>
+          <button aria-label="切换到学思楼晨光" title="学思楼 · 晨光" aria-pressed="false"><img src="scenes/class-s.webp" alt=""><span>初晨学思</span></button>
+        </div>
+        <div class="arrows"><button id="prev" aria-label="上一处场景"><i data-icon="left"></i></button>
+        <button id="motion" aria-label="暂停动态效果"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="19" pathLength="100"/></svg><i data-icon="pause"></i></button>
+        <button id="next" aria-label="下一处场景"><i data-icon="right"></i></button></div>
+      </section>
+    </footer>
+  </main>
+  <dialog aria-labelledby="panelTitle">
+    <div class="dialogHead"><h2 id="panelTitle"></h2><button id="close" aria-label="关闭"><i data-icon="close"></i></button></div>
+    <section id="search" hidden>
+      <div class="field"><i data-icon="search"></i><input type="search" id="keyword" placeholder="搜地点，或输入“南门到体育馆”" aria-label="输入地点名称" autocomplete="off"></div>
+      <div id="guideExamples"><button>南门到体育馆</button><button>校医院在哪</button><button>学思楼离哪个门近</button></div>
+      <div id="filters" aria-label="按类别选择"></div>
+      <div id="results" aria-live="polite"></div>
+    </section>
+    <section id="about" hidden>
+      <p>青海理工学院位于青海省西宁市城北区修远街 2 号，是一所于 2024 年正式设置的全日制公办普通本科学校。</p>
+      <p>学校占地约 1641 亩，重点发展高原生态环境科学、新材料与新能源开发、人工智能与网络安全等学科群。</p>
+      <p>从正南门出发，沿中轴穿过圆形广场，就能看到智慧学术中心标志性的圆形采光顶。</p>
+      <div class="links"><a href="map.html?tour=1">从正南门出发 <i data-icon="arrow"></i></a><a href="https://www.qhit.edu.cn/xygk1/xxjj.htm" target="_blank" rel="noopener">学校简介原文 <i data-icon="external"></i></a></div>
+    </section>
+    <section id="credits" hidden>
+      <p>“云上青理”是青海理工学院学生的个人学习作品，未经学校官方发布。</p>
+      <p>追风计划是原创校园骑行游戏，游戏封面为虚构角色插画。首页三个季节使用本项目的 Blender 校园模型渲染，远山、日轮和等高线为青海高原主题的艺术示意，不对应实测地形。光影画廊的三张封面由 AI 参考 Blender 取景生成。进入地图后看到的是浏览器实时渲染的三维模型。正南门和智慧学术中心参考学校官网照片。圆形广场、体育馆和东体育场参考校园航拍《秋染青理 云瞰韶华》和《今日大雪 雪落校园》。晴昼、晚霞和星夜为模拟光照，夜间窗灯不代表楼宇实际开放情况。书院和教室参考学校官网「校舍」「教室」资料，丁香园楼层参考学校官网「食堂」资料。室内布局、阅览空间、访客厅、课程与服务均为模拟。书院分配来自同学反馈。校园标识和学校简介来自学校官网。</p>
+      <p>三维地图依据 0.2 米分辨率的 GeoTIFF 影像与导览图制作。楼高、立面和景观经过简化，部分楼名待核实。实际通行请遵循校内指引。</p>
+      <div class="links"><a href="https://www.qhit.edu.cn/" target="_blank" rel="noopener">学校官网 <i data-icon="external"></i></a></div>
+    </section>
+  </dialog>
+<script type="module" src="chat.js"></script></body>
+</html>
+

@@ -1,0 +1,46 @@
+*{box-sizing:border-box}
+body{margin:0;background:#071421;color:#edf5ff;font:15px/1.5 "Microsoft YaHei",sans-serif}
+button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-decoration:none;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:2px solid #ffcc82;outline-offset:2px}
+button:disabled{opacity:.25;cursor:default}
+header,nav,.legend,.actions,.poster,.manage,.stop{display:flex;align-items:center;justify-content:space-between}
+header,main{max-width:1550px;width:91%;margin:auto}
+header{height:92px}header img{width:176px;display:block}nav{gap:32px;color:#cad8eb}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(375px,36%);gap:4vw;align-items:start;padding-bottom:32px}
+.map{position:sticky;top:20px;height:clamp(561px,calc(100svh - 130px),890px);overflow:hidden;border:1px solid #335064;border-radius:20px;background:radial-gradient(ellipse at 52% 38%,#1a4152,#081826 88%)}
+#chart{position:absolute;inset:0 0 25%;background-image:linear-gradient(#b0dfff08 1px,transparent 1px),linear-gradient(90deg,#b0dfff08 1px,transparent 1px);background-size:34px 34px}
+svg{width:100%;height:100%}
+.legend{position:absolute;inset:17px 22px auto;color:#b2cfde;letter-spacing:.09em;font-size:12px;pointer-events:none}
+.poster{position:absolute;inset:auto 0 0;height:29%;padding:0 6%;isolation:isolate;background:#091727}
+.poster img,.poster:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.poster:after{content:"";z-index:-1;background:linear-gradient(90deg,#051423df,#09172744 60%,#08172788)}
+.poster small{color:#ffdda3}.poster h2{font-size:clamp(22px,2.1vw,38px);margin:.15em 0}
+.poster a{border-radius:28px;padding:10px 18px;background:#091627a6;backdrop-filter:blur(12px);border:1px solid #ffffff7a}
+.guide{padding:14px 0}h1{font:600 clamp(34px,3.2vw,62px)/1.25 SimSun,serif;letter-spacing:.06em;margin:0 0 18px}
+#summary{font-size:16px;color:#ffd997}.bar{background:#263f51;height:3px;margin:20px 0 12px}.bar span{display:block;height:100%;background:#f8d59b;transition:width .35s}
+.stop{border-bottom:1px solid #233a4c;padding:10px 0;gap:5px}
+.stop button{min-height:40px;min-width:32px;padding:0 6px;color:#b4c7da}
+.stop .choose{flex:1;text-align:left;padding:4px 0;display:flex;align-items:center;gap:14px;color:#e8f3fd}
+.choose b{border:1px solid #537284;color:#c5dfef;border-radius:50%;display:grid;place-items:center;width:32px;height:32px;font:15px monospace}
+.choose[aria-pressed=true] b{background:#ffda96;border-color:#ffda96;color:#061626}
+.choose small{display:block;font-size:12px;color:#95aec1;margin-top:4px}
+.manage{margin:11px 0 0;font-size:14px;color:#adcadf}
+.manage button{padding:8px 0}button:hover:not(:disabled),nav a:hover{color:#ffdda3}
+#notice{color:#92d8d9;font-size:13px;min-height:29px}
+.actions{gap:12px;margin:7px 0 18px}
+.actions a{border-radius:28px;text-align:center;padding:14px 12px;background:#1a3449;flex:1}
+.actions #start{background:#ffda99;color:#0a1924;font-weight:700;flex:1.6}
+label,p{font-size:13px;color:#9eb5c7}input{accent-color:#ffda99}p{line-height:1.8}
+@media(prefers-reduced-motion:no-preference){.trace{animation:follow 1.6s linear infinite}@keyframes follow{to{stroke-dashoffset:-52}}}
+@media(max-width:850px){header{height:68px}header img{width:128px}nav{gap:15px;font-size:13px}main{display:block}.map{height:clamp(300px,46svh,510px);position:relative;top:0}.guide{padding-top:24px}h1{font-size:30px;margin-bottom:8px}.poster a{font-size:12px;padding:8px 11px}.legend{font-size:10px;inset:8px 12px auto}.poster h2{font-size:19px}.poster{padding:0 4%}.choose{font-size:14px}.guide p{padding-bottom:35px}.actions{position:static;background:#071421;padding:10px 0 max(12px,env(safe-area-inset-bottom));z-index:2}#summary{font-size:14px}}
+@media(max-width:355px){header img{width:99px}.stop .choose{gap:7px}.stop button{min-width:26px}.choose b{width:26px;height:26px}}
+#walkSheet{border-top:1px solid #213b4f;padding:12px 0;margin:10px 0 4px}
+#walkSheet summary{cursor:pointer;color:#d5e5ed;font-size:14px}
+#itinerary h3{font-size:14px;margin:15px 0 3px;color:#ffe4bb}
+#itinerary ol{margin:0 0 12px;padding-left:21px;font-size:13px;line-height:1.9;color:#b6cfde}
+#offline{border:1px solid #7197a5;color:#b7eeff;border-radius:20px;padding:7px 16px;font-size:14px}
+@supports (animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference){#itinerary ol{animation:showLeg linear both;animation-timeline:view();animation-range:entry 0% entry 60%}@keyframes showLeg{from{opacity:.5;transform:translateY(8px)}to{opacity:1;transform:none}}}
+}
+
+#atlas circle:focus-visible{outline:none;stroke:#fff;stroke-width:10}

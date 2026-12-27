@@ -1,0 +1,69 @@
+[
+  {
+    "id": "welcome",
+    "name": "新生报到",
+    "description": "在南门附近完成模拟签到",
+    "place": "p29",
+    "kind": "visit",
+    "points": 20,
+    "before": [],
+    "radius": 50
+  },
+  {
+    "id": "library",
+    "name": "图书馆探索",
+    "description": "到达智慧学术中心并签到",
+    "place": "p22",
+    "kind": "visit",
+    "points": 25,
+    "before": [
+      "welcome"
+    ],
+    "radius": 36
+  },
+  {
+    "id": "class",
+    "name": "智慧课堂",
+    "description": "进入教学楼模拟课堂完成三道题",
+    "place": "p15",
+    "kind": "class",
+    "points": 40,
+    "before": [
+      "welcome"
+    ]
+  },
+  {
+    "id": "book",
+    "name": "借阅达人",
+    "description": "在模拟图书馆借阅一本书",
+    "place": "p22",
+    "kind": "book",
+    "points": 30,
+    "before": [
+      "library"
+    ]
+  },
+  {
+    "id": "meal",
+    "name": "校园生活",
+    "description": "在食堂完成模拟点餐取餐",
+    "place": "p12",
+    "kind": "meal",
+    "points": 25,
+    "before": [
+      "welcome"
+    ]
+  },
+  {
+    "id": "sports",
+    "name": "运动探索",
+    "description": "到达运动场并模拟签到",
+    "place": "p24",
+    "kind": "visit",
+    "points": 25,
+    "before": [
+      "welcome"
+    ],
+    "radius": 36
+  }
+]

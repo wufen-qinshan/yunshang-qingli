@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="application-name" content="qhit-campus">
+<script src="network180.js"></script><title>三维校园 · 云上青理</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="routes.css"><link rel="stylesheet" href="lighting.css"><link rel="icon" href="data:,">
+
+<link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="console.css"><script type="module" src="console.js"></script><link rel="modulepreload" href="boot.js"><link rel="modulepreload" href="model.js"><link rel="modulepreload" href="vendor/three.module.js"><link rel="modulepreload" href="vendor/loaders/GLTFLoader.js"><link rel="modulepreload" href="lighting.js"><link rel="modulepreload" href="walk.js"><link rel="modulepreload" href="detail.js"><link rel="modulepreload" href="campus.js"><link rel="modulepreload" href="guide.js"><link rel="modulepreload" href="app.js"><link rel="modulepreload" href="planner.js"><link rel="modulepreload" href="vendor/OrbitControls.js"><style>
+        #loading:not([hidden]),#status:not([hidden]){z-index:18;display:grid;place-items:center;align-content:center;gap:0;pointer-events:auto}
+        #status:not([hidden]){position:absolute;width:min(380px,93vw);padding:0;background:#0b283c;border:0;border-radius:20px;box-shadow:0 12px 50px #06203240}
+        #loading:not([hidden]){background:radial-gradient(ellipse at 42% 72%,#205653,#0b3047 50%,#081d30)}
+        .ql-wait{display:flex;flex-direction:column;align-items:flex-start;gap:13px;width:min(360px,92vw);text-align:left;color:#f9fff9;padding:26px;box-sizing:border-box;font:16px/1.6 "Microsoft YaHei UI",sans-serif}
+        .ql-wait small{min-height:43px;color:#bfdae4;font-size:14px}
+        .ql-wait strong{font-size:20px;letter-spacing:1px}
+        .ql-wait progress{height:6px;border:0;background:#ffffff26;display:block;width:100%;border-radius:8px;overflow:hidden;accent-color:#83f0d7}
+        .ql-wait progress::-webkit-progress-bar{background:#ffffff16}
+        .ql-wait progress::-webkit-progress-value{background:#83f0d7;transition:width .24s}
+        .ql-wait div{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+        .ql-wait a,.ql-wait button,.ql-detail-retry{border-radius:9px;display:inline-flex;align-items:center;background:#a4f6df;color:#092739;border:0;font:14px/1.5 "Microsoft YaHei UI",sans-serif;padding:0 14px;min-height:40px;height:auto;cursor:pointer;text-decoration:none}
+        .ql-wait button{color:#f9ffff;background:#ffffff20}
+        .ql-detail-retry{position:fixed;top:31%;right:12px;z-index:4;font-size:13px;background:#11324aeb;color:white}
+        .indoors .ql-detail-retry,.ql-wait [hidden]{display:none!important}
+        </style><meta name="qingli-build" content="v300-public-static-1227"></head><body>
+<header><button id="brand" aria-label="青海理工学院，回到首页"></button>
+<nav><a class="back" href="./">首页</a><button id="home" class="on">三维校园</button><button id="routes" disabled>路线规划</button><button id="tour">校园漫游</button><button id="about">学校概况</button></nav>
+<div class="mapTools"><a class="member" href="member.html" title="我的校园 · 本机收藏" aria-label="我的校园 · 本机收藏"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8.5 6.5 0 0 1 16 0v2"/></svg><span>我的校园</span></a><button data-chat aria-label="校园助手"><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M14 3Q15 15 28 17Q15 18 14 31Q13 18 1 17Q13 15 14 3M25 0Q25 7 32 7Q25 7 25 14Q25 7 18 7Q25 7 25 0"/></svg><span>校园助手</span></button></div><a hidden id="official" href="https://www.qhit.edu.cn/" target="_blank" rel="noopener">学校官网 <i data-i="out"></i></a>
+</header>
+<main><canvas id="map" aria-label="青海理工学院交互地图"></canvas><div id="labels"></div>
+<section id="side">
+<div class="search panel"><i data-i="search"></i><input type="search" aria-label="搜索校园地点" placeholder="搜地点或问“南门到体育馆”" autocomplete="off" id="query"><button id="all" title="地点目录" aria-label="地点目录"><i data-i="list"></i></button></div>
+<div id="cats" class="panel"></div>
+<div id="results" class="panel" hidden></div>
+<article class="panel" hidden><button id="close" title="关闭地点"><i data-i="x"></i></button><small></small><h2></h2><p></p><div id="actions"></div></article>
+</section>
+<div id="routeTrace" hidden aria-hidden="true">
+ <svg width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <defs><path id="routePath"/></defs>
+   <path id="otherWhite" stroke="#fff" stroke-width="7"/>
+   <path id="otherRoute" stroke="#654ed2" stroke-width="4" stroke-dasharray="7 5"/>
+   <use href="#routePath" stroke="#092f6088" stroke-width="12"/>
+   <use href="#routePath" stroke="#fff" stroke-width="9"/>
+   <use href="#routePath" stroke="#0865e6" stroke-width="6"/>
+   <use href="#routePath" class="trail" stroke="#b6fdff" stroke-width="2.5" stroke-dasharray="5 19"/>
+ </svg>
+ <div id="startPoint" class="routePoint"><strong>起</strong><span></span></div>
+ <div id="endPoint" class="routePoint"><strong>终</strong><span></span></div>
+</div>
+<svg id="roadOverlay" width="100%" height="100%" aria-hidden="true"></svg>
+<section hidden class="panel" id="planner" aria-label="校园路线规划">
+ <div class="planHead"><i data-i="walk"></i><h2>步行路线</h2><a id="saveTrip" aria-label="收藏路线">☆ 收藏</a><button id="exitRoute" aria-label="关闭路线"><i data-i="x"></i></button></div>
+ <div class="planFields">
+  <div>
+   <label><span>起</span><select id="origin" aria-label="起点"></select></label>
+   <label><span>终</span><select id="destination" aria-label="终点"></select></label>
+  </div>
+  <button id="swap" title="交换起点和终点" aria-label="交换起点和终点"><i data-i="swap"></i></button>
+ </div>
+ <div id="roadNotice" hidden role="status"></div>
+ <p id="same" role="status" hidden>起点和终点相同，请更换一个地点。</p>
+ <div id="plannerInfo">
+   <div class="stats" aria-live="polite"><div>约 <b id="minutes"></b> 分钟<span></span><b id="distance"></b> 米</div><button id="fitPath" title="显示完整路线"><i data-i="fit"></i>全览</button></div>
+   <div id="choices" role="group" aria-label="可选路线"></div>
+   <details id="directions">
+     <summary><span id="stepsTitle"></span><i data-i="down"></i></summary>
+     <ol id="steps"></ol>
+     <p>点击任一路段，从该段开始漫游。按每分钟 75 米估算，起终点取附近步行接入点。</p>
+   </details>
+   <div class="planButtons"><a id="goWalk">沿路线走</a><button id="goEnd">查看终点 <i data-i="out"></i></button></div>
+ </div>
+ <div class="notice">路线仅供参考　<a href="lite.html">定制多站行程 ↗</a></div>
+</section>
+
+<aside><button id="north" title="指北" aria-label="指北"><div><b>N</b><svg width="22" height="33" viewBox="0 0 24 36"><path fill="#df5847" d="M12 1 4 18h16Z"/><path fill="#264563" d="M12 35 4 18h16Z"/><path fill="#fff" opacity=".3" d="M12 1v34l8-17Z"/></svg></div></button>
+<div class="panel tools"><button id="plus" title="放大"><i data-i="plus"></i></button><button id="minus" title="缩小"><i data-i="minus"></i></button><button id="reset" title="全校视角"><i data-i="fit"></i></button></div>
+<div class="panel tools"><button id="flat" title="切换俯视与倾斜视角">2D</button><button id="tags" class="on" title="显示或隐藏地点"><i data-i="pin"></i></button><button id="full" title="全屏"><i data-i="full"></i></button></div>
+</aside>
+<div class="panel" id="layers"><button class="active" id="model"><i data-i="cube"></i>三维模型</button><a href="explore.html" id="explore">步行漫游</a><div id="lightModes" role="group" aria-label="模拟时段"></div></div>
+<div id="hint"><i data-i="mouse"></i>左键旋转<span></span>右键平移<span></span>滚轮缩放</div>
+<footer><div id="scale"></div><button id="source">学生作品 · 地图说明</button></footer>
+<div id="status" role="status" class="panel"><section class="ql-wait"><strong>正在准备三维校园</strong><progress max="1" value=".04"></progress><small>若加载过慢，可切换到轻量地图。</small><div><a href="pocket.html">轻量地图</a><button type="button" hidden>重新加载</button></div></section></div>
+</main>
+<dialog><button id="dismiss" aria-label="关闭"><i data-i="x"></i></button><section id="body"></section></dialog>
+<script type="module" src="boot.js"></script>
+<script type="module" src="chat.js"></script></body></html>
+
+

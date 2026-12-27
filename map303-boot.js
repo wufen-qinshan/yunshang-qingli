@@ -56,6 +56,6 @@ monitor()
 map.addEventListener('webglcontextlost',fallback)
 import('./app.js').then(m=>m.ready).then(()=>{
  // Auxiliary account/chat features are nonblocking and kept available.
- const aux=['./console.js?v=300d','./chat.js'];
+ const aux=['./console.js?v=303drive','./chat.js'];
  for(const file of aux)import(file).catch(console.error)
 }).catch(fallback)

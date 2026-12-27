@@ -28,17 +28,22 @@ function offset(p,r,f){
 function valid(t,p){return hullClear65(t,p)}
 // Steering and suspension use metres/radians. Subdivide dt, not keyboard events.
 // The reference point is the chassis centre: beta models front/rear axle geometry.
-export function integrate(p,t,dt,gas,turn,stop,limit,blocked,request=false,weather="clear"){
+export function integrate(p,t,dt,gas,turn,stop,limit,blocked,request=false,weather="clear",assist=true){
  if(!(dt>0))return 0
  const profile=models65[p.model65]||models65[0],wb=p.bus?3.79:2.542
  const total=Math.min(dt,.25),count=Math.ceil(total*120-1e-9),h=total/Math.max(1,count)
  for(let i=0;i<count;i++){
-  const v=p.v,target=stop?0:gas<-.08?(v>.1?0:gas*(p.bus?3.5:5.2)):gas>.08?gas*(p.bus?13.8:limit?7.95:profile.speed):0
+  const v=p.v
+  // Limit full-lock acceleration for a parking-radius turn; no speed increase.
+  const bend=assist&&!p.bus&&!request?Math.pow(Math.abs(clamp(turn,-1,1)),1.6):0
+  const top=limit?7.95:profile.speed,turnCap=top+(Math.min(top,5.4)-top)*bend
+  const target=stop?0:gas<-.08?(v>.1?0:gas*(p.bus?3.5:5.2)):gas>.08?gas*(p.bus?13.8:turnCap):0
   const acc=p.bus?(stop||v*gas<0?10:!gas?2:4.5):request&&v>7.5?6.8:stop?19:v*gas<0?15:!gas?2.4+.004*v*v:Math.abs(target)<Math.abs(v)?10:profile.thrust-.151*Math.abs(v)
   p.v+=clamp(target-v,-acc*h,acc*h)
   const speed=Math.abs(p.v),cmd=clamp(turn*(.45+.55*(window.turn27||1)),-1,1)
   // Rate-limited rack travel: progressively wind on and unwind, including lock-to-lock reversals.
-  const rate=p.bus?2.7:3.35,tau=cmd===0?.16:.13
+  const agile=1-T.MathUtils.smoothstep(speed,3,11)
+  const rate=p.bus?2.7:3.35+2.15*agile,tau=cmd===0?.16:.13-.052*agile
   p.steer+=clamp((cmd-p.steer)*(-Math.expm1(-h/tau)),-rate*h,rate*h)
   const lockMax=p.bus?.57:clamp(.67*profile.handling,.55,.70)
   const lock=Math.atan(1/(1/Math.tan(lockMax)+Math.max(0,speed*speed-12)/(wb*(p.bus?6.3:9.8))))
@@ -91,7 +96,7 @@ export function motor({scene,cam,terrain,actor,beam,controls,release,venues,goIn
  const police=patrol(scene,terrain,{offset,valid,ping,car,hud,finish})
  const routeName=service?'校园接驳':'高原环线'
  const change=document.createElement('a')
- change.href='explore.html?drive=1&hd=1'+(service?'':'&line=1')
+ change.href='explore.html?drive=1'+(service?'':'&line=1')
  change.textContent=service?'切换环校试驾 ↗':'校园接驳 ↗'
  menu.insertBefore(change,menu.querySelector('a'))
  if(service){
@@ -100,7 +105,7 @@ export function motor({scene,cam,terrain,actor,beam,controls,release,venues,goIn
   $('restart43').textContent='重新发车'
   $('pause43').setAttribute('aria-label','接驳菜单')
  }
- const how=service?'沿南环大道向东，按 ↑ 发车，← → 调整方向，松开左右键可辅助保持车道。看到刹车提示后松开 ↑ 并按住 ↓，停稳自动开门。错过站台可倒车。三站送达 3 人，停靠越准分数越高，每次碰撞扣 8 分。':navigator.maxTouchPoints?'← → 转向，↑ 前进，↓ 刹车。持续按住 ↓ 可后退，同时按住 ↑ ↓ 只刹车。':'W 加速，A / D 转向，S 倒车，空格刹车。F 上下车，Q 换视角，按住 C 回望，L 限速。'
+ const how=service?'沿南环大道向东，按 ↑ 发车，← → 调整方向，松开左右键可辅助保持车道。看到刹车提示后松开 ↑ 并按住 ↓，停稳自动开门。错过站台可倒车。三站送达 3 人，停靠越准分数越高，每次碰撞扣 8 分。':navigator.maxTouchPoints?'同时按住 ↑ 前进和 ←／→ 转向；左拇指可滑动切换方向。松油门或按 ↓ 刹车；持续按 ↓ 倒车。':'W 加速，A / D 转向，S 倒车，空格刹车。F 上下车，Q 换视角，按住 C 回望，L 限速。'
  let peaceful=service,gateStart=false
  $('free48').onclick=()=>{
   peaceful=!peaceful
@@ -179,7 +184,7 @@ export function motor({scene,cam,terrain,actor,beam,controls,release,venues,goIn
  }
  const point=()=>driving?car:foot
  function message(text,seconds=2){tip=text;until=clock+seconds}
- function clear(){reverseWait=0;held.clear();for(const id of pads.keys())$(id).classList.remove('pressed');pads.clear();reverse=false;release();drag=null;audio.silence()}
+ function clear(){reverseWait=0;held.clear();for(const [pointer,owner] of owners){try{if(owner.b.hasPointerCapture?.(pointer))owner.b.releasePointerCapture(pointer)}catch{}}owners.clear();for(const id of pads.keys())$(id).classList.remove('pressed');pads.clear();reverse=false;release();drag=null;audio.silence()}
  function finish(reason){
   clear();menu.querySelector('h2').textContent='已被保安拦下'
   menu.querySelector('p').textContent=reason+'。本次驾驶了 '+Math.round(meters)+' 米。留意路边橙白护栏，正常行驶不会触发追捕。'
@@ -245,20 +250,50 @@ export function motor({scene,cam,terrain,actor,beam,controls,release,venues,goIn
   message(limit?'已限速至 29 km/h':'已解除限速')
  }
  $('slow43').onclick=toggle
- const pads=new Map()
- for(const [id,action] of [['left48','left'],['right48','right'],['gas48','gas'],['brake43','back']]){
-  const b=$(id)
+ const pads=new Map(),owners=new Map()
+ function releasePad(pointer){
+  for(const [id,pad] of pads)if(pad.pointer===pointer){pads.delete(id);$(id).classList.remove('pressed')}
+ }
+ function assignPad(id,pointer){
+  releasePad(pointer)
+  if(!id||pads.has(id))return
+  pads.set(id,{pointer});$(id).classList.add('pressed')
+ }
+ function trackSteer(x,pointer){
+  const r=$('steer48').getBoundingClientRect(),mid=r.left+r.width*.5
+  assignPad(Math.abs(x-mid)<4?null:x<mid?'left48':'right48',pointer)
+ }
+ for(const id of ['left48','right48','gas48','brake43']){
+  const b=$(id),steer=id==='left48'||id==='right48'
   b.oncontextmenu=e=>e.preventDefault()
   b.onpointerdown=e=>{
+   if(e.pointerType==='mouse'&&e.button!==0)return
    e.preventDefault()
-   if(pads.has(id)||e.button!==0)return
-   b.setPointerCapture(e.pointerId)
-   pads.set(id,{pointer:e.pointerId,k:action})
-   b.classList.add('pressed')
+   if(owners.has(e.pointerId)||pads.has(id))return
+   owners.set(e.pointerId,{b,steer})
+   assignPad(id,e.pointerId)
+   try{b.setPointerCapture(e.pointerId)}catch{}
+  }
+  b.onpointermove=e=>{
+   if(e.pointerType==='mouse'||!owners.get(e.pointerId)?.steer)return
+   trackSteer(e.clientX,e.pointerId)
   }
   b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>{
-   if(pads.get(id)?.pointer!==e.pointerId)return
-   pads.delete(id);b.classList.remove('pressed')
+   if(owners.get(e.pointerId)?.b!==b)return
+   owners.delete(e.pointerId);releasePad(e.pointerId)
+  }
+  if(!window.PointerEvent){
+   b.addEventListener('touchstart',e=>{
+    e.preventDefault()
+    for(const t of e.changedTouches){if(pads.has(id))continue;owners.set(t.identifier,{b,steer});assignPad(id,t.identifier)}
+   },{passive:false})
+   b.addEventListener('touchmove',e=>{
+    e.preventDefault()
+    for(const t of e.changedTouches)if(owners.get(t.identifier)?.steer)trackSteer(t.clientX,t.identifier)
+   },{passive:false})
+   for(const type of ['touchend','touchcancel'])b.addEventListener(type,e=>{
+    for(const t of e.changedTouches){owners.delete(t.identifier);releasePad(t.identifier)}
+   },{passive:true})
   }
  }
  if(!service&&new URLSearchParams(location.search).get('exam')==='1')exam()
@@ -375,6 +410,7 @@ export function motor({scene,cam,terrain,actor,beam,controls,release,venues,goIn
   else reverseWait=Math.max(0,reverseWait-dt)
   const stop=held.has('Space')||up&&back||driving&&back&&reverseWait>0
   const gas=clamp(a+up-back,-1,1)
+  hud.dataset.inputTurn=turn.toFixed(3);hud.dataset.inputGas=gas.toFixed(3)
   const weather=document.documentElement.dataset.weather
   const slideInput=!service&&!limit&&!test.active&&driving&&!transfer&&!police.frozen&&Math.abs(turn)>.1&&
     !held.has('Space')&&((back&&!up)||(!back&&(held.has('ShiftLeft')||held.has('ShiftRight'))))&&car.v>(car.drift>.06?7.5:35/3.6)
@@ -398,8 +434,13 @@ export function motor({scene,cam,terrain,actor,beam,controls,release,venues,goIn
   }else if(driving&&!police.frozen&&!line?.locked){
    // Bound steering response and wheel motion even when a phone drops frames.
    for(let left=dt;left>1e-6;left-=1/60){
-    impact=integrate(car,terrain,Math.min(left,1/60),gas,turn||line?.assist()||0,stop||slideInput,limit,blocked,slideInput,weather)
-    if(impact)break
+    const hit=integrate(car,terrain,Math.min(left,1/60),gas,turn||line?.assist()||0,stop||slideInput,limit,blocked,slideInput,weather,!service&&!test.active)
+    if(hit){
+     impact=Math.max(impact,hit)
+     // Keep winding the wheel while stopped; do not replay throttle into the obstacle.
+     for(let r=left-Math.min(left,1/60);r>1e-6;r-=1/60)integrate(car,terrain,Math.min(r,1/60),0,turn||line?.assist()||0,true,limit,blocked,false,weather,false)
+     break
+    }
    }
    if(dt>0&&!impact&&valid(terrain,car)&&!shuttles.blocks(car)&&!props?.hit(car)&&Math.abs(car.v)>1.0)lastSafe={...car}
    if(busContact&&clock>=until)message('接驳车在旁 · 请退让',1.8)
@@ -459,7 +500,7 @@ export function motor({scene,cam,terrain,actor,beam,controls,release,venues,goIn
   $('mount43').disabled=police.frozen||!driving&&near(car,foot)>3.4
   hud.classList.toggle('onFoot',!driving)
   title.textContent=driving?'高原环线　·　'+Math.round(meters)+' m':'步行　·　距小车 '+Math.round(near(foot,car))+' m'
-  order.textContent=clock<until?tip:driving?(navigator.maxTouchPoints?'← → 转向 · ↑ ↓ 前后':'W 加速 · S 倒车 · A D 转向 · F 下车'):'靠近车辆按 F 或点上车'
+  order.textContent=clock<until?tip:driving?(navigator.maxTouchPoints?'按 ↑ 同时按 ←／→ 转向 · ↓ 刹车':'W 加速 · S 倒车 · A D 转向 · F 下车'):'靠近车辆按 F 或点上车'
   $('free48').disabled=test.active
   const roadReport=test.run(car,dt,police.phase,driving)
   const report=line?line.run(dt,impact,!up&&!back):roadReport

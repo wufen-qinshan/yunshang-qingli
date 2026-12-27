@@ -40,7 +40,8 @@ const args=new URLSearchParams(location.search)
 const read=async file=>(await window.campusLoading?.take?.(file))??fetch(file).then(r=>r.json())
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 async function start(){
- const renderer=new T.WebGLRenderer({canvas,antialias:true,stencil:true})
+ const phoneDrive=args.get('drive')==='1'&&(innerWidth<650||navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<650)
+ const renderer=new T.WebGLRenderer({canvas,antialias:!phoneDrive||args.get('hd')==='1',stencil:true})
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(66,1,.07,1800)
  const [places,terrain]=await Promise.all([read('places.json'),read('terrain.json')])
  const find=id=>places.find(p=>p.id===id)
@@ -288,6 +289,8 @@ async function start(){
  const geo77=installGeo77(places)
  const quality=createQuality((next,ratio)=>{
   level=next;lean=level===0;refreshRange=true
+  renderer.shadowMap.enabled=!phoneDrive||level>0
+  renderer.shadowMap.needsUpdate=true
   renderer.setDrawingBufferSize(innerWidth,innerHeight,ratio)
   cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?79:64;cam.updateProjectionMatrix()
   dirty=true
@@ -323,7 +326,7 @@ async function start(){
  if(args.get('evidence'))await installEvidence105(T,scene,elevation,unit,args.get('evidence'),()=>{dirty=true})
  const sun=new T.DirectionalLight(0xfff3db,2.45)
  scene.add(sun,sun.target)
- renderer.shadowMap.enabled=true
+ renderer.shadowMap.enabled=!phoneDrive||level>0
  renderer.shadowMap.autoUpdate=false
  renderer.shadowMap.type=T.PCFSoftShadowMap
  sun.castShadow=true
@@ -757,6 +760,8 @@ async function start(){
  function tick(now){
   requestAnimationFrame(tick)
   const elapsed=now-last,footDt=walkTime(elapsed),dt=clamp(elapsed/1000,0,.1);last=now
+  // Do not stall the wheel at 1–2fps or replay a long background pause.
+  const vehicleDt=document.hidden||elapsed<=0||elapsed>1500?0:Math.min(elapsed/1000,.5)
   if(clock.step(dt))dirty=true
   quality.sample(elapsed,!inside.active&&!!(motorGame?.moving||running||joy!==null||keys.size||drag))
   if(inside.active){
@@ -769,7 +774,7 @@ async function start(){
   if(climate(now,lean)||showers(now,lean))dirty=true
   const prevX=x,prevY=y
   if(motorGame){
-   const current=motorGame.step(dt,footDt)
+   const current=motorGame.step(vehicleDt,footDt)
    x=current.x;y=current.y;facing=yaw=current.a;dirty=true
   }else if(!window.challenge27?.locked()){
    // Divide long walking frames into short collision checks. Vehicle integration stays independent.
@@ -802,7 +807,7 @@ async function start(){
   }
   dirty=false
   actor.root.position.set((x-825)*unit,.022+height*unit,(y-760.5)*unit)
-  if(motorGame)motorGame.render(dt,moved)
+  if(motorGame)motorGame.render(Math.min(vehicleDt,.25),moved)
   else{
   if(examining)walker.watch(true,spin-Math.PI-facing,tilt-(closeUp?.065:.18))
   settling=actor.pose(actorDt,moved,facing,false,(lean&&!examining)||document.documentElement.classList.contains('quiet27')?0:now/1000,ride.mode,ride.lift)
@@ -859,7 +864,7 @@ async function start(){
     mesh.castShadow=d<175
    }
   }
-  if(Math.hypot(x-shadowX,y-shadowY)>34){
+  if(renderer.shadowMap.enabled&&Math.hypot(x-shadowX,y-shadowY)>34){
    shadowX=x;shadowY=y
    sun.target.position.copy(cam.position)
    sun.position.copy(cam.position).add(lightOffset);renderer.shadowMap.needsUpdate=true

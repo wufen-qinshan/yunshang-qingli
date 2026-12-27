@@ -8,6 +8,31 @@ const bins=new Map(),cell=x=>Math.floor(x/12),put=(x,y,r)=>{for(let i=cell(x-r);
 for(const [x,y,h,w] of planted)put(x,y,Math.max(.26,h*w*.029+.12))
 for(const [x,y] of bakedTrunks74)put(x,y,.34)
 for(const [x,y] of lamps63)put(x,y,.32)
+// Immutable terrain broad phase. Every authored box/ellipse stays in the
+// exact original narrow-phase tests below; only distant cells are omitted.
+const wallBins=new WeakMap(),wallCell=x=>Math.floor(x/24)
+function localWalls(t,p,reach){
+ let index=wallBins.get(t)
+ if(!index){
+  index=new Map()
+  const add=(shape,kind,x0,y0,x1,y1)=>{
+   for(let i=wallCell(x0);i<=wallCell(x1);i++)for(let j=wallCell(y0);j<=wallCell(y1);j++){
+    const k=i+j*256
+    if(!index.has(k))index.set(k,[[],[]])
+    index.get(k)[kind].push(shape)
+   }
+  }
+  for(const r of t.boxes)add(r,0,r[0],r[1],r[2],r[3])
+  for(const r of t.ellipses)add(r,1,r[0]-r[2],r[1]-r[3],r[0]+r[2],r[1]+r[3])
+  wallBins.set(t,index)
+ }
+ const result=[new Set(),new Set()]
+ for(let i=wallCell(p.x-reach);i<=wallCell(p.x+reach);i++)for(let j=wallCell(p.y-reach);j<=wallCell(p.y+reach);j++){
+  const cell=index.get(i+j*256)
+  if(cell)for(let k=0;k<2;k++)for(const shape of cell[k])result[k].add(shape)
+ }
+ return result
+}
 function circleHit(p,h,x,y,r){
  const dx=(x-p.x)*unit,dy=(y-p.y)*unit,c=Math.cos(p.a),s=Math.sin(p.a)
  const alongX=dx*c+dy*s,alongY=dx*s-dy*c
@@ -32,12 +57,13 @@ export function hullClear65(t,p,props=true,extendW=0,extendL=0){
   const x=p.x+(r*c+f*s)/unit,y=p.y+(r*s-f*c)/unit
   if(!canWalk(t,x,y)||Math.abs(elevation(x,y)-elevation(p.x,p.y))>.36)return false
  }
- for(const [x0,y0,x1,y1] of t.boxes){
+ const [nearBoxes,nearEllipses]=localWalls(t,p,reach)
+ for(const [x0,y0,x1,y1] of nearBoxes){
   if(p.x+reach<x0||p.x-reach>x1||p.y+reach<y0||p.y-reach>y1)continue
   const rect=box52(((x0+x1)/2-825)*unit,((y0+y1)/2-760.5)*unit,0,(x1-x0)*unit/2+.07,(y1-y0)*unit/2+.07)
   if(overlap52(h,rect))return false
  }
- for(const [x,y,rx,ry] of t.ellipses){
+ for(const [x,y,rx,ry] of nearEllipses){
   if(Math.abs(x-p.x)>rx+reach||Math.abs(y-p.y)>ry+reach)continue
   if(ellipseHit(p,h,x,y,rx,ry))return false
  }

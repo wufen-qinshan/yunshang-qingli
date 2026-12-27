@@ -3,7 +3,7 @@
 export function governor(start=2){
  let level=start,ms=0,count=0,score=0,skip=true
  return (dt,moving)=>{
-  if(!moving||dt>350||dt<=0){
+  if(!moving||dt>500||dt<=0){
    ms=count=score=0;skip=true;return level
   }
   if(skip){skip=false;return level}
@@ -52,7 +52,8 @@ export function createQuality(apply){
  })
  function resize(){
   const ultra=mode==='ultra',fixed=mode==='high'||ultra
-  const ratio=Math.min(fixed?Math.max(1.45,devicePixelRatio):devicePixelRatio,[1,1.32,ultra?2.6:mode==='high'?2:1.78][level],Math.sqrt([690000,1280000,ultra?4800000:mode==='high'?3600000:2600000][level]/(innerWidth*innerHeight)))
+  const mobileDrive=new URLSearchParams(location.search).get('drive')==='1'&&(innerWidth<650||navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<650)
+  const ratio=Math.min(fixed?Math.max(1.45,devicePixelRatio):devicePixelRatio,[mobileDrive&&!fixed ? .8 : 1,1.32,ultra?2.6:mode==='high'?2:1.78][level],Math.sqrt([690000,1280000,ultra?4800000:mode==='high'?3600000:2600000][level]/(innerWidth*innerHeight)))
   apply(level,ratio)
   document.documentElement.dataset.quality=String(level)
   document.documentElement.dataset.qualityMode=mode
@@ -62,7 +63,8 @@ export function createQuality(apply){
   options.forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.quality===mode)))
  }
  function reset(){
-  level=mode==='auto'&&navigator.deviceMemory<=4?1:mode==='low'?0:mode==='balanced'?1:2
+  const phoneDrive=new URLSearchParams(location.search).get('drive')==='1'&&(innerWidth<650||navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<650)
+  level=mode==='auto'&&phoneDrive?0:mode==='auto'&&navigator.deviceMemory<=4?1:mode==='low'?0:mode==='balanced'?1:2
   measure=governor(level);resize()
  }
  panel.querySelector('button').onclick=()=>panel.close()

@@ -17,7 +17,7 @@ export function highway(scene,service=false,scenic=false){
  const wet={value:0},phase57={value:0},ambient64={value:1}
  mat.onBeforeCompile=shader=>{
   shader.uniforms.ambient64=ambient64;shader.uniforms.wet57=wet;shader.uniforms.rainTime57=phase57
-  shader.fragmentShader='uniform float wet57,rainTime57,ambient64;\nfloat h57(vec2 p){return fract(sin(dot(mod(p,103.),vec2(17.23,31.61)))*4129.63);}\nfloat n57(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h57(i),h57(i+vec2(1.,0.)),f.x),mix(h57(i+vec2(0.,1.)),h57(i+1.),f.x),f.y);}\n'+shader.fragmentShader.replace('#include <opaque_fragment>',` 
+  shader.fragmentShader='uniform float wet57,rainTime57,ambient64;\nfloat h57(vec2 p){return fract(sin(dot(mod(p,103.),vec2(17.23,31.61)))*4129.63);}\nfloat n57(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h57(i),h57(i+vec2(1.,0.)),f.x),mix(h57(i+vec2(0.,1.)),h57(i+1.),f.x),f.y);}\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
    if(wet57>.01){
     vec2 p57=vMapUv*vec2(65.,28.);
     float streak57=.5+.5*sin(p57.x*2.7+.6*sin(6.*p57.y+rainTime57*3.));

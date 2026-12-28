@@ -4,9 +4,46 @@ import {clear} from './clearance63.js'
 
 // Coordinates in the existing terrain grid. Each group shares materials and
 // bounds. The transparent water is a single pass, never another scene render.
+// Tiny alpine flower heads, stalks and narrow leaves. Two crossed sprays per clump.
+function flowerBed(){
+ const c=document.createElement('canvas'),g=c.getContext('2d')
+ c.width=512;c.height=256
+ let seed=762
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ function oval(x,y,w,h,a,color){
+  g.fillStyle=color;g.beginPath();g.ellipse(x,y,w,h,a,0,Math.PI*2);g.fill()
+ }
+ for(let i=0;i<140;i++){
+  const t=rand()-.5,x=256+450*t,u=x+rand()*55-28,y=26+rand()*110+t*t*200
+  g.strokeStyle=i%2?'#435522':'#5f743a';g.lineWidth=3
+  g.beginPath();g.moveTo(x,256);g.quadraticCurveTo(x,y,u,y);g.stroke()
+  for(let j=0;j<12;j++){
+   const h=rand(),side=j%2?1:-1
+   const color=['#456326','#2f4b24','#56702b','#628036','#749038'][Math.floor(rand()*5)]
+   oval(x+(u-x)*h*h+side*9,250+(y-242)*h,10+rand()*17,3+rand()*5,-side*(.35+rand()*.84),color)
+  }
+  if(i%3===0)continue
+  const petal=['#ffbd50','#ffe2ab','#bc2642','#dc3049','#f05257'][Math.floor(rand()*5)]
+  const size=4+rand()*6
+  for(let j=0;j<8;j++){
+   const a=j*Math.PI/4
+   oval(u+Math.cos(a)*size,y+Math.sin(a)*size*.75,size*.86,size*.47,a,petal)
+  }
+  oval(u,y,size*.53,size*.42,0,'#ffb840')
+ }
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace
+ const mat=new T.MeshLambertMaterial({map:tex,side:T.DoubleSide,alphaTest:.32})
+ const geo=new T.PlaneGeometry(1,1,2,1)
+ const p=geo.attributes.position,n=geo.attributes.normal
+ for(let j=0;j<p.count;j++){
+  p.setZ(j,p.getX(j)**2*.54)
+  n.setXYZ(j,0,.8,.6)
+ }
+ return {geo,mat}
+}
 export function landscape210(scene){
  const groups=[],solid=new T.MeshStandardMaterial({roughness:.67,metalness:.12})
- const glow=new T.MeshBasicMaterial({toneMapped:false}),box=new T.BoxGeometry(),bud=new T.IcosahedronGeometry(1,0)
+ const glow=new T.MeshBasicMaterial({toneMapped:false}),box=new T.BoxGeometry(),flowers=flowerBed()
  const o=new T.Object3D(),color=new T.Color()
  let seed=713
  function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -17,11 +54,12 @@ export function landscape210(scene){
   build(add(0),add(1),add(2),g)
   batches.forEach((list,i)=>{
    if(!list.length)return
-   const m=new T.InstancedMesh(i===2?bud:box,i===1?glow:solid,list.length)
+   const m=new T.InstancedMesh(i===2?flowers.geo:box,i===2?flowers.mat:i===1?glow:solid,list.length)
    list.forEach(([u,h,v,w,t,d,c,yaw,rz],j)=>{
     o.position.set(u,h,v);o.rotation.set(0,yaw,rz,'YXZ');o.scale.set(w,t,d);o.updateMatrix()
     m.setMatrixAt(j,o.matrix);m.setColorAt(j,color.setHex(c))
    })
+   if(i===2)m.name='季节花境'
    m.receiveShadow=i!==1;m.computeBoundingSphere();g.add(m)
   })
   groups.push({g,x,z,range});scene.add(g)
@@ -55,10 +93,10 @@ export function landscape210(scene){
   light(-69.09,9.22,0,.06,.071,26,0xffc37e)
  })
  function cluster(blob,x,h,z,r){
-  blob(x,h,z,r,.39*r,.87*r,[0x3b5929,0x476a32,0x5a7835][Math.floor(rand()*3)],rand()*3)
-  for(let i=0;i<6;i++){
-   const a=i*1.047+rand()*.43,d=(.29+rand()*.41)*r
-   blob(x+Math.cos(a)*d,h+r*(.26+.19*rand()),z+Math.sin(a)*d,r*.25,r*.19,r*.24,[0xc6384a,0xef8055,0xe3ad35,0xffebbd,0xa32f4b][Math.floor(rand()*5)],a)
+  const turn=rand()*Math.PI
+  for(let j=0;j<3;j++){
+   const a=turn+j*Math.PI/3
+   blob(x,h+.08*r,z,r*2.35,r*(1.12+.32*rand()),r,0xffffff,a,.08*(rand()-.5))
   }
  }
  site('南门 · 石材压顶与花境',945,1405,118,(bar,light,blob)=>{
@@ -123,12 +161,16 @@ export function landscape210(scene){
  let lastGain=-1
  return function update(x,z,level,now){
   const mode=document.documentElement.dataset.light
+  const snow=document.documentElement.dataset.season==='snow'
   const gain=mode==='night'?1:mode==='sunset'?.48:mode==='dawn'?.2:0
   if(gain!==lastGain){
    glow.color.setScalar(.3+gain*1.68)
    water.material.uniforms.evening.value=gain;lastGain=gain
   }
-  for(const {g,x:u,z:v,range} of groups)g.visible=(x-u)**2+(z-v)**2<(range+level*47)**2
+  for(const {g,x:u,z:v,range} of groups){
+   g.visible=(x-u)**2+(z-v)**2<(range+level*47)**2
+   if(g.visible)for(const m of g.children)if(m.name==='季节花境')m.visible=!snow
+  }
   if(water.parent.visible&&!quiet.matches)water.material.uniforms.phase.value=now*.00085
  }
 }

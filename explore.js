@@ -393,7 +393,7 @@ async function start(){
  const showers=atmosphere(scene,cam,dome,sun)
  for(const p of [...places].sort((a,b)=>a.cat.localeCompare(b.cat,'zh')))el('jump').append(new Option(p.name+(indoors(p.id)?' · 可进入':''),p.id))
 
- gardens51(scene)
+ const gardens=gardens51(scene)
  const artPark=createArtPark(scene,dome)
  const canopy=grove(scene,model.scene,terrain,renderer)
  model.scene.traverse(o=>{if(o.isMesh&&o.name.startsWith('树阵_'))o.visible=false})
@@ -837,6 +837,7 @@ async function start(){
   canvas.dataset.ride=String(ride.mode);canvas.dataset.lift=ride.lift.toFixed(3)
   }
   if(!motorGame)seasons.trail(actor.root.position,facing,!ride.mode&&!ride.lift&&!lean)
+  gardens(x,y,seasons.level.value)
   canopy(x,y,level,seasons.level.value,dome.material.uniforms.drift.value*460.)
   walkRoad?.()
   exterior(x,y,level);landmark150(x,y,level);details210(x,y,level,now)

@@ -26,3 +26,13 @@ The campus entrance and the 24-seat text rooms share only the selected origin an
 Automatic film selection uses 720p for forced full mode or a reported downlink of at least 6 Mbps on a regular connection, 360p on other regular mobile networks, and 144p or 240p with data saving. The player retains manual quality selection, direct download and fallback. For chapter tests use a host with HTTP Range support such as the Python server built with server/build.py.
 
 For the full-quality regression test, server/tests/parity300.py explicitly selects full mode and waits for each original campus photograph to replace its inline preview. It checks both desktop and mobile-sized views. This does not measure physical phone performance.
+
+## 304 landscape maintenance
+
+The printed visit.html address and the e15e201 paper revision remain available. This maintenance changes the public map and walk renderers. It keeps the 3,614 existing planting anchors, terrain, collision data and footpath graph. The three tree forms, colour choices, forecourt flowers and planting supports are artistic approximations from the existing reference views. They do not constitute a surveyed inventory.
+
+The walk uses spatial bins, instancing, shared canvas textures and distance levels. Near-tree caps are 18, 48 and 92 according to the renderer setting. The overview keeps the same species assignments using simplified geometry. The gate and plaza use separate seasonal flowers. The tree and garden textures are generated in memory without additional remote assets.
+
+Use the two esbuild commands above with 0.25.12 after source changes. The legacy 303 filenames are intentional. The public HTML and prefetch references use the 304grove cache key. Keep server/build.py in sync when changing those URLs.
+
+From the repository root, run `python server/tests/grove304.py` with Playwright installed. Set CAMPUS_BROWSER to msedge to use installed Edge. The test checks clearance against the project's indexed paths, per-species instance counts, all four seasonal states and five sample positions across the three walking quality levels. Triangle counts cover the tree batches only and are not FPS or physical-phone measurements.

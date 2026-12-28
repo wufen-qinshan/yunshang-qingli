@@ -2,21 +2,40 @@ import * as T from './vendor/three.module.js'
 import {mergeGeometries} from './vendor/utils/BufferGeometryUtils.js'
 import {clear} from './clearance63.js'
 import {unit} from './terrain.js'
+import {broadleaf} from './grove.js'
 // Local campus grid. Details based on the university's entrance and axis photos.
 // These are decorative meshes, kept outside the 9-grid-unit central passage.
 export function gardens51(scene){
- const group=new T.Group(),parts=[]
+ const group=new T.Group(),parts=[],shrubs=[],sprigs=[]
  let seed=1471
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- function piece(mesh,x,y,z,color){
+ function piece(mesh,x,y,z,color,out=parts){
   let g=mesh.index?mesh.toNonIndexed():mesh
   g.translate(x-825,z,y-760.5)
   const c=new T.Color(color),v=new Float32Array(g.attributes.position.count*3)
-  for(let i=0;i<v.length;i+=3)c.toArray(v,3*i)
-  g.setAttribute('color',new T.BufferAttribute(v,3));parts.push(g)
+  for(let i=0;i<v.length;i+=3)c.toArray(v,i)
+  g.setAttribute('color',new T.BufferAttribute(v,3));out.push(g)
  }
  const block=(x,y,z,w,d,h,c)=>piece(new T.BoxGeometry(w,h,d),x,y,z,c)
- const bush=(x,y,z,w,h,d,c)=>piece(new T.IcosahedronGeometry(1,0).scale(w,h,d).rotateY(random()*.45),x,y,z,c)
+ const bush=(x,y,z,w,h,d,c)=>{
+  const geometry=new T.IcosahedronGeometry(1,w>.6?1:0)
+  const p=geometry.attributes.position
+  for(let i=0;i<p.count;i++){
+   const u=p.getX(i),v=p.getY(i),t=p.getZ(i)
+   const k=1+.13*Math.sin(u*19+v*7+t*23)
+   p.setXYZ(i,u*k,v*k,t*k)
+  }
+  geometry.computeVertexNormals()
+  const angle=random()*.45
+  if(w>.6){
+   // A shadow core and a crown of small outward-facing branches.
+   piece(geometry.scale(.83*w,.76*h,.83*d).rotateY(angle),x,y,z,0x354e2d,shrubs)
+   for(let j=0;j<10;j++){
+    const a=angle*11+j*2.4,r=j<6?.65:.33
+    sprigs.push([x+r*w*Math.sin(a),z+(j<6?.11:.64)*h,y+r*d*Math.cos(a),a,w,h,c])
+   }
+  }else piece(geometry.scale(w,h,d).rotateY(angle),x,y,z,c,shrubs)
+ }
  const rod=(x,y,z,h,r,c)=>piece(new T.CylinderGeometry(r*.83,r,h,8),x,y,z+h/2,c)
  const gray=0x46525b,stone=0xd4c4ae
  for(const s of [-1,1]){
@@ -44,6 +63,15 @@ export function gardens51(scene){
     bush(xx-s*.68,yy,.92,.3,.28,.3,k%3?0xb82546:0xffae42)
    }
   }
+  // Three light timber legs and green ties on the young gate specimens.
+  for(const v of [1441,1455]){
+   const u=945+s*13.85
+   for(let j=0;j<3;j++){
+    const a=2*Math.PI*j/3+s*.39
+    piece(new T.CylinderGeometry(.035,.05,2.23,5).rotateZ(.41).rotateY(-a),u+.53*Math.cos(a),v+.53*Math.sin(a),1.01,0x90745a)
+   }
+   rod(u,v,1.93,.19,.177,0x2d594d)
+  }
   for(const [x,y] of [[945+s*13.9,1427],[945+s*14.5,1450],[959+s*30,1195],[959+s*30,1234],[961+s*33,1055],[961+s*33,1091]]){
    if(!clear(x,y,1.35))continue
    rod(x,y,0,6.65,.075,gray)
@@ -65,6 +93,30 @@ export function gardens51(scene){
  }
  const merged=new T.Mesh(mergeGeometries(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.83}))
  merged.castShadow=merged.receiveShadow=true;group.add(merged)
+ const core=new T.Mesh(mergeGeometries(shrubs),new T.MeshLambertMaterial({vertexColors:true}))
+ core.receiveShadow=true;group.add(core)
+ const g=new T.PlaneGeometry(1,1),n=g.attributes.normal
+ for(let i=0;i<n.count;i++)n.setXYZ(i,0,.98,.2)
+ const mat=new T.MeshLambertMaterial({map:broadleaf(),alphaTest:.32,side:T.DoubleSide})
+ mat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nif (!gl_FrontFacing) normal=-normal;')}
+ const border=new T.InstancedMesh(g,mat,sprigs.length)
+ const tmp=new T.Object3D(),col=new T.Color()
+ sprigs.forEach(([x,h,z,a,w,r,c],i)=>{
+  tmp.position.set(x-825,h,z-760.5);tmp.rotation.set(.57,a,.24*Math.cos(a),'YXZ')
+  tmp.scale.set(1.37*w,1.58*r,1);tmp.updateMatrix()
+  border.setMatrixAt(i,tmp.matrix);border.setColorAt(i,col.setHex(c).multiplyScalar(1.4))
+ })
+ border.receiveShadow=true;group.add(border)
  group.scale.setScalar(unit);scene.add(group)
+ let winter
+ return (x,y,season)=>{
+  group.visible=x>772&&x<1148&&y>930
+  if(winter===(season===2))return
+  winter=season===2
+  core.material.vertexColors=!winter
+  core.material.color.setHex(winter?0xadb9b9:0xffffff)
+  core.material.needsUpdate=true
+  border.visible=!winter
+ }
 }
 

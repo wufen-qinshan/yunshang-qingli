@@ -137,8 +137,8 @@ export function clear(x,y,pad=0,skip=-2,ringPad=pad){
 export function verge(p,margin,side){
  return clear(825+p.x/unit,760.5+p.z/unit,margin,side)
 }
-export function maskRoads(ctx){
- ctx.strokeStyle='#fff';ctx.lineCap='round'
+export function maskRoads(ctx,color='#fff'){
+ ctx.strokeStyle=color;ctx.lineCap='round'
  for(const s of lanes){
   ctx.lineWidth=2*(s.width+(s.side<0?.85:3.48))/unit
   ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x+s.dx,s.y+s.dy);ctx.stroke()

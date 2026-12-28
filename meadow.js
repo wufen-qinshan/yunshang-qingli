@@ -28,21 +28,37 @@ export function meadow(scene,texture){
  geo.computeVertexNormals()
  const mesh=new T.InstancedMesh(geo,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),4608)
  mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.count=0;scene.add(mesh)
- const wind={value:0}
- mesh.material.onBeforeCompile=s=>{
+ // The nearest recycled patch edge is 21 grid units away. Fade geometry
+ // before it is replaced, keeping stems and flower heads at the same height.
+ const wind={value:0},focus={value:new T.Vector2()}
+ function sway(s){
   s.uniforms.grassWind=wind
-  s.vertexShader='uniform float grassWind;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-   transformed.x+=.22*position.y*sin(grassWind+instanceMatrix[3].x*.58+instanceMatrix[3].z*.36);`)
+  s.uniforms.grassFocus=focus
+  s.vertexShader='uniform float grassWind;uniform vec2 grassFocus;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   vec2 root=instanceMatrix[3].xz;
+   float fade=1.-smoothstep(8.,15.6,distance(root,grassFocus));
+   float gust=.14*sin(grassWind+dot(root,vec2(.58,.36)))+.072*sin(grassWind*1.52-root.y*.84);
+   transformed*=fade;
+   transformed.x+=gust*transformed.y;
+   #ifdef MEADOW_FLOWER
+    float stem=instanceMatrix[3].y/length(instanceMatrix[1].xyz);
+    transformed.y-=stem*(1.-fade);
+    transformed.x+=gust*stem*fade*1.2;
+   #endif`)
  }
+ mesh.material.onBeforeCompile=sway
  const petals=[]
  for(let i=0;i<6;i++)petals.push(new T.OctahedronGeometry(.041).scale(.56,.32,1).rotateX(-.29).translate(0,.012,.041).rotateY(i*Math.PI/3))
  petals.push(new T.OctahedronGeometry(.033))
  const flowers=new T.InstancedMesh(mergeGeometries(petals),new T.MeshLambertMaterial({side:T.DoubleSide}),1050)
+ flowers.material.defines={MEADOW_FLOWER:1}
+ flowers.material.onBeforeCompile=sway
  flowers.frustumCulled=false;flowers.count=0;scene.add(flowers)
  const o=new T.Object3D(),color=new T.Color()
  let last=''
  return (x,y,low,season,now)=>{
   low=low||season===2
+  focus.value.set((x-825)*unit,(y-760.5)*unit)
   wind.value=now*.0018
   flowers.visible=!low
   mesh.visible=!low
@@ -61,10 +77,12 @@ export function meadow(scene,texture){
     if(elevation(a,b)>.05||!(r>57&&r<179&&v>w+32&&v>r-19&&v<r+28))continue
     if((b>1200&&Math.abs(a-1457)<73)||(b<490&&Math.abs(a-530)<73))continue
     o.position.set((a-825)*unit,.007,(b-760.5)*unit)
-    o.rotation.y=seed%45;o.scale.setScalar(.5+(seed%94)/100);o.updateMatrix()
+    const patch=Math.sin(.73*a+.41*b)+Math.sin(.94*b-.36*a)
+    o.rotation.y=(seed>>>9)%45
+    o.scale.setScalar((.54+((seed>>>7)%94)/100)*(1+.18*patch));o.updateMatrix()
     mesh.setMatrixAt(mesh.count,o.matrix)
-    mesh.setColorAt(mesh.count++,color.setHex((season===3?[0x80a94a,0x9cb64b,0x6e9a53,0x71994b]:season===1?[0x598644,0x869e39,0x86b456,0x508550]:[0x6d792f,0x959349,0xc2a650,0x7a8733])[seed%4]))
-    if(seed%4===0&&flowers.count<1050){
+    mesh.setColorAt(mesh.count++,color.setHex((season===3?[0x80a94a,0x9cb64b,0x6e9a53,0x71994b]:season===1?[0x598644,0x869e39,0x86b456,0x508550]:[0x6d792f,0x959349,0xc2a650,0x7a8733])[(seed>>>18)%4]))
+    if(patch>.19&&((seed>>>24)&3)<(season===3?3:season===1?2:1)&&flowers.count<1050){
      o.position.y=.15*o.scale.y;o.scale.y*=1.2;o.updateMatrix()
      flowers.setMatrixAt(flowers.count,o.matrix)
      flowers.setColorAt(flowers.count++,color.setHex([0xffc72b,0xffed96,0xfffbfa,0xb7b2fd][(seed>>>4)%4]))

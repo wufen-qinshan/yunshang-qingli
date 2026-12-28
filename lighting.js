@@ -1,6 +1,7 @@
 import {lamps63} from './tree-anchors.js'
 import * as T from './vendor/three.module.js'
 import {unit} from './terrain.js'
+import {maskRoads} from './clearance63.js'
 import {solar75} from './sun75.js'
 
 const modes=[
@@ -58,6 +59,7 @@ function makeLightField(){
   ctx.fill('evenodd')
  }
  ctx.restore()
+ maskRoads(ctx,'#0000ff')
  const map=new T.CanvasTexture(canvas)
  map.flipY=false
  return {map,lamps}
@@ -104,6 +106,87 @@ function surface(o){
  if(/^p(0\d|1\d|2[0-3]|2[6-8])_/.test(n)||n.includes('附属建筑'))return 'building'
  return null
 }
+// A tileable RGBA field shared across every material. Each channel stores a
+// different spatial frequency. Hardware mipmaps filter fine grain in motion.
+function surfaceNoise(){
+ const pixels=new Uint8Array(256*256*4)
+ let seed=305
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>24)
+ for(const [ch,n] of [8,32,96,256].entries()){
+  const values=Uint8Array.from({length:n*n},random)
+  const at=(u,v)=>values[(u%n)+(v%n)*n]
+  for(let i=0;i<256*256;i++){
+   const x=(i%256)*n/256,y=(i>>8)*n/256,u=x|0,v=y|0,a=x-u,b=y-v
+   pixels[4*i+ch]=Math.round((at(u,v)*(1-a)+at(u+1,v)*a)*(1-b)+(at(u,v+1)*(1-a)+at(u+1,v+1)*a)*b)
+  }
+ }
+ const tex=new T.DataTexture(pixels,256,256,T.RGBAFormat)
+ tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter
+ tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.needsUpdate=true
+ return tex
+}
+
+const pane305=`
+ // Keep the signboard, bronze mullions and lettering in their original material.
+ if(abs(facadeNormal.y)<.48&&!isOrthographic){
+  vec3 c=raw305;
+  bool pane=c.b>c.r*1.53&&c.b>.071&&c.b>c.g*1.10&&c.b<.41;
+  pane=pane&&distance(c,vec3(.036,.091,.141))>.005&&distance(c,vec3(.036,.058,.080))>.006;
+  vec3 p=groundPos/${unit.toFixed(8)}+vec3(825.,0.,760.5);
+  bool dormPlaque=p.y>8.5&&p.y<11.75&&(abs(p.z-699.12)<.2||abs(p.z-703.12)<.2||abs(p.z-837.12)<.2||abs(p.z-842.12)<.2||abs(p.z-321.12)<.2||abs(p.z-355.12)<.2);
+  bool plaque305=distance(c,vec3(.022,.061,.098))<.006&&(dormPlaque||(p.z>1050.&&p.y>7.52&&p.y<10.33));
+  if(plaque305)diffuseColor.rgb=vec3(.018,.051,.080);
+  if(pane&&!plaque305){
+   vec3 eye=normalize(groundPos-cameraPosition);
+   vec3 N=normalize(facadeNormal);
+   vec3 ray=reflect(eye,N);
+   float graze=pow(1.-clamp(abs(dot(eye,N)),0.,1.),4.);
+   float side=wn.x>.707?p.z:p.x;
+   vec2 bay=vec2(side/4.41,(p.y-1.42)/4.7);
+   bool front=p.z>904.&&p.z<906.&&abs(p.x-968.)<48.&&p.y>15.;
+   if(front)bay=vec2((p.x-920.)/3.2,(p.y-15.05)/3.4);
+   vec2 cell=floor(bay);
+   float seed=grain39(cell);
+   vec2 offset=fract(bay);
+   float detail=1.-smoothstep(42.,125.,range39);
+   float rim=seams39(bay)*detail*smoothstep(6.,10.,p.y);
+   float bevel=(1.-smoothstep(.0,.105,1.-offset.y))*detail*smoothstep(6.,10.,p.y);
+   ray.y+=(seed-.5)*.006;
+   // Reflected horizon: overlapping ridges and a nearer line of campus buildings.
+   vec2 az=normalize(ray.xz+vec2(.0001));
+   float ridge=.056+.043*sin(dot(az,vec2(8.,11.)))+.029*sin(dot(az,vec2(23.,-17.)));
+   vec4 hill=texture2D(mineral305,az*2.7);
+   ridge+=dot(hill.rgb-.5,vec3(.042,.023,.013));
+   float sky=smoothstep(ridge-.004,ridge+.006,ray.y);
+   float clouds=texture2D(mineral305,az*1.3+vec2(ray.y,ray.y*2.+cloud65*.35)).r;
+   float evening=smoothstep(.03,.46,lampLevel)*(1.-smoothstep(.58,.98,lampLevel));
+   vec3 zenith=mix(vec3(.065,.205,.41),vec3(.21,.17,.285),evening);
+   vec3 horizon=mix(vec3(.41,.64,.78),vec3(.92,.44,.205),evening);
+   vec3 air=mix(horizon,zenith,smoothstep(.035,.57,ray.y));
+   air+=vec3(.17,.17,.16)*smoothstep(.61,.91,clouds);
+   vec3 hills=mix(vec3(.044,.094,.135),vec3(.135,.219,.285),hill.g);
+   hills+=vec3(.18,.22,.24)*smoothstep(.092,.16,ridge)*smoothstep(ridge-.028,ridge,ray.y);
+   vec3 reflected=mix(hills,air,sky);
+   float street=side+70.*(wn.x>.707?ray.z:ray.x);
+   float roof=.019+grain39(vec2(floor(street/12.),2.))*.067;
+   float silhouette=1.-smoothstep(roof-.005,roof+.004,ray.y);
+   vec2 opposite=vec2(street/2.7,ray.y*55.);
+   vec2 op=abs(fract(opposite)-.5);
+   float w=(1.-smoothstep(.24,.33,max(op.x,op.y)))*smoothstep(-.06,.02,ray.y);
+   reflected=mix(reflected,mix(vec3(.048,.084,.093),vec3(.16,.18,.175)-w*.073,smoothstep(-.04,.02,ray.y)),silhouette*.86);
+   float daylight=1.-smoothstep(.58,1.,lampLevel);
+   // A narrow inner reveal, curtains, and an offset ceiling at a virtual depth.
+   vec2 inside=fract(bay+vec2(wn.x>.707?eye.z:eye.x,eye.y)*.29/max(.3,abs(dot(eye,N))));
+   float curtain=(1.-smoothstep(.0,.045,inside.x-.32*seed))*step(.50,seed)*detail*smoothstep(8.,13.,p.y);
+   float ceiling=(1.-smoothstep(.008,.04,abs(inside.y-.82)))*step(.54,seed)*detail*smoothstep(7.,10.,p.y);
+   float sheen=(.45+.32*graze)*(.81+.24*seed)*(.45+.55*smoothstep(2.,11.,p.y));
+   diffuseColor.rgb*=.37+.17*seed;
+   totalEmissiveRadiance+=daylight*(reflected*sheen+vec3(.072,.063,.046)*curtain+vec3(.19,.15,.087)*ceiling)
+                         *(1.-.56*rim-.28*bevel);
+   roughnessFactor=.19+.12*seed;
+  }
+ }`
+
 const windows=`
  float grain39(vec2 p){
   vec3 p3=fract(vec3(p.xyx)*.1031);
@@ -215,86 +298,66 @@ function lightShader(kind){
  vec3 wn=abs(facadeNormal);
  vec2 plane39=wn.y>.6?groundPos.xz:vec2(wn.x>.7?groundPos.z:groundPos.x,groundPos.y);
  float range39=length(groundPos-cameraPosition);
- float near39=1.-smoothstep(8.,50.,range39);
- float shade65=.5+.5*sin(groundPos.x*.021+groundPos.z*.014+cloud65*22.);
- diffuseColor.rgb*=1.-.073*smoothstep(.37,.82,shade65)*(1.-smoothstep(.0,.49,lampLevel));
- float fine39=(grain39(floor(plane39*126.))-.5)*(1.-smoothstep(.30,.95,length(fwidth(plane39*126.))));
- float salt39=(grain39(floor(plane39*29.))-.5)*(1.-smoothstep(.35,1.15,length(fwidth(plane39*29.))));
- float room39=grain39(floor(plane39/vec2(3.21,3.54)));
+
+ float shade65=texture2D(mineral305,groundPos.xz*.0016+vec2(cloud65*.07,0.)).r;
+ diffuseColor.rgb*=1.-.115*smoothstep(.37,.87,shade65)*(1.-smoothstep(.0,.49,lampLevel));
+ vec3 raw305=diffuseColor.rgb;
+ vec4 speck305=texture2D(mineral305,plane39*.37)-.5;
+ vec4 patch305=texture2D(mineral305,plane39*.044)-.5;
+ float near305=1.-smoothstep(15.,70.,range39);
  if(wn.y>.65){
-  vec2 tile39=plane39/vec2(1.11,.63);
-  tile39.x+=.5*mod(floor(tile39.y),2.);
-  float joint39=seams39(tile39);
-  float tileTone=grain39(floor(tile39))-.5;
-  vec3 surface75=diffuseColor.rgb;
-  float chroma75=max(surface75.r,max(surface75.g,surface75.b))-min(surface75.r,min(surface75.g,surface75.b));
-  float plant75=smoothstep(.015,.065,surface75.g-max(surface75.r,surface75.b));
-  float water75=smoothstep(.04,.13,surface75.b-max(surface75.g,surface75.r));
-  float neutral75=(1.-smoothstep(.08,.21,chroma75))*(1.-plant75)*(1.-water75);
-  float paving39=smoothstep(.24,.45,surface75.r)*neutral75;
-  float asphalt75=(1.-smoothstep(.15,.30,max(surface75.r,max(surface75.g,surface75.b))))*neutral75;
-  diffuseColor.rgb*=1.+paving39*(tileTone*.11-.19*joint39)*(.45+.55*near39)+near39*(fine39*(.11+.13*asphalt75)+salt39*(.055+.085*asphalt75));
-  diffuseColor.rgb*=mix(vec3(1.),vec3(.97,.98,.99),paving39);
-  roughnessFactor=mix(roughnessFactor,.93,asphalt75);
-  vec2 atlas153=(groundPos.xz/${unit.toFixed(8)}+vec2(825.,760.5))/vec2(1650.,1521.);
-  float ao153=texture2D(lightField,atlas153).g;
-  float variation153=grain39(floor(plane39*3.1))-.5;
-  diffuseColor.rgb*=1.-.33*ao153*(1.-smoothstep(.1,3.5,groundPos.y))+.048*variation153*near39*asphalt75;
-  diffuseColor.rgb*=1.-.08*paving39*seams39(plane39/vec2(5.55,3.78));
-  roughnessFactor=mix(roughnessFactor,.79+.04*tileTone,paving39);
- }else{
-  float stone39=smoothstep(.21,.5,diffuseColor.r);
-  float joint39=seams39(plane39/vec2(1.23,.624));
-  diffuseColor.rgb*=1.+stone39*(near39*(.13*fine39+.06*salt39)-.13*joint39);
-  diffuseColor.rgb*=.84+.16*smoothstep(-.1,1.2,groundPos.y);
-  float slab153=grain39(floor(plane39/vec2(1.23,.624)))-.5;
-  diffuseColor.rgb*=1.+stone39*(.076*slab153-.091*seams39(plane39/vec2(4.92,3.12)));
-  roughnessFactor=mix(roughnessFactor,.73+.08*slab153,stone39);
- }
- if(lampLevel<1. && abs(facadeNormal.y)<.5){
-  vec3 c=diffuseColor.rgb;
-  bool plaque39=false;
-  ${kind==='court'?`
-   vec2 atlas39=groundPos.xz/${unit.toFixed(8)}+vec2(825.,760.5);
-   float y39=atlas39.x<940.?270.:atlas39.x<1200.?304.:atlas39.y<790.?(atlas39.x<1480.?648.:652.):(atlas39.x<1480.?786.:791.);
-   plaque39=atlas39.y-y39>49.;
-  `:''}
-  if(!plaque39&&c.b>c.r*1.56&&c.b>.085&&c.b>c.g*1.09&&c.b<.42){
-   vec3 refl=reflect(normalize(groundPos-cameraPosition),normalize(facadeNormal));
-   float haze=smoothstep(-.15,.14,refl.y+.03*sin(refl.x*8.));
-   float ripple=.92+.08*sin(groundPos.y*.65+refl.x*6.);
-   float hills=.065+.03*sin(refl.x*37.+refl.z*17.)+.02*sin(refl.z*59.);
-   float sky39=smoothstep(hills-.01,hills+.012,refl.y);
-   // Window recesses, fine mullions and a moving reflection of the snow line.
-   vec2 bay152=plane39/vec2(2.92,3.48);
-   vec2 edge152=abs(fract(bay152)-.5);
-   float rim152=smoothstep(.465,.495,max(edge152.x,edge152.y));
-   float snow152=smoothstep(.073,.132,hills)*smoothstep(hills-.038,hills,refl.y)*(1.-sky39);
-   float cloud152=smoothstep(.64,.95,.5+.29*sin(16.*refl.x+cloud65*7.)+.22*cos(37.*refl.z+18.*refl.y+cloud65*5.));
-   float depth152=1.-smoothstep(32.,87.,range39);
-   diffuseColor.rgb*=1.-.36*rim152*depth152;
-   totalEmissiveRadiance+=(vec3(.36,.46,.59)*snow152+vec3(.125,.15,.21)*sky39*cloud152)*(1.-lampLevel)*(1.-.55*rim152*depth152);
-   roughnessFactor=mix(.24,.56,rim152);
-   float slats=1.-smoothstep(.013,.05,abs(fract(plane39.y*4.8)-.5));
-   float fresnel=pow(1.-abs(dot(normalize(facadeNormal),normalize(groundPos-cameraPosition))),3.);
-   roughnessFactor=mix(roughnessFactor,.26,.76);
-   vec3 tint=mix(vec3(.095,.182,.24),vec3(.46,.69,.92),sky39);
-   tint=mix(tint,vec3(.99,.52,.33),lampLevel*.6);
-   // The projected ridge follows the reflected view direction. White caps
-   // lose contrast at grazing angles and warm up with the setting sun.
-   float ridge62=hills+.047*sin(refl.z*11.+refl.x*17.)+.043;
-   float peak62=smoothstep(ridge62-.034,ridge62-.012,refl.y)*(1.-smoothstep(ridge62-.006,ridge62+.008,refl.y));
-   float cloud62=smoothstep(.23,.6,refl.y)*smoothstep(.2,.8,sin(refl.x*18.+refl.z*7.)*.44+.46);
-   tint=mix(tint,vec3(.87,.94,1.),(.76*peak62+.28*cloud62)*(1.-lampLevel*.62));
-   tint*=.73+.46*room39+.55*fresnel;
-   diffuseColor.rgb*=.67+room39*.28+.095*slats;
-   totalEmissiveRadiance+=vec3(.17,.13,.08)*step(.76,room39)*(.35+slats*.3);
-   totalEmissiveRadiance+=tint*(.175+.24*haze)*ripple*(1.-lampLevel);
+  vec2 atlas=(groundPos.xz/${unit.toFixed(8)}+vec2(825.,760.5))/vec2(1650.,1521.);
+  vec3 field=texture2D(lightField,atlas).rgb;
+  float road=field.b*(1.-smoothstep(.2,.8,groundPos.y));
+  // The aerial texture bleeds green across the paved central promenade.
+  // Correct only the indexed path within the garden, preserving road markings.
+  vec2 court=atlas*vec2(1650.,1521.);
+  float walk=road*(1.-smoothstep(29.,32.,abs(court.x-946.)))*smoothstep(1292.,1300.,court.y)*(1.-smoothstep(1408.,1416.,court.y));
+  walk+=road*(1.-smoothstep(4.9,6.35,abs(court.x-958.)))*smoothstep(1165.,1170.,court.y)*(1.-smoothstep(1269.,1276.,court.y));
+  float spill=walk*smoothstep(.016,.09,raw305.g-raw305.b)*smoothstep(-.075,.026,raw305.g-raw305.r);
+  raw305=mix(raw305,vec3(1.,.959,.86)*(.26+.36*raw305.g),spill);
+  diffuseColor.rgb=raw305;
+  float grass=smoothstep(.017,.09,raw305.g-raw305.b)*smoothstep(-.075,.026,raw305.g-raw305.r)*(1.-road);
+  float nearTurf=grass*near305;
+  if(nearTurf>.001){
+   float fibers=texture2D(mineral305,plane39*vec2(.51,1.49)).b-.5;
+   vec3 tint=vec3(.081,.128,.045)*(.84+.34*patch305.r);
+   vec3 turf=mix(raw305,tint,.24)*vec3(.94,.96,.91);
+   turf=mix(turf,vec3(dot(turf,vec3(.3,.55,.15))),.22*smoothstep(.04,.19,turf.g-turf.r));
+   float rows=sin(plane39.y*1.14+plane39.x*.17+patch305.g*.42);
+   turf*=1.+.069*rows+.29*patch305.g+.23*speck305.r+.43*speck305.b+.45*fibers;
+   diffuseColor.rgb=mix(raw305,turf,nearTurf);
   }
+  float chroma=max(raw305.r,max(raw305.g,raw305.b))-min(raw305.r,min(raw305.g,raw305.b));
+  float neutral=(1.-smoothstep(.10,.24,chroma))*(1.-grass);
+  float paving=smoothstep(.16,.37,raw305.r)*neutral;
+  float asphalt=(1.-smoothstep(.13,.3,raw305.r))*neutral;
+  // Only horizontal, neutral slabs receive the staggered granite bond.
+  vec2 slab=plane39/vec2(1.24,.62);
+  slab.x+=.5*mod(floor(slab.y),2.);
+  float joint=seams39(slab)*(1.-smoothstep(.032,.16,length(fwidth(plane39))));
+  float varTile=grain39(floor(slab))-.5;
+  float grit=dot(speck305.gba,vec3(.081,.17,.22));
+  diffuseColor.rgb*=1.+paving*(.155*varTile-.32*joint-.085*seams39(plane39/vec2(6.2,3.72)))*(.29+.71*near305)
+                     +near305*(grit+.042*patch305.r)*(paving+1.5*asphalt);
+  diffuseColor.rgb*=1.-.39*field.g*(1.-smoothstep(.1,3.5,groundPos.y));
+  roughnessFactor=mix(roughnessFactor,.76+.12*varTile,paving);
+  roughnessFactor=mix(roughnessFactor,.94,asphalt);
+ }else{
+  float stone=smoothstep(.17,.43,raw305.r);
+  vec2 slabs=plane39/vec2(1.27,.64);
+  float variation=grain39(floor(slabs))-.5;
+  float seams=seams39(slabs)+.52*seams39(slabs/vec2(4.,5.));
+  float grain=dot(speck305,vec4(.048,.081,.23,.17))+.078*patch305.g;
+  float streaks=texture2D(mineral305,plane39*vec2(.16,.014)).g-.5;
+  float baseShade=.72+.28*smoothstep(-.1,1.55,groundPos.y);
+  diffuseColor.rgb*=baseShade*(1.+stone*(.127*variation-.22*seams+near305*(grain+.063*streaks)));
+  roughnessFactor=mix(roughnessFactor,.73+.105*variation,stone);
  }
+ ${['building','lobby','court','hall','arena'].includes(kind)?pane305:''}
  if(lampLevel>.0){
   vec3 g=groundPos/${unit.toFixed(8)}+vec3(825.,0.,760.5);
-  vec3 base=diffuseColor.rgb;
+  vec3 base=raw305;
   vec3 radiance=vec3(0.);
   ${shaders[kind]}
   if(base.r>.9 && base.g>.69 && base.b<.67)radiance+=vec3(1.,.68,.28)*.6;
@@ -303,7 +366,7 @@ function lightShader(kind){
 }
 
 export function createLighting({campus,scene,sun,ambient,dome,renderer,onChange}){
- const field=makeLightField(),level={value:0}
+ const field=makeLightField(),mineral=surfaceNoise(),level={value:0}
  const halos=dome?lampHalos(field.lamps,level):null
  if(halos)scene.add(halos)
  const cache=new Map()
@@ -313,7 +376,7 @@ export function createLighting({campus,scene,sun,ambient,dome,renderer,onChange}
   if(!kind)return
   const original=o.material,key=original.uuid+kind
   if(!cache.has(key)){
-   // The ground hook already adds paving joints. Keep it when installing the light field.
+   // Keep existing material hooks when adding the campus lighting pass.
    const mat=original.clone()
    mat.customProgramCacheKey=()=>kind+'-'+original.customProgramCacheKey()
    mat.onBeforeCompile=(shader,r)=>{
@@ -321,9 +384,10 @@ export function createLighting({campus,scene,sun,ambient,dome,renderer,onChange}
     shader.uniforms.lampLevel=level
     shader.uniforms.cloud65=dome?.material.uniforms.drift??{value:0}
     shader.uniforms.lightField={value:field.map}
+    shader.uniforms.mineral305={value:mineral}
     shader.vertexShader='varying vec3 groundPos;varying vec3 facadeNormal;\n'+shader.vertexShader.replace('#include <project_vertex>',
      '#include <project_vertex>\n facadeNormal=normalize(mat3(modelMatrix)*normal);groundPos=(modelMatrix*vec4(transformed,1.)).xyz;')
-    shader.fragmentShader='varying vec3 groundPos;varying vec3 facadeNormal;uniform float lampLevel;uniform float cloud65;uniform sampler2D lightField;\n'+windows+'\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',lightShader(kind))
+    shader.fragmentShader='varying vec3 groundPos;varying vec3 facadeNormal;uniform float lampLevel;uniform float cloud65;uniform sampler2D lightField;uniform sampler2D mineral305;\n'+windows+'\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',lightShader(kind))
    }
    cache.set(key,mat)
   }

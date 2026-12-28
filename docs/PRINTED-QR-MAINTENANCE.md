@@ -33,6 +33,14 @@ The printed visit.html address and the e15e201 paper revision remain available. 
 
 The walk uses spatial bins, instancing, shared canvas textures and distance levels. Near-tree caps are 18, 48 and 92 according to the renderer setting. The overview keeps the same species assignments using simplified geometry. The gate and plaza use separate seasonal flowers. The tree and garden textures are generated in memory without additional remote assets.
 
-Use the two esbuild commands above with 0.25.12 after source changes. The legacy 303 filenames are intentional. The public HTML and prefetch references use the 304grove cache key. Keep server/build.py in sync when changing those URLs.
+Use the two esbuild commands above with 0.25.12 after source changes. The legacy 303 filenames are intentional. The 304 release used the 304grove cache key. Keep server/build.py in sync when changing those URLs.
 
 From the repository root, run `python server/tests/grove304.py` with Playwright installed. Set CAMPUS_BROWSER to msedge to use installed Edge. The test checks clearance against the project's indexed paths, per-species instance counts, all four seasonal states and five sample positions across the three walking quality levels. Triangle counts cover the tree batches only and are not FPS or physical-phone measurements.
+
+## 305 surface and light maintenance
+
+The public visit.html address, the paper-v300 branch, the V300 data, collision geometry and routing graph are unchanged. The walk and overview now use the 305surface cache key. Rebuild both bundles together and update their references in explore.html, map.html, portal151.js and server/build.py. The public index.html and visit.html reference the corresponding portal version.
+
+The walk adds instanced detail at four teaching buildings, six residential courts and the academic centre. Window reflections approximate the sky, ridgeline and nearby facades. The pool projects a simplified model of the academic centre onto ripples, without rendering a second scene. These visual details are illustrative, not field measurements. A shared generated texture adds grain to stone, asphalt and turf. The road mask occupies the blue channel of the existing light texture. Grass and flowers taper off before the surrounding cells are recycled.
+
+Run `python server/tests/surfaces305.py` from the repository root with Playwright and a Chromium browser installed. Set CAMPUS_BROWSER to msedge to use installed Edge. This checks both published entry bundles on loopback, switches lighting and seasons during a walk and checks for browser errors, blank frames and day/night brightness changes. The small touch viewport is an emulation, not a physical WeChat client.

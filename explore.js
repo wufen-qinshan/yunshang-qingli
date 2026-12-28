@@ -353,16 +353,6 @@ async function start(){
   if(o.material.map){
    texture=o.material.map
    texture.anisotropy=Math.min(6,renderer.capabilities.getMaxAnisotropy())
-   // Fine joints break up the flat surface at pedestrian eye level.
-   o.material.onBeforeCompile=s=>{
-    s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-     vec2 grid=vMapUv*vec2(1650.,1521.)*.52;
-     vec2 d=abs(fract(grid-.5)-.5)/max(fwidth(grid),vec2(.001));
-     float j=1.-smoothstep(.12,.92,min(d.x,d.y));
-     float chroma75=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));
-     float paving=smoothstep(.4,.68,diffuseColor.r)*(1.-smoothstep(.08,.22,chroma75))*(1.-smoothstep(.07,.3,length(fwidth(grid))));
-     diffuseColor.rgb*=1.-.19*j*paving;`)
-   }
   }else o.castShadow=!o.name.includes("广场铺装")
  })
  const actor=student(true,bikeStyle()),grass=meadow(scene,texture)

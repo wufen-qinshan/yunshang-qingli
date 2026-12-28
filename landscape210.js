@@ -133,20 +133,64 @@ export function landscape210(scene){
  site('学术中心 · 水庭',960,980,122,(bar,light,blob,g)=>{
   const plane=new T.PlaneGeometry(22.94,46.94)
   const mat=new T.ShaderMaterial({
-   uniforms:{phase:{value:0},evening:{value:0}},
+   uniforms:{phase:{value:0},evening:{value:0},twilight:{value:0}},
    vertexShader:`varying vec3 world;
     void main(){vec4 p=modelMatrix*vec4(position,1.);world=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-   fragmentShader:`uniform float phase,evening;varying vec3 world;
+   fragmentShader:`uniform float phase,evening,twilight;varying vec3 world;
+    float noiseCell(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+    // Intersect a perturbed reflection ray with the south elevation. The grid
+    // is the same 30 x 6 set of window bays used by the academic centre.
+    vec3 elevation(vec2 hit,vec3 sky){
+      float dx=hit.x-968.,y=hit.y;
+      vec2 uv=vec2((dx+48.)/3.2,(y-15.05)/3.4);
+      vec2 edge=abs(fract(uv)-.5);
+      float filterWidth=clamp(length(fwidth(uv))*.29,.012,.22);
+      float frame=smoothstep(.424-filterWidth,.45+filterWidth,max(edge.x,edge.y));
+      float seed=noiseCell(floor(uv));
+      vec3 stone=mix(vec3(.39,.30,.221),vec3(.09,.058,.037),evening);
+      vec3 reflection=stone;
+      float facing=smoothstep(.04,.45,abs(dx)/56.);
+      if(abs(dx)>57.||y>46.5||y<0.)return sky;
+      stone*=.77+.11*cos(dx*1.35)+.12*sin(y*1.95);
+      if(y>15.05&&y<35.5&&abs(dx)<48.){
+       vec3 dark=vec3(.024,.058,.087);
+       vec3 glass=mix(dark,sky,.18+.21*seed);
+       glass=mix(glass,vec3(.92,.56,.236)*(.34+.6*seed),step(.43,seed)*evening);
+       reflection=mix(glass,stone,frame);
+      }else if(y<12.5&&abs(dx)<22.){
+       float bars=smoothstep(.42,.49,abs(fract(dx/3.2)-.5));
+       reflection=mix(mix(vec3(.039,.112,.14),vec3(.83,.43,.13),evening),vec3(.072,.069,.052),bars);
+      }else if(y<14.8){
+       float slit=smoothstep(.38,.47,abs(fract(dx/6.)-.5));
+       float bay=step(8.7,y)*step(y,10.3)*step(.28,abs(fract(dx/6.)-.5));
+       reflection=mix(stone*vec3(.82,.66,.54),vec3(.04,.079,.095),.28*slit+.68*bay);
+       reflection+=vec3(.36,.15,.042)*evening*pow(.5+.5*cos(dx*1.047),4.);
+      }
+      return mix(reflection,sky,.15+.17*facing);
+    }
     void main(){
       vec2 q=world.xz;
-      float ripple=sin(q.y*4.7+phase+sin(q.x*3.1))*.45+sin(q.x*1.3-q.y*8.6-phase*.73)*.29+sin(q.y*13.+sin(q.x*1.9+phase))*.18;
+      float r1=sin(q.y*8.6+cos(q.x*2.7-phase*.45)+phase);
+      float r2=cos(dot(q,vec2(4.3,17.1))-phase*.86+sin(q.y*2.3+phase));
+      float r3=sin(dot(q,vec2(14.5,-24.4))+phase*1.3);
       vec3 view=normalize(cameraPosition-world);
-      float fresnel=pow(1.-abs(view.y),3.);
-      vec3 base=mix(vec3(.014,.134,.162),vec3(.007,.026,.054),evening);
-      vec3 sky=mix(vec3(.39,.63,.81),vec3(.034,.102,.19),evening);
-      float glint=pow(max(0.,ripple),7.);
-      vec3 col=mix(base,sky,clamp(.12+fresnel*.78+ripple*.13,0.,1.));
-      col+=glint*vec3(.5,.66,.68)+evening*vec3(.6,.3,.084)*pow(abs(cos(q.x*.59+ripple*.3)),36.)*(.3+.24*ripple);
+      vec3 n=normalize(vec3(.005*r1+.009*r3,1.,.006*r2+.011*r1+.002*r3));
+      vec3 ray=reflect(-view,n);
+      float f=pow(1.-clamp(dot(view,n),0.,1.),3.8);
+      vec3 g=world/${unit.toFixed(8)}+vec3(825.,0.,760.5);
+      vec3 sky=mix(vec3(.41,.648,.86),vec3(.017,.048,.105),evening);
+      sky=mix(sky,vec3(.88,.365,.162),twilight*.79);
+      vec3 hit=g+ray*((905.-g.z)/min(-.04,ray.z));
+      hit.x+=r1*1.96+r2*1.14+r3*.75;
+      hit.y+=r1*.84+r2*.52;
+      vec3 scene=elevation(hit.xy,sky);
+      vec3 refl=mix(sky,scene,smoothstep(.045,.15,-ray.z));
+      vec3 bottom=mix(vec3(.012,.139,.148),vec3(.004,.016,.034),evening);
+      float rim=min(11.47-abs(g.x-960.),23.47-abs(g.z-980.));
+      vec3 col=mix(bottom,refl,.19+.53*f+.083*r1+.043*r2);
+      col*=.67+.33*smoothstep(.02,1.3,rim);
+      col+=vec3(.08,.15,.16)*pow(max(0.,r1*.45+r2*.39+r3*.16),6.);
+      col+=evening*vec3(1.,.55,.18)*exp(-max(0.,rim)*1.36)*(.45+.34*r1);
       gl_FragColor=vec4(col,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -165,7 +209,9 @@ export function landscape210(scene){
   const gain=mode==='night'?1:mode==='sunset'?.48:mode==='dawn'?.2:0
   if(gain!==lastGain){
    glow.color.setScalar(.3+gain*1.68)
-   water.material.uniforms.evening.value=gain;lastGain=gain
+   water.material.uniforms.evening.value=gain
+   water.material.uniforms.twilight.value=mode==='sunset'?1:mode==='dawn'?.48:0
+   lastGain=gain
   }
   for(const {g,x:u,z:v,range} of groups){
    g.visible=(x-u)**2+(z-v)**2<(range+level*47)**2

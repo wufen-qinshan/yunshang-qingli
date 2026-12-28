@@ -74,3 +74,12 @@ python server/tools/ridges306.py ../N36E101.hgt.gz
 - shot307.js 以米为单位，以 1/180 秒为固定步长。球和篮圈、篮板及地面简化碰撞，球在首次落地前自上而下穿过篮圈才计分。辅助线只画出自由抛物线，不预测反弹。
 - rooms.js 只在交互时对门、课桌、书架等对象的包围盒做射线检测。转动视角时，指针移动超过 8 个 CSS 像素取消本次点击。室内服务均为模拟。
 - 运行 `python -B server/tests/court307.py` 测试本机静态站，也可追加站点根地址测试部署。使用 Playwright 和 Chromium，环境变量 CAMPUS_BROWSER 可指定 msedge。覆盖四个投篮点、打板和碰筐、拖动和键盘、练习退出与重进、走廊开门、选座、借阅、点餐。用浏览器模拟触控，微信真机需单独验证。
+
+## 308 · 室外植被、窗格和会车避让
+
+[原印刷入口](https://wufen-qinshan.github.io/yunshang-qingli/visit.html) 保持不变，paper-v300 继续保存论文版本。本次只更新 main 的实时展示。树形、花境、窗饰和模拟行人行为都是视觉设计，数量表示程序生成的数据，不代表学校的树种数量、实际绿化面积或人员流量。
+
+- [南门夏季步道](https://wufen-qinshan.github.io/yunshang-qingli/explore.html?from=p29&to=p22&at=50&season=green) 可观察云杉轮生枝、季节花境和地砖交界。[正门雪景](https://wufen-qinshan.github.io/yunshang-qingli/explore.html?place=p29&season=snow) 可观察积雪枝梢。沿用 3,614 个树木锚点和分级显示，保留原道路网络。
+- verge308.js 生成 34 段低矮花境和 5,208 丛草花，路面材质和草地共用步道遮罩。花境在玩家附近复用实例，低画质抽样，冬季隐藏花草并显示积雪。教学楼与书院玻璃增加分格和百叶。
+- mobility.js 使用行进方向的局部坐标计算横向让行，跟随已有路线前进。适用于普通漫游的模拟行人和骑行者，未实现全局人群避障。突然靠近、狭窄处或高速交会仍可能穿模。
+- 在仓库根目录运行 `node server/tests/landscape308.mjs` 检查花境可重复性、道路间距、树灯重叠、实例上限和三种时间步的会车。另运行 `python -B server/tests/grove304.py` 和 `python -B server/tests/surfaces305.py` 检查树木及浏览器渲染。屏幕模拟不能替代微信真机性能测试。

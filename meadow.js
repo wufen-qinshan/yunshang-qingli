@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.js'
+import {understory,maskPromenades} from './verge308.js'
 import {maskRoads} from './clearance63.js'
 import {mergeGeometries} from './vendor/utils/BufferGeometryUtils.js'
 import {unit,elevation} from './terrain.js'
@@ -10,18 +11,18 @@ export function meadow(scene,texture){
  const g=canvas.getContext('2d')
  g.drawImage(texture.image,0,0,1650,1521)
  // Remove the walkable network before sampling turf, including paths modeled above the atlas.
- maskRoads(g)
+ maskRoads(g);maskPromenades(g)
  const pixels=g.getImageData(0,0,1650,1521).data
  const geo=new T.BufferGeometry()
  const blades=[],tones=[]
  // Split each blade at a bend instead of a single triangular tuft.
  for(let j=0;j<8;j++){
-  const a=j*2.39996,u=Math.sin(a),v=Math.cos(a),r=.033+j*.009
-  const height=.079+.086*Math.abs(Math.sin(j*3.94))
+  const a=j*2.39996,u=Math.sin(a),v=Math.cos(a),r=.045+j*.013
+  const height=.091+.105*Math.abs(Math.sin(j*3.94))
   const point=(k,w)=>[u*r*(1+k*k*.87)+v*w,k*height,v*r*(1+k*k*.87)-u*w]
   const l=point(0,-.013),b=point(0,.013),c=point(.57,-.009),d=point(.57,.009),e=point(1,0)
   blades.push(...l,...b,...c,...c,...b,...d,...c,...d,...e)
-  for(const k of [.31,.31,.72,.72,.31,.72,.72,.72,1.32])tones.push(k,k,k*.87)
+  for(const k of [.43,.43,.89,.89,.43,.89,.89,.89,1.42])tones.push(k,k,k*.87)
  }
  geo.setAttribute('color',new T.Float32BufferAttribute(tones,3))
  geo.setAttribute('position',new T.Float32BufferAttribute(blades,3))
@@ -31,6 +32,7 @@ export function meadow(scene,texture){
  // The nearest recycled patch edge is 21 grid units away. Fade geometry
  // before it is replaced, keeping stems and flower heads at the same height.
  const wind={value:0},focus={value:new T.Vector2()}
+ const borders=understory(scene,wind,focus),calm=matchMedia('(prefers-reduced-motion: reduce)')
  function sway(s){
   s.uniforms.grassWind=wind
   s.uniforms.grassFocus=focus
@@ -59,7 +61,8 @@ export function meadow(scene,texture){
  return (x,y,low,season,now)=>{
   low=low||season===2
   focus.value.set((x-825)*unit,(y-760.5)*unit)
-  wind.value=now*.0018
+  wind.value=calm.matches?0:now*.0018
+  borders(x,y,low,season)
   flowers.visible=!low
   mesh.visible=!low
   if(low)return

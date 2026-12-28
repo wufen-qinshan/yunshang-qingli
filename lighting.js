@@ -1,6 +1,7 @@
 import {lamps63} from './tree-anchors.js'
 import * as T from './vendor/three.module.js'
 import {unit} from './terrain.js'
+import {maskPromenades} from './verge308.js'
 import {maskRoads} from './clearance63.js'
 import {solar75} from './sun75.js'
 
@@ -60,6 +61,7 @@ function makeLightField(){
  }
  ctx.restore()
  maskRoads(ctx,'#0000ff')
+ maskPromenades(ctx,'#0000ff')
  const map=new T.CanvasTexture(canvas)
  map.flipY=false
  return {map,lamps}
@@ -179,6 +181,17 @@ const pane305=`
    vec2 inside=fract(bay+vec2(wn.x>.707?eye.z:eye.x,eye.y)*.29/max(.3,abs(dot(eye,N))));
    float curtain=(1.-smoothstep(.0,.045,inside.x-.32*seed))*step(.50,seed)*detail*smoothstep(8.,13.,p.y);
    float ceiling=(1.-smoothstep(.008,.04,abs(inside.y-.82)))*step(.54,seed)*detail*smoothstep(7.,10.,p.y);
+   // Group upper-storey panes by bay. Each unit shares the blind height
+   // and curtain fabric but the view behind the glass moves with the eye.
+   float upper=detail*smoothstep(5.9,9.8,p.y)*(1.-smoothstep(.05,.21,fwidth(bay.x)));
+   vec2 frameUv=fract(bay*vec2(2.,1.));
+   float rail=1.-smoothstep(.008,.024+fwidth(bay.x),min(frameUv.x,1.-frameUv.x));
+   float header=1.-smoothstep(.006,.018+fwidth(bay.y),abs(frameUv.y-.42));
+   float trim=max(rail,header)*upper;
+   float blinds=smoothstep(.97-.55*seed,1.-.55*seed,inside.y)*step(.37,seed)*upper;
+   float pleat=.7+.3*cos(inside.y*137.)*(1.-smoothstep(.006,.026,fwidth(bay.y)));
+   reflected=mix(reflected,mix(vec3(.18,.25,.31),vec3(.54,.47,.34),seed)*pleat,blinds*.69);
+   reflected=mix(reflected,vec3(.047,.067,.085),trim*.89);
    float sheen=(.45+.32*graze)*(.81+.24*seed)*(.45+.55*smoothstep(2.,11.,p.y));
    diffuseColor.rgb*=.37+.17*seed;
    totalEmissiveRadiance+=daylight*(reflected*sheen+vec3(.072,.063,.046)*curtain+vec3(.19,.15,.087)*ceiling)
@@ -314,10 +327,23 @@ function lightShader(kind){
   vec2 court=atlas*vec2(1650.,1521.);
   float walk=road*(1.-smoothstep(29.,32.,abs(court.x-946.)))*smoothstep(1292.,1300.,court.y)*(1.-smoothstep(1408.,1416.,court.y));
   walk+=road*(1.-smoothstep(4.9,6.35,abs(court.x-958.)))*smoothstep(1165.,1170.,court.y)*(1.-smoothstep(1269.,1276.,court.y));
-  float spill=walk*smoothstep(.016,.09,raw305.g-raw305.b)*smoothstep(-.075,.026,raw305.g-raw305.r);
+  // Recover the surveyed footpath boundary even when bilinear filtering
+  // mixes the pale pavers with grass. Do not repaint dark asphalt or markings.
+  float apron=0.;
+  if(court.x>1390.&&court.x<1580.){
+   vec2 dorm=court.y<780.?(court.x<1480.?vec2(1430.,702.):vec2(1534.,707.)):
+    (court.x<1480.?vec2(1425.,838.):vec2(1530.,843.));
+   vec2 front=abs(court-dorm);
+   apron=(1.-smoothstep(16.,17.,front.x))*(1.-smoothstep(4.,5.,front.y));
+   apron=max(apron,(1.-smoothstep(5.88,6.04,front.x))*(1.-smoothstep(12.,13.,front.y)));
+  }
+  float path308=max(apron,smoothstep(.24,.48,road))*smoothstep(.107,.22,raw305.g);
+  float green308=smoothstep(.015,.075,raw305.g-raw305.b)*smoothstep(-.052,.012,raw305.g-raw305.r);
+  float spill=clamp(max(walk,path308)*green308,0.,1.)*(1.-smoothstep(.2,.41,groundPos.y));
   raw305=mix(raw305,vec3(1.,.959,.86)*(.26+.36*raw305.g),spill);
   diffuseColor.rgb=raw305;
   float grass=smoothstep(.017,.09,raw305.g-raw305.b)*smoothstep(-.075,.026,raw305.g-raw305.r)*(1.-road);
+  float edge308=1.-smoothstep(.04,.43,abs(field.b-.51));
   float nearTurf=grass*near305;
   if(nearTurf>.001){
    float fibers=texture2D(mineral305,plane39*vec2(.51,1.49)).b-.5;
@@ -325,12 +351,13 @@ function lightShader(kind){
    vec3 turf=mix(raw305,tint,.24)*vec3(.94,.96,.91);
    turf=mix(turf,vec3(dot(turf,vec3(.3,.55,.15))),.22*smoothstep(.04,.19,turf.g-turf.r));
    float rows=sin(plane39.y*1.14+plane39.x*.17+patch305.g*.42);
-   turf*=1.+.069*rows+.29*patch305.g+.23*speck305.r+.43*speck305.b+.45*fibers;
+   turf*=1.+.085*rows+.42*patch305.g+.31*speck305.r+.58*speck305.b+.64*fibers;
+   turf*=1.-.21*edge308;
    diffuseColor.rgb=mix(raw305,turf,nearTurf);
   }
   float chroma=max(raw305.r,max(raw305.g,raw305.b))-min(raw305.r,min(raw305.g,raw305.b));
   float neutral=(1.-smoothstep(.10,.24,chroma))*(1.-grass);
-  float paving=smoothstep(.16,.37,raw305.r)*neutral;
+  float paving=smoothstep(.16,.35,raw305.r)*neutral;
   float asphalt=(1.-smoothstep(.13,.3,raw305.r))*neutral;
   // Only horizontal, neutral slabs receive the staggered granite bond.
   vec2 slab=plane39/vec2(1.24,.62);
@@ -368,6 +395,7 @@ function lightShader(kind){
   }`:''}
   diffuseColor.rgb*=1.-.39*field.g*(1.-smoothstep(.1,3.5,groundPos.y));
   roughnessFactor=mix(roughnessFactor,.76+.12*varTile,paving);
+  diffuseColor.rgb*=1.-.15*edge308*near305*neutral;
   roughnessFactor=mix(roughnessFactor,.94,asphalt);
  }else{
   float stone=smoothstep(.17,.43,raw305.r);

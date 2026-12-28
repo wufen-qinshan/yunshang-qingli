@@ -1,5 +1,5 @@
 // Local design-grid coordinates. Rounded corners are sampled by arc length in metres.
-import {unit} from './terrain.js'
+import {unit,canWalk,elevation} from './terrain.js'
 
 function circuit(corners,radius){
  const points=[]
@@ -64,4 +64,38 @@ export function population(){
 export function pose(loop,meters){
  const [x,y]=loop.sample(meters),[u,v]=loop.sample(meters+.23)
  return {x,y,heading:Math.atan2(u-x,v-y)}
+}
+
+// Resolve a close pass in the local tangent frame of the sampled path.
+// Keep the scheduled distance intact and ease back onto the same path.
+export function yieldToWalker(a,p,x,y,dt,terrain){
+ const dx=Math.sin(p.heading),dy=Math.cos(p.heading)
+ const u=(x-p.x)*unit,v=(y-p.y)*unit
+ const forward=u*dx+v*dy,lateral=u*dy-v*dx
+ const radius=a.mode?1.24:1.02,look=a.mode?6.5:4.1
+ let previous=a.avoid||0
+ const smooth=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)}
+ if(forward>look||forward< -2.5||Math.abs(lateral)>radius+1)a.side=0
+ const offset=(d,along=0)=>({x:p.x+(dy*d+along*dx)/unit,y:p.y+(dy*along-dx*d)/unit})
+ function allowed(d,along){
+  if(!terrain)return true
+  const q=offset(d,along)
+  return canWalk(terrain,q.x,q.y)&&Math.abs(elevation(q.x,q.y)-elevation(p.x,p.y))<.25
+ }
+ if(!a.side&&forward<=look&&forward>-.48&&Math.abs(lateral)<radius){
+  const side=lateral>0?-1:1
+  if(allowed(side*radius,.76))a.side=side
+  else if(Math.abs(lateral)<.19&&allowed(-side*radius,.76))a.side=-side
+ }
+ if(!a.side&&!previous)return
+ const ramp=smooth((look-forward)/(look-.85))*smooth((forward+2.5)/1.85)
+ const target=(a.side||0)*ramp*Math.min(radius+.22,Math.max(0,radius+(a.side||0)*lateral))
+ const dtSafe=Math.max(0,Math.min(dt,.12))
+ const limit=dtSafe*(a.mode?2.56:1.53)
+ let shift=dt===0?target:previous+Math.max(-limit,Math.min(limit,(target-previous)*(1-Math.exp(-9*dtSafe))))
+ if(Math.abs(shift)<.002||!allowed(shift,0))shift=0
+ a.avoid=shift
+ const q=offset(shift)
+ p.x=q.x;p.y=q.y
+ if(dtSafe>0)p.heading+=Math.atan2(Math.max(-limit,Math.min(limit,shift-previous)),dtSafe*a.speed)*.72
 }

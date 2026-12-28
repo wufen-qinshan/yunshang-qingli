@@ -1,7 +1,7 @@
 import {student,defaults} from './student.js'
 import * as T from './vendor/three.module.js'
 import {unit,elevation} from './terrain.js'
-import {population,pose,shuttle} from './mobility.js'
+import {population,pose,shuttle,yieldToWalker} from './mobility.js'
 import {busModel,rollBus65} from './shuttle51.js'
 
 const shirts=[0xc45836,0x527ab5,0xffc55e,0xf4e8d4,0x2d6c68,0x203456,0xb47387,0x7695a6]
@@ -9,7 +9,7 @@ const hair=0x29212a,navy=0x1e324a,ivory=0xf8f4ec,skin=0xe5ae86
 const starts=[897,1375,120,1930]
 
 // Reuse the same geometry buffers for every visible actor and every gait pose.
-export function createLife(scene,button,trips=[]){
+export function createLife(scene,button,trips=[],terrain){
  const crowd=population(),walkingBuses=Array(starts.length).fill(null),busOffsets=starts.slice(),busSpeeds=starts.map(()=>0)
  let template65
  // Reuse existing actor pools. Sample validated paths in both directions.
@@ -197,8 +197,12 @@ export function createLife(scene,button,trips=[]){
   }
   candidates.sort((a,b)=>(a.d*(previousCrowd.has(a.i)?.81:1))-(b.d*(previousCrowd.has(b.i)?.81:1))||a.i-b.i)
   const budget=(innerWidth<660?[6,10,14]:[9,17,25])[quality]??10
+  const chosen=candidates.slice(0,budget)
+  for(const {i,p,a,d} of chosen){
+   if(d<13**2||a.avoid||a.side)yieldToWalker(a,p,x,y,previousCrowd.has(i)?dt:0,terrain)
+  }
   previousCrowd.clear()
-  for(const {i,p,a,d,meters} of candidates.slice(0,budget)){
+  for(const {i,p,a,d,meters} of chosen){
    base(p,a.scale)
    previousCrowd.add(i)
    detailed(i,p,a,meters)

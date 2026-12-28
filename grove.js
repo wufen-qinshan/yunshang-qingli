@@ -46,7 +46,7 @@ function spray(needle,winter=false){
    g.strokeStyle=col;g.lineWidth=lw;g.stroke()
   }
   function leaf(x,y,angle,d,w,b){
-   g.fillStyle='rgb('+b+','+b+','+(b*.93)+')'
+   g.fillStyle='rgb('+(b*(.88+.17*rand()))+','+b+','+(b*(.78+.19*rand()))+')'
    if(needle){g.beginPath();g.ellipse(x,y,d,w,angle,0,tau);g.fill();return}
    const dx=Math.cos(angle)*d,dy=Math.sin(angle)*d,rx=Math.sin(angle)*w,ry=-Math.cos(angle)*w
    g.beginPath();g.moveTo(x-dx,y-dy)
@@ -57,28 +57,32 @@ function spray(needle,winter=false){
   for(let j=0;j<(needle?13:10);j++){
    const a=-1.57+(j-(needle?6:4.5))*(needle?.218:.277)+rand()*.1
    const len=needle?145+164*(-Math.sin(a)):Math.min(295,Math.max(125,245-63*Math.sin(a)-Math.abs(j-4.5)*31))*(.8+.24*rand())
-   const x0=192,y0=335,x1=x0+Math.cos(a)*Math.min(len,139),y1=y0+Math.sin(a)*len
+   const x0=192,y0=335
+   // Stagger the spray outline so adjacent sheets do not trace a common edge.
+   const x1=x0+Math.cos(a)*Math.min(len,128+rand()*39),y1=y0+Math.sin(a)*len*(.79+.22*rand())
    twig(x0,y0,x1,y1,winter?4:2.4,winter?'#93867a':'#786952')
    for(let q=0;q<13;q++){
     const t=.16+q*.067,side=q%2?1:-1,k=a+side*(.6+.5*rand())
     const x=x0+(x1-x0)*t,y=y0+(y1-y0)*t
-    const l=(18+rand()*53)*(1.26-.6*t)
+    const l=(19+rand()*54)*(1.26-.6*t)
     const u=x+l*Math.cos(k),v=y+l*Math.sin(k)
     twig(x,y,u,v,winter?2.45:1.3,winter?'#b4aea0':'#978975')
     if(winter){
-     if(q%3===0)twig(x,y-2,u,v-2,3.8,'#fafafa')
+     const a1=k+side*.39
+     twig(u,v,u+19*Math.cos(a1),v+19*Math.sin(a1),1.54,'#837569')
+     if(q%3===0)twig(x,y-1.45,u,v-1.45,1.76,'#fafafa')
      continue
     }
-    const shade=110+rand()*91+36*t
+    const shade=97+rand()*92+55*t
     for(let i=0;i<(needle?17:8);i++){
      const s=rand(),angle=k+(i%2?1:-1)*(.35+rand()*.87)
      const d=needle?6+rand()*10:3.7+rand()*6.6
-     const spread=(needle?4:11)*Math.sqrt(rand())
+     const spread=(needle?6:15)*Math.sqrt(rand())
      const ax=x+(u-x)*s+Math.cos(angle)*(spread+d*.58)
      const ay=y+(v-y)*s+Math.sin(angle)*(spread+d*.58)
      const edge=Math.min(ax,ay,384-ax,384-ay)
      const width=needle?1.42+rand()*1.28:2.6+rand()*3.28
-     const light=Math.min(255,shade+83*rand()-4)
+     const light=Math.min(255,shade+96*rand()-12)
      if(edge>d)leaf(ax,ay,angle,d,width,light)
     }
    }
@@ -127,57 +131,65 @@ function form(near,kind){
   const geo=new T.PlaneGeometry(1,1,near?2:1,near?2:1)
   const {position:p,normal:n}=geo.attributes
   const side=tilt(dir+Math.PI/2,1,0),out=tilt(dir,1,0)
-  const roll=Math.sin(dir*17+slope*19)*.36
+  const roll=Math.sin(dir*17+slope*19)*(spruce?.18:.44)
   for(let j=0;j<p.count;j++){
    const u=p.getX(j),v=p.getY(j)+.5
-   const pt=base.clone().addScaledVector(side,u*width*(.72+.28*Math.sin(Math.PI*v)))
+   const pt=base.clone().addScaledVector(side,u*width*(.75+.35*Math.sin(Math.PI*v)))
    pt.addScaledVector(out,(v-.14)*length*Math.cos(slope))
-   const arch=spruce?-.14*Math.sin(Math.PI*v)-.32*u*u:.096*Math.sin(Math.PI*v)-.21*u*u
+   const arch=spruce?-.055*Math.sin(Math.PI*v)-.69*u*u:.16*Math.sin(Math.PI*v)-.43*u*u
    pt.y+=length*((v-.14)*Math.sin(slope)+roll*u+(near?arch:0))
    p.setXYZ(j,pt.x,pt.y,pt.z)
-   const normal=V(pt.x*1.6,.47+v*.5,pt.z*1.6).normalize()
+   const normal=V(pt.x*2.3,.25+v*.49,pt.z*2.3).addScaledVector(side,u*.84).normalize()
    n.setXYZ(j,normal.x,normal.y,normal.z)
   }
-  sprays.push(shade(geo,y=>weight*(.58+.59*y)))
+  sprays.push(shade(geo,(y,i)=>weight*(.54+.66*y)*(.63+.56*geo.attributes.uv.getY(i))))
  }
  const base=V(),foot=V(.002,.09,-.003),fork=V(-.009,.31,.009),middle=V(.013,.58,.002),tip=V(-.005,.92,.013)
  const radius=spruce?.017:slender?.014:.021
  if(near){
-  branch(base,foot,radius*1.5,radius,8);branch(foot,fork,radius,radius*.81,7)
+  branch(base,foot,radius*1.23,radius,8);branch(foot,fork,radius,radius*.81,7)
   branch(fork,middle,radius*.81,.009,6);branch(middle,tip,.009,.002)
-  for(let j=0;j<5;j++)branch(foot,tilt(j*1.26,.05,-.005),radius*.7,radius*.27)
+  for(let j=0;j<5;j++)branch(foot,tilt(j*1.26,.032+.009*rand(),-.006),radius*.55,radius*.21)
  }else branch(base,tip,radius,.003,4)
  if(spruce){
-  const count=near?37:16
-  for(let i=0;i<count;i++){
-   const t=i/count,angle=i*2.399+rand()*.27
-   const h=.174+t*.80+.021*Math.sin(i*1.61),len=(.30-.245*t)*(.77+.34*rand()),origin=V(0,h,0)
-   if(near)branch(origin,tilt(angle,len*.68,h-.023),.006,.001,4)
-   bunch(origin,angle,len*(near?1.07:1.77),len*1.32,.024+.77*t+rand()*.28,.69+.54*rand())
-   if(near&&i<30){
-    const fork=tilt(angle,len*.3,h-.012)
-    bunch(fork,angle+.57,len*.78,len*.89,.11+rand()*.61,.86+rand()*.41)
-    if(i%2===0)bunch(fork,angle-.6,len*.76,len*.84,.22+rand()*.44,.79+rand()*.54)
+  // Whorls grow around a rising leader. The older branches droop, the
+  // secondary sprays hang from the sides and new growth turns upwards.
+  const rings=near?11:7
+  for(let layer=0;layer<rings;layer++){
+   const t=layer/rings, h=.158+.843*t
+   const count=near?(layer<6?6:4):3
+   for(let j=0;j<count;j++){
+    const angle=layer*2.399+(j+rand()*.29)*tau/count
+    const len=(.284-.251*t)*(.86+.28*rand()), slope=-.12+.78*t*t+.18*rand()
+    const origin=V(0,h+rand()*.036,0)
+    const fork=origin.clone().add(tilt(angle,len*.49,len*(slope*.47-.037)))
+    if(near)branch(origin,fork,.005*(1-.55*t),.0013,3)
+    bunch(origin,angle,len*(near?1.01:1.74),len*1.21,slope,.89+.46*rand())
+    if(near&&layer<8){
+     const sign=(j+layer)%2?1:-1
+     bunch(fork,angle+sign*.74,len*.83,len*.75,-.41+.68*t+rand()*.34,.86+.53*rand())
+    }
    }
   }
+  for(let i=0;i<3;i++)bunch(V(0,.87,0),i*2.1,.082,.187,1.21,1.33)
  }else{
-  const count=near?16:7
+  const count=near?15:7
   for(let i=0;i<count;i++){
-   const t=i/count,a=i*2.4+rand()*.54,r=(slender?.119:.21)*(.75+.4*rand())*Math.sqrt(1-t*.87)
-   const start=fork.clone().lerp(middle,t)
-   const elbow=tilt(a-.28,r*.54,.39+.32*t+rand()*.065)
-   const end=tilt(a,r,.47+.356*t+rand()*.085)
+   const t=i/count,a=i*2.4+rand()*.54,r=(slender?.114:.238)*(.72+.49*rand())*Math.sqrt(1-t*.83)
+   const start=fork.clone().lerp(middle,t*.96)
+   const elbow=tilt(a-.39+rand()*.56,r*.5,.37+.34*t+rand()*.075)
+   const end=tilt(a,r,.424+.392*t+rand()*.084)
    if(near){
-    branch(start,elbow,.011*(1-.5*t),.006)
-    branch(elbow,end,.006,.0028,4)
+    branch(start,elbow,.009*(1-.5*t),.005)
+    branch(elbow,end,.005,.0021,4)
    }
-   const size=(slender?.228:.294)*(.78+.42*rand())
+   const size=(slender?.236:.283)*(.81+.43*rand())
    for(let j=0;j<(near?3:2);j++){
     const dir=a+(j===0?0:j===1?1.22:-1.31)
-    const slope=j===0?.19+rand()*.55:.87+rand()*.76
+    const slope=(slender?.32:0)+(j===0?-.16+rand()*.49:.57+rand()*.82)
     const top=end.clone().add(tilt(dir,size*.34*Math.cos(slope),size*.29*Math.sin(slope)))
     if(near)branch(end,top,.003,.0008,3)
-    bunch(near?end:elbow,dir,size*(near?1:1.84),size*(near?1:1.62),slope,.69+rand()*.48)
+    bunch(near?end:elbow,dir,size*(near?1.22:1.77),size*(near?1.02:1.57),slope,.78+rand()*.53)
    }
   }
  }
@@ -185,15 +197,17 @@ function form(near,kind){
 }
 export function grove(scene,model,terrain,renderer,overview=false){
  trim(model)
- const trunk=bark(),breeze={value:0},calm=matchMedia('(prefers-reduced-motion:reduce)')
+ const trunk=bark(),snow={value:0},breeze={value:0},calm=matchMedia('(prefers-reduced-motion:reduce)')
  const greens=[broadleaf(),spray(true)]
  let twigs
- const leaves=greens.map(map=>{
+ const leaves=greens.map((map,index)=>{
   const mat=new T.MeshLambertMaterial({map,alphaTest:.32,side:T.DoubleSide,vertexColors:true})
   // Let filtered leaf edges cover only part of an MSAA pixel on supported views.
   mat.alphaToCoverage=!!renderer.getContext?.().getContextAttributes()?.antialias
   mat.onBeforeCompile=s=>{
    s.uniforms.summerWind=breeze
+   s.uniforms.snow308=index?snow:{value:0}
+   s.fragmentShader='uniform float snow308;\n'+s.fragmentShader
    s.vertexShader='uniform float summerWind;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
     vec2 root=instanceMatrix[3].xz;
     float t=summerWind+dot(root,vec2(.31,.17));
@@ -202,18 +216,22 @@ export function grove(scene,model,terrain,renderer,overview=false){
     float angle=6.283*seed;
     float asymmetry=sin(angle+dot(position.xz,vec2(8.,5.)));
     transformed.xz+=flex*.058*vec2(cos(angle),sin(angle));
-    transformed.y+=position.y*.041*asymmetry;
+    transformed.y+=position.y*.064*asymmetry*smoothstep(.02,.81,uv.y);
+    transformed.xz*=1.+.142*asymmetry*uv.y;
     float flicker=sin(t*3.8+dot(position.xz,vec2(38.,-24.)));
     transformed.y+=.006*flicker*flex*uv.y;
     transformed.x+=.009*flex*(sin(t)+.38*sin(2.6*t+position.x*9.));
     transformed.z+=.004*flex*sin(1.55*t+position.z*11.);`)
    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
     if (!gl_FrontFacing) normal=-normal;
-    diffuseColor.rgb*=mix(.92,1.14,vMapUv.y);`)
+    // Soften the dark core while retaining open gaps between twigs.
+    diffuseColor.rgb*=mix(.77,1.24,vMapUv.y)*vec3(1.067,1.088,1.044);
+    float dusting=smoothstep(.35,.74,vMapUv.y+.18*sin(vMapUv.x*28.));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.73,.83,.91),snow308*dusting*.84);`)
   }
   return mat
  })
- const wood=[0x826550,0x765844,0xb7ad94].map(color=>new T.MeshLambertMaterial({color,map:trunk,vertexColors:true}))
+ const wood=[0x8a7566,0x806552,0xb7ad94].map(color=>new T.MeshLambertMaterial({color,map:trunk,vertexColors:true}))
  const meshList=[]
  function batch(geo,mat,max,name,shadow){
   const m=new T.InstancedMesh(geo,mat,max)
@@ -252,8 +270,8 @@ export function grove(scene,model,terrain,renderer,overview=false){
   bins.get(k).push(a)
  }
  const colors=[
-  [0x93a044,0xb8a747,0xd7ae4c,0xbd8136,0xc99638,0x889145,0xa0a24d,0x7d994d],
-  [0x62854c,0x759854,0x518455,0x577a3f,0x83a148],
+  [0x98a34b,0xc3a14a,0xe9b74e,0xb96730,0xd99230,0x8b963b,0xa69a46,0x7d994d],
+  [0x6e9549,0x88a953,0x538751,0x63834b,0x8da549],
   [0xb6b8bf,0xc9ccd2,0xa0abb2,0xb7c5c6],
   [0x97b965,0x6da356,0x82b45c,0xabc668,0x659746]]
  const m=new T.Object3D(),col=new T.Color()
@@ -263,6 +281,7 @@ export function grove(scene,model,terrain,renderer,overview=false){
   const cfg=level+':'+season
   if(last===cfg&&Math.hypot(x-px,y-py)<11)return
   last=cfg;px=x;py=y
+  snow.value=season===2?1:0
   leaves[0].map=season===2?(twigs??=spray(false,true)):greens[0]
   leaves[0].alphaTest=season===2?.14:.26
   const temp=overview?anchors:[],radius=[158,235,304][level],limit=radius*radius
@@ -286,11 +305,11 @@ export function grove(scene,model,terrain,renderer,overview=false){
    const {kind,h}=a,pair=(high?near:far)[kind]
    m.position.set((a.x-825)*unit,0,(a.y-760.5)*unit)
    m.rotation.y=a.angle
-   const w=h*a.w*(kind===1?1.02:kind===2?.87:1)
-   m.scale.set(w,h,w);m.updateMatrix()
+   const w=h*a.w*(kind===1?1.10:kind===2?.88:1)
+   m.scale.set(w,h,w*(.9+.21*a.tone));m.updateMatrix()
    const palette=colors[season]||colors[0]
    const plum=a.gate&&kind===0&&a.y<1450&&season!==2
-   const tone=kind===1?(season===2?0x89b2ac:0x42765a):plum?0x814359:palette[Math.floor(a.tone*palette.length)]
+   const tone=kind===1?(season===2?0xa6bcc0:[0x42775e,0x416c58,0x426859,0x537861][a.n%4]):plum?0x814359:palette[Math.floor(a.tone*palette.length)]
    col.setHex(tone).multiplyScalar((kind===1?1.27:1.13)*(.93+.15*a.tone))
    pair[1].setColorAt(pair[1].count,col)
    for(const mesh of pair)mesh.setMatrixAt(mesh.count++,m.matrix)

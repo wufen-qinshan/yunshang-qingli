@@ -361,7 +361,7 @@ async function start(){
  walker=actor;scene.add(actor.root)
  addEventListener('wear',e=>{actor.dress(e.detail);dirty=true})
  const trips=trips65(terrain)
- const life=createLife(scene,el('life'),trips)
+ const life=createLife(scene,el('life'),trips,terrain)
  const details210=landscape210(scene),landmark150=architecture150(scene),exterior=exterior65(scene),flights=flights65(scene)
  canvas.dataset.trips65=String(trips.length)
  const lightOffset=createLighting({campus:model.scene,scene,sun,ambient,dome,renderer,onChange:()=>{dirty=true}})

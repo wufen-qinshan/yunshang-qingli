@@ -108,6 +108,18 @@ export function createLife(scene,button,trips=[]){
   actor.root.updateMatrixWorld(true)
   actor.root.traverseVisible(o=>{
    if(!o.isMesh||o.material.transparent)return
+   // The toon face carries the eyes, skin and expression in its texture.
+   // Batch identical portraits (including blink state), preserving the map.
+   if(o.userData.portrait306){
+    const key=o.material.map
+    let face=pieces.get(key)
+    if(!face){
+     face=batch(o.geometry,crowd.length,o.material.clone())
+     face.name='行人 · 面部表情';pieces.set(key,face)
+    }
+    face.setMatrixAt(face.count++,o.matrixWorld)
+    return
+   }
    let m=pieces.get(o.geometry)
    if(!m){m=batch(o.geometry,crowd.length,o.geometry.attributes.color?fixed:paint);pieces.set(o.geometry,m)}
    m.setMatrixAt(m.count,o.matrixWorld);m.setColorAt(m.count++,o.material.color)

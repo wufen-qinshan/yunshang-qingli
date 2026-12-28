@@ -340,6 +340,32 @@ function lightShader(kind){
   float grit=dot(speck305.gba,vec3(.081,.17,.22));
   diffuseColor.rgb*=1.+paving*(.155*varTile-.32*joint-.085*seams39(plane39/vec2(6.2,3.72)))*(.29+.71*near305)
                      +near305*(grit+.042*patch305.r)*(paving+1.5*asphalt);
+  ${kind==='paving'?`
+  // Repaint the approaches to the east and west gates in metres. Keep the
+  // central driving circuit and the junctions at both ends independent.
+  bool east=court.x>1373.;
+  float along=court.x;
+  float middle=east?545.+(along-1373.)*5./235.:
+    (along<448.?506.+(along-172.)*6./276.:512.+(along-448.)*6./176.);
+  float lane=abs(court.y-middle)*.756;
+  float start=east?1387.:175.,finish=east?1607.:610.;
+  float u=(along-start)*.756;
+  float band=abs(fract(u/6.2)-.5)*6.2;
+  vec2 aa=max(vec2(.009),.66*fwidth(vec2(u,lane)));
+  float dash=1.-smoothstep(1.43-aa.x,1.43+aa.x,band);
+  float endMix=smoothstep(start,start+2.,along)*(1.-smoothstep(finish-2.,finish,along));
+  float coverage=endMix*(1.-smoothstep(7.23,7.51,lane))*road;
+  if(coverage>.001){
+   float curb=1.-smoothstep(.064-aa.y,.064+aa.y,abs(lane-6.86));
+   float white=1.-smoothstep(.062-aa.y,.062+aa.y,abs(lane-3.46));
+   float yellow=1.-smoothstep(.091-aa.y,.091+aa.y,lane);
+   float wear=.86+.12*speck305.g;
+   float tyre=smoothstep(.51,.78,abs(mod(lane,3.46)-1.73))*(1.-smoothstep(.84,1.14,abs(mod(lane,3.46)-1.73)));
+   vec3 tar=vec3(.103,.108,.116)*(1.+.17*patch305.g+.23*speck305.r+1.12*grit-.116*tyre);
+   tar=mix(tar,vec3(.8,.78,.7),wear*max(white*dash,curb));
+   tar=mix(tar,vec3(.94,.64,.12),wear*yellow*dash);
+   diffuseColor.rgb=mix(diffuseColor.rgb,tar,coverage);
+  }`:''}
   diffuseColor.rgb*=1.-.39*field.g*(1.-smoothstep(.1,3.5,groundPos.y));
   roughnessFactor=mix(roughnessFactor,.76+.12*varTile,paving);
   roughnessFactor=mix(roughnessFactor,.94,asphalt);

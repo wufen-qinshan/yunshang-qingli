@@ -44,3 +44,23 @@ The public visit.html address, the paper-v300 branch, the V300 data, collision g
 The walk adds instanced detail at four teaching buildings, six residential courts and the academic centre. Window reflections approximate the sky, ridgeline and nearby facades. The pool projects a simplified model of the academic centre onto ripples, without rendering a second scene. These visual details are illustrative, not field measurements. A shared generated texture adds grain to stone, asphalt and turf. The road mask occupies the blue channel of the existing light texture. Grass and flowers taper off before the surrounding cells are recycled.
 
 Run `python server/tests/surfaces305.py` from the repository root with Playwright and a Chromium browser installed. Set CAMPUS_BROWSER to msedge to use installed Edge. This checks both published entry bundles on loopback, switches lighting and seasons during a walk and checks for browser errors, blank frames and day/night brightness changes. The small touch viewport is an emulation, not a physical WeChat client.
+
+## 306 · 校园周边地形和室内表现
+
+印刷二维码仍指向 visit.html，paper-v300 分支保留原始快照。主站漫游、地图和入口预取使用 306basin 缓存键。路线网络、通行数据、校园三维模型坐标和影片未改动。公开演示页仍为静态站。
+
+### 地形复现
+
+使用 `gis76-core.js` 的 point(825,760.5) 作为模型中心，取东经 101.734959°、北纬 36.748447°。原始高程来源见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。安装 NumPy 后用下列命令从仓库根目录复现派生数据，原始瓦片应放在仓库外。
+
+```sh
+python server/tools/ridges306.py ../N36E101.hgt.gz
+```
+
+脚本校验解压后数据摘要，在局部平面近似下从正北顺时针取 384 个方位，在 360 米至 22.6 千米范围内取 73 个对数间距的半径，用双线性插值生成 28,032 个整米高程值。渲染时，模型边界以内保持校园原地面，边界以外约 320 米逐步过渡到高程网格。相机在真实比例的模型坐标中移动，远处顶点投影到相机裁剪范围内。小屏幕或省流模式隔点取样。高程数据仅用于远景，不能用来推断校园坡度、建筑高度、现场视线或现状植被。
+
+室内家具、走廊、窗景、投影、绿化、人物造型和东西门车道标线都是示意。窗外使用按相机观察方向变化的绘制全景，未接入实时相机。四人间、课堂及其他室内空间未使用个人资料或真实房间分配信息。
+
+### 验证
+
+运行 `python -B server/tests/landscape306.py`。可传入公开站点根地址作为参数。测试在独立浏览器上下文中检查楼层切换、进出室内、上课退出、行走、地形网格与步频。另运行 grove304.py、surfaces305.py、reproduce.py 和 meet270.py 验证原有功能。屏幕尺寸模拟无法代表微信真机性能。

@@ -27,3 +27,11 @@
 - 林间 · https://www.qhit.edu.cn/xyjs/jgljcd.jpg
 - 暮色 · https://www.qhit.edu.cn/xyjs/jbyj.jpg
 - 灯火 · https://www.qhit.edu.cn/xyjs/zhxszx.JPG
+
+## 306 · 西宁周边地形
+
+SRTM data courtesy of the U.S. Geological Survey. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+
+- [Mapzen / Tilezen Skadi N36E101](https://s3.amazonaws.com/elevation-tiles-prod/skadi/N36/N36E101.hgt.gz) via AWS Open Data
+- [Tilezen data sources](https://github.com/tilezen/joerd/blob/master/docs/data-sources.md) and [attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+- `ridges306.js` 只保留以校园模型中心为原点、沿 384 个方位重采样的 73 圈高程。原始数据的来源与许可独立于项目代码。地表配色、雪线和校界过渡为可视化模拟。

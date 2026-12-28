@@ -4,7 +4,7 @@ import {mergeGeometries} from './vendor/utils/BufferGeometryUtils.js'
 import {theme,kits152} from './atelier152.js'
 // Outline, cheek taper, jaw depth, iris width and eyelid slant for each preset.
 const profiles=[
- {width:.98,height:1,jaw:.26,chin:.041,eye:1,tilt:0},
+ {width:.964,height:1.015,jaw:.33,chin:.047,eye:1.025,tilt:0},
  {width:.93,height:1.05,jaw:.34,chin:.052,eye:.97,tilt:-.058},
  {width:1.04,height:.965,jaw:.19,chin:.035,eye:1.055,tilt:.058},
  {width:1.005,height:1.045,jaw:.225,chin:.057,eye:.945,tilt:-.095}
@@ -32,8 +32,8 @@ function portrait(look,closed){
   let tilt=look.mood===2?12:kit===3?-4:0
   curve(18,-23+tilt,42,female?-37:-31,67,-25+profile.tilt*48,female?2.3:3.4,ink)
   curve(27,-26+tilt*.66,49,female?-35:-30,69,-25+profile.tilt*48,1,ink+'9c')
-  g.save();g.translate(female?44:43,10)
-  g.scale(profile.eye,(closed===1?.54:1)*(female?[.87,1,1.04,.91,.97,.91][kit]||.94:look.face===3?.68:.79))
+  g.save();g.translate(female?44:42,9)
+  g.scale(profile.eye,(closed===1?.54:1)*(female?[.87,1,1.04,.91,.97,.91][kit]||.94:look.face===3?.68:.86))
   g.rotate(profile.tilt+(kit===0||kit===3?.024:-.045))
   if(closed===2)curve(-26,4,-5,-10,27,-1,3,ink)
   else{
@@ -69,7 +69,7 @@ function portrait(look,closed){
  dot(2,35,1.55,1.23,'#fff7ef')
  if(happy){dot(0,70,15,10,'#90364e');dot(0,75,9,4,'#fc9a95')}
  else{
-  curve(-13,60,0,look.mood===2?58:66,13,59,1.72,'#813c47')
+  curve(-14,59,1,look.mood===2?58:68,15,58,1.87,'#813c47')
   curve(-5,66,0,68,5,66,1.7,'#f9b1ab')
   dot(-1,67,3.2,.95,'#fff6e3')
  }
@@ -89,8 +89,8 @@ function hairShape(look){
   const attr=geo.attributes.position,a=[]
   for(let i=0;i<attr.count;i++){const x=attr.getX(i),y=attr.getY(i),z=attr.getZ(i)
    const glint=Math.exp(-(((y-.259+.029*Math.cos(x*29)+.016*Math.sin(z*27))/.014)**2))
-   const f=.64+.52*T.MathUtils.smoothstep(y,.04,.31)+.24*glint
-   const fill=(.028+.055*glint)*(.44+.56*Math.cos(88*x+37*z)**2)
+   const f=.56+.66*T.MathUtils.smoothstep(y,.04,.31)+.33*glint
+   const fill=(.021+.098*glint)*(.44+.56*Math.cos(88*x+37*z)**2)
    a.push(col.r*f+fill*.59,col.g*f+fill*.72,col.b*f+fill)}
   geo.setAttribute('color',new T.Float32BufferAttribute(a,3));shapesToMerge.push(geo)
  }
@@ -158,6 +158,16 @@ function hairShape(look){
   for(const s of [-1,1]){
    lock([s*.06,.302,-.08],[s*.157,.235,-.13],[s*.127,.092,-.084],.017,1.31)
    lock([s*.123,.233,-.086],[s*.161,.162,-.056],[s*.139,.072,-.023],.014,1.02)
+   // Sweep locks around the ear and down the nape rather than a round cap.
+   for(let j=0;j<6;j++){
+    const x=.027*j,crest=.192-.00195*j*j
+    lock([s*x*.31,.319,.079],[s*(x+.023),.213,crest+.027],[s*(x+.019),.061+.008*(j%3),crest-.064],.021,1.22+.11*(j%3))
+    lock([s*x*.39,.301,.124],[s*(x+.012),.212,crest+.04],[s*x,.083+.032*(j%2),crest-.038],.004,1.71)
+   }
+   for(let j=0;j<3;j++){
+    const y=.2+j*.036
+    lock([s*.029,.31,.027],[s*.134,y+.081,.022],[s*(.184-j*.006),y-.031,-.001],.018,1.28)
+   }
   }
  }
  const result=mergeGeometries(shapesToMerge);shapes.set(key,result);return result
@@ -173,7 +183,7 @@ export function toon151(head){
    let x=sphere[i*3],y=sphere[i*3+1],z=sphere[i*3+2]
    const low=Math.max(0,-y),front=Math.max(-z,0)
    const taper=1-(profile.jaw+(style.role?.025:-.024))*low**1.32
-   const nose=.014*Math.exp(-95*x*x-43*(y+.34)**2)
+   const nose=.016*Math.exp(-100*x*x-50*(y+.32)**2)+.004*Math.exp(-110*x*x-19*(y+.17)**2)
    const cheek=.004*Math.exp(-23*(Math.abs(x)-.46)**2-40*(y+.26)**2)
    const jaw=profile.chin*low**2
    const depth=.136*z-.011-jaw-(.042*x*x+nose+cheek)*front
@@ -184,6 +194,7 @@ export function toon151(head){
  }
  const material=new T.MeshStandardMaterial({roughness:1,emissive:0xffffff,emissiveIntensity:.405,color:0xbebebe})
  const face=new T.Mesh(faceGeo,material),hair=new T.Mesh(new T.BufferGeometry(),cloth)
+ face.userData.portrait306=true
  head.add(face,hair)
  let style,shut
  function blink(closed){

@@ -47,12 +47,17 @@ function spray(needle,winter=false){
   }
   function leaf(x,y,angle,d,w,b){
    g.fillStyle='rgb('+b+','+b+','+(b*.93)+')'
-   g.beginPath();g.ellipse(x,y,d,w,angle,0,tau);g.fill()
+   if(needle){g.beginPath();g.ellipse(x,y,d,w,angle,0,tau);g.fill();return}
+   const dx=Math.cos(angle)*d,dy=Math.sin(angle)*d,rx=Math.sin(angle)*w,ry=-Math.cos(angle)*w
+   g.beginPath();g.moveTo(x-dx,y-dy)
+   g.bezierCurveTo(x-.62*dx+rx*1.7,y-.62*dy+ry*1.7,x+.39*dx+rx,y+.39*dy+ry,x+dx,y+dy)
+   g.bezierCurveTo(x+.14*dx-rx,y+.14*dy-ry,x-.6*dx-1.81*rx,y-.6*dy-1.81*ry,x-dx,y-dy);g.fill()
+   if(d>6)twig(x-dx,y-dy,x+dx*.62,y+dy*.62,.81,'#fffce659')
   }
   for(let j=0;j<(needle?13:10);j++){
    const a=-1.57+(j-(needle?6:4.5))*(needle?.218:.277)+rand()*.1
    const len=needle?145+164*(-Math.sin(a)):Math.min(295,Math.max(125,245-63*Math.sin(a)-Math.abs(j-4.5)*31))*(.8+.24*rand())
-   const x0=192,y0=335,x1=x0+Math.cos(a)*len,y1=y0+Math.sin(a)*len
+   const x0=192,y0=335,x1=x0+Math.cos(a)*Math.min(len,139),y1=y0+Math.sin(a)*len
    twig(x0,y0,x1,y1,winter?4:2.4,winter?'#93867a':'#786952')
    for(let q=0;q<13;q++){
     const t=.16+q*.067,side=q%2?1:-1,k=a+side*(.6+.5*rand())
@@ -65,13 +70,16 @@ function spray(needle,winter=false){
      continue
     }
     const shade=110+rand()*91+36*t
-    for(let i=0;i<(needle?25:10);i++){
+    for(let i=0;i<(needle?17:8);i++){
      const s=rand(),angle=k+(i%2?1:-1)*(.35+rand()*.87)
      const d=needle?6+rand()*10:3.7+rand()*6.6
      const spread=(needle?4:11)*Math.sqrt(rand())
      const ax=x+(u-x)*s+Math.cos(angle)*(spread+d*.58)
      const ay=y+(v-y)*s+Math.sin(angle)*(spread+d*.58)
-     leaf(ax,ay,angle,d,needle?1.7+rand()*1.5:2.3+rand()*3.1,Math.min(255,shade+87*rand()-22))
+     const edge=Math.min(ax,ay,384-ax,384-ay)
+     const width=needle?1.42+rand()*1.28:2.6+rand()*3.28
+     const light=Math.min(255,shade+83*rand()-4)
+     if(edge>d)leaf(ax,ay,angle,d,width,light)
     }
    }
   }
@@ -124,7 +132,8 @@ function form(near,kind){
    const u=p.getX(j),v=p.getY(j)+.5
    const pt=base.clone().addScaledVector(side,u*width*(.72+.28*Math.sin(Math.PI*v)))
    pt.addScaledVector(out,(v-.14)*length*Math.cos(slope))
-   pt.y+=length*((v-.14)*Math.sin(slope)+roll*u+(near?.096*Math.sin(Math.PI*v)-.21*u*u:0))
+   const arch=spruce?-.14*Math.sin(Math.PI*v)-.32*u*u:.096*Math.sin(Math.PI*v)-.21*u*u
+   pt.y+=length*((v-.14)*Math.sin(slope)+roll*u+(near?arch:0))
    p.setXYZ(j,pt.x,pt.y,pt.z)
    const normal=V(pt.x*1.6,.47+v*.5,pt.z*1.6).normalize()
    n.setXYZ(j,normal.x,normal.y,normal.z)
@@ -142,13 +151,17 @@ function form(near,kind){
   const count=near?37:16
   for(let i=0;i<count;i++){
    const t=i/count,angle=i*2.399+rand()*.27
-   const h=.19+t*.79,len=(.3-.235*t)*(.77+.3*rand()),origin=V(0,h,0)
+   const h=.174+t*.80+.021*Math.sin(i*1.61),len=(.30-.245*t)*(.77+.34*rand()),origin=V(0,h,0)
    if(near)branch(origin,tilt(angle,len*.68,h-.023),.006,.001,4)
-   bunch(origin,angle,len*(near?1.13:1.88),len*1.29,.17+.75*t+rand()*.34,.68+.48*rand())
-   if(near&&i<27)bunch(tilt(angle,len*.32,h),angle+.44,len*.89,len*.92,.28+rand()*.67,.81+rand()*.4)
+   bunch(origin,angle,len*(near?1.07:1.77),len*1.32,.024+.77*t+rand()*.28,.69+.54*rand())
+   if(near&&i<30){
+    const fork=tilt(angle,len*.3,h-.012)
+    bunch(fork,angle+.57,len*.78,len*.89,.11+rand()*.61,.86+rand()*.41)
+    if(i%2===0)bunch(fork,angle-.6,len*.76,len*.84,.22+rand()*.44,.79+rand()*.54)
+   }
   }
  }else{
-  const count=near?14:7
+  const count=near?16:7
   for(let i=0;i<count;i++){
    const t=i/count,a=i*2.4+rand()*.54,r=(slender?.119:.21)*(.75+.4*rand())*Math.sqrt(1-t*.87)
    const start=fork.clone().lerp(middle,t)
@@ -158,9 +171,9 @@ function form(near,kind){
     branch(start,elbow,.011*(1-.5*t),.006)
     branch(elbow,end,.006,.0028,4)
    }
-   const size=(slender?.235:.277)*(.86+.24*rand())
+   const size=(slender?.228:.294)*(.78+.42*rand())
    for(let j=0;j<(near?3:2);j++){
-    const dir=a+(j===0?0:j===1?1.22:j===2?-1.31:2.74)
+    const dir=a+(j===0?0:j===1?1.22:-1.31)
     const slope=j===0?.19+rand()*.55:.87+rand()*.76
     const top=end.clone().add(tilt(dir,size*.34*Math.cos(slope),size*.29*Math.sin(slope)))
     if(near)branch(end,top,.003,.0008,3)
@@ -177,16 +190,26 @@ export function grove(scene,model,terrain,renderer,overview=false){
  let twigs
  const leaves=greens.map(map=>{
   const mat=new T.MeshLambertMaterial({map,alphaTest:.32,side:T.DoubleSide,vertexColors:true})
+  // Let filtered leaf edges cover only part of an MSAA pixel on supported views.
+  mat.alphaToCoverage=!!renderer.getContext?.().getContextAttributes()?.antialias
   mat.onBeforeCompile=s=>{
    s.uniforms.summerWind=breeze
    s.vertexShader='uniform float summerWind;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
     vec2 root=instanceMatrix[3].xz;
     float t=summerWind+dot(root,vec2(.31,.17));
-    float flex=position.y*position.y;
+    float flex=position.y*position.y*smoothstep(.12,.92,uv.y);
+    float seed=fract(dot(root,vec2(.8167,.4559)));
+    float angle=6.283*seed;
+    float asymmetry=sin(angle+dot(position.xz,vec2(8.,5.)));
+    transformed.xz+=flex*.058*vec2(cos(angle),sin(angle));
+    transformed.y+=position.y*.041*asymmetry;
+    float flicker=sin(t*3.8+dot(position.xz,vec2(38.,-24.)));
+    transformed.y+=.006*flicker*flex*uv.y;
     transformed.x+=.009*flex*(sin(t)+.38*sin(2.6*t+position.x*9.));
     transformed.z+=.004*flex*sin(1.55*t+position.z*11.);`)
    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
-    if (!gl_FrontFacing) normal=-normal;`)
+    if (!gl_FrontFacing) normal=-normal;
+    diffuseColor.rgb*=mix(.92,1.14,vMapUv.y);`)
   }
   return mat
  })
@@ -241,7 +264,7 @@ export function grove(scene,model,terrain,renderer,overview=false){
   if(last===cfg&&Math.hypot(x-px,y-py)<11)return
   last=cfg;px=x;py=y
   leaves[0].map=season===2?(twigs??=spray(false,true)):greens[0]
-  leaves[0].alphaTest=season===2?.20:.32
+  leaves[0].alphaTest=season===2?.14:.26
   const temp=overview?anchors:[],radius=[158,235,304][level],limit=radius*radius
   if(!overview){
    for(let j=cell(y-radius);j<=cell(y+radius);j++)for(let i=cell(x-radius);i<=cell(x+radius);i++){
@@ -263,7 +286,7 @@ export function grove(scene,model,terrain,renderer,overview=false){
    const {kind,h}=a,pair=(high?near:far)[kind]
    m.position.set((a.x-825)*unit,0,(a.y-760.5)*unit)
    m.rotation.y=a.angle
-   const w=h*a.w*(kind===1?.96:kind===2?.86:1)
+   const w=h*a.w*(kind===1?1.02:kind===2?.87:1)
    m.scale.set(w,h,w);m.updateMatrix()
    const palette=colors[season]||colors[0]
    const plum=a.gate&&kind===0&&a.y<1450&&season!==2

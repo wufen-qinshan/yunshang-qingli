@@ -742,13 +742,13 @@ export function student(skin=false,style=0){
 
   if(grounded){
 
-   const sy=body.scale.y,f=fast,wave=Math.cos(phase),hipHeight=.817-.063*settle-.011*settle*Math.cos(2*phase-.32)-impact*.106
+   const sy=body.scale.y,f=fast,wave=Math.cos(phase),hipHeight=.814-(.048+.014*f)*settle-(.018+.016*f)*settle*Math.cos(2*phase-.59+1.67*f)-impact*.106
 
    const breath=time?Math.sin(t*2.1):0
    body.rotation.set(-w*(.035+.079*f)+(1-w)*.006*breath,wave*w*.068,Math.sin(phase)*w*.014-shoulder*.18-.014*shift*(1-focus))
    body.position.x=.017*shift*(1-focus)
 
-   body.position.x+=.015*Math.sin(phase)*w*(1-f*.45)
+   body.position.x-=.022*Math.sin(phase+.12)*w*(1-f*.57)
 
    const feet=limbs.map(({s},i)=>{
 
@@ -756,7 +756,7 @@ export function student(skin=false,style=0){
 
     const stamp=Math.floor(gait74.cycles+i*.5)
 
-    let x=s*(.105+.021*idle)*body.scale.x,z=-sample.forward*w+s*.027*idle*(1-focus)
+    let x=s*(.105+.021*idle-w*(.032+.022*f))*body.scale.x,z=-sample.forward*w+s*.027*idle*(1-focus)
 
     const co=Math.cos(root.rotation.y),si=Math.sin(root.rotation.y),sc=root.scale.x||1
 
@@ -815,12 +815,13 @@ export function student(skin=false,style=0){
 
     foot.quaternion.copy(body.quaternion).multiply(leg.quaternion).multiply(knee.quaternion).invert().multiply(sole74)
 
-    const counter=(i===0?1:-1)*Math.cos(phase-.18)
-    if(i===0)head.position.y+=.006*settle*Math.cos(phase*2-.32)
+    const counter=(i===0?1:-1)*Math.cos(phase+.023+.38*f)
+    const follow=(i===0?1:-1)*Math.cos(phase-.39+.38*f)
+    if(i===0)head.position.y+=.009*settle*Math.cos(phase*2-.59+1.67*f)
 
-    arm.rotation.set(-w*counter*(.31+.34*f)-.102*w,0,s*(.092+.043*f*w))
+    arm.rotation.set(-w*counter*(.34+.37*f)-(.128+.14*f)*w,s*w*.077*follow,s*(.072+.036*f*w))
 
-    elbow.rotation.set(.15+w*(.12+.69*f+.055*(1-counter)),0,s*.02*w)
+    elbow.rotation.set(.15+w*(.145+.82*f+(.068+.056*f)*(1-follow)),s*w*(.08+.19*f),s*.02*w)
 
     hand.rotation.set(-.06*w*counter,.095*s,-s*.035*w)
 

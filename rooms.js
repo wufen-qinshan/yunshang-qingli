@@ -1,3 +1,4 @@
+import {glazing,roomFinish} from './room-light306.js'
 import {footSpeed} from './pace300.js'
 import * as T from './vendor/three.module.js'
 import {student,follow,defaults} from './student.js'
@@ -88,7 +89,7 @@ function active62(){
 function makeRoom(type,floor,place,accent){
  let slide
  const name=place.name,decor=readSaved('decor.'+place.id,{})
- const scene=new T.Scene(),blocks=[],boxes=[],cylinders=[]
+ const scene=new T.Scene(),blocks=[],boxes=[],cylinders=[],panes=[]
  const isHall=type==='hall',bed=type==='bed',wash=type==='wash',study=type==='study'
  const half=isHall?2.03:bed?2.59:wash?3.2:5.8,end=isHall?8:bed?5.6:6.7,H=3.52
  scene.background=new T.Color(0xb9e4ff)
@@ -120,7 +121,7 @@ function makeRoom(type,floor,place,accent){
  }
  function win(x,z,w){
   box(frame,x,1.94,z,w,2.55,.13);box(0xb7def4,x,1.94,z+.075,w-.14,2.39,.06)
-  for(let i=0;i<9;i++)box(i%3?0x92b6a2:0x9eb6cd,x+(i-4)*(w-.28)/9,1.1,z+.116,(w-.24)/9,.5+.44*Math.sin(i*2+floor),.04)
+  panes.push([x,1.94,z+.112,w-.14,2.38,0])
   for(const u of [-.295,0,.295])box(light,x+u*w,1.92,z+.16,.068,2.43,.108)
   box(light,x,2.59,z+.16,w,.07,.11);box(light,x,.67,z+.16,w+.2,.09,.36)
   for(const s of [-1,1])for(let i=0;i<5;i++)box(i%2?0x477d99:0x6296a9,x+s*(w/2-i*.11),1.8,z+.19+.05*(i%2),.135,2.93,.135)
@@ -172,6 +173,24 @@ function makeRoom(type,floor,place,accent){
   box(wood,0,1.22,-end+.216,1.87,2.44,.12)
   sign(name+'   '+floor+'F',0,2.99,-end+.25,3,.55)
   sign(types[doorFor(place.id,floor)],0,1.58,-end+.29,1.41,.39)
+  for(const s of [-1,1]){
+   for(let j=0;j<6;j++){
+    const z=-7.11+j*2.83
+    box(0x537879,s*(half-.083),.68,z,.04,1.15,1.42)
+    box(0xcaa165,s*(half-.108),1.26,z,.064,.047,1.44)
+    for(let k=0;k<7;k++)box(0x486869,s*(half-.109),.68,z-.61+k*.202,.016,1.1,.012)
+   }
+   for(let j=0;j<5;j++){
+    const z=-5.7+j*2.83
+    box(0x355665,s*(half-.12),2.64,z,.11,.49,1.43)
+    for(const a of [-1,1])box(night?0x948576:0xb5cfce,s*(half-.18),2.64,z+.34*a,.04,.37,.61)
+    box(0xc8b290,s*(half-.202),1.08,z+.41,.023,.34,.099)
+    box(0xf3d497,s*(half-.17),1.43,z+.98,.012,.041,.19)
+   }
+   box(0x32515e,s*1.75,3.26,0,.29,.35,end*2)
+   box(0xfff4cd,s*1.58,3.16,0,.074,.039,end*2)
+   for(let j=-6;j<=6;j+=3)box(0xb2b4ae,0,3.355,j,3.2,.21,.15)
+  }
   for(let j=0;j<3;j++)box(0xf4c065,0,.009,-4.52+j*.5,1.05,.01,.095)
  }else if(bed){
   const dormColor=place.id==='p03'?0x6785ad:place.id==='p02'?0x29665a:0x86679d
@@ -209,7 +228,17 @@ function makeRoom(type,floor,place,accent){
    box(oak,x-s*.52,.79,z,.94,.071,1.82)
    for(let k=0;k<5;k++)box([0xddd7ad,accent,ink,0xeb835e,0xb8c99e][k],x-s*.696,1.308,z-.57+k*.114,.187,.38,.097)
    box(oak,x-s*.69,1.105,z,.247,.041,1.6)
+   // Reading lamp, screen, storage, cup and layered bed linen.
    box(0x293c4c,x-s*.74,1,z+.32,.09,.335,.49)
+   box(i?0x59829c:0x3d6a79,x-s*.788,1,z+.32,.01,.291,.445)
+   for(let t=0;t<4;t++)box(0xf9db91,x-s*.798,1.068-t*.033,z+.27,.008,.011,.18+.09*Math.sin(t))
+   box(dormColor,x-s*.604,1.654,z,.041,.151,2.1)
+   box(0xfff6d8,x-s*.705,1.69,z,.161,.045,.82)
+   box(i?0xc96c43:0x729386,x-s*.84,.905,z-.39,.107,.173,.115)
+   for(let p=0;p<3;p++)box([ink,0xdda953,0xe2ebe6][p],x-s*.84,1,z-.423+p*.032,.013,.24+.065*Math.sin(p),.014)
+   for(let p=0;p<3;p++)box(0xe7dbc3,x,2.173,z+.44+p*.052,1.203,.017,.019)
+   box(ink,x-s*.681,2.247,z-.66,.022,.178,.243)
+   box(0xeac477,x-s*.695,2.247,z-.66,.012,.023,.142)
    box(0xeee9da,x-s*.909,.835,z+.3,.21,.021,.41)
    box(metal,x,1.82,z,1.32,.135,2.44)
    box(i?0x91b1c9:0x87a6a1,x,1.975,z,1.24,.19,2.29)
@@ -223,11 +252,31 @@ function makeRoom(type,floor,place,accent){
    box(0x446471,s*.83,.45,z,.43,.08,.5,true);box(frame,s*.68,.7,z,.065,.435,.51)
    for(let k of [-1,1])box(metal,s*.83,.22,z+.192*k,.38,.43,.044)
   }
+  for(const s of [-1,1]){
+   box(dormColor,s*2.51,.54,0,.037,.91,10.94)
+   box(oak,s*2.48,1,0,.06,.051,10.94)
+   // The panel sits flush on the bunk end, clear of the ladder.
+   box(dormColor,s*1.91,1.09,1.064,.87,.57,.024)
+   box(oak,s*1.91,1.383,1.082,.91,.04,.035)
+   for(let k=0;k<3;k++){
+    const x=s*(1.66+k*.248)
+    box([0xf1e3cd,0xbcd7d4,0xeeb788][k],x,1.1,1.084,.204,.277,.014)
+    for(let j=0;j<4;j++)box(0x7e8075,x,1.16-.046*j,1.094,.137-.015*(j%2),.008,.005)
+    box(0xdf6740,x,1.233,1.1,.021,.024,.012)
+   }
+  }
   // Two sinks and a separate washroom door, without using real room numbers.
   box(0xcac4b8,1.74,1.62,3.4,1.51,3.24,3.92,true)
   box(oak,.96,1.18,3.8,.09,2.36,1.06);box(metal,.89,1.16,3.49,.08,.065,.22)
   box(oak,-1.993,.421,3.2,.89,.842,2.34,true)
   box(light,-1.974,.886,3.2,.95,.1,2.43)
+  for(let i=0;i<4;i++){
+   const z=2.1+i*.102
+   box([0xe9d7ba,0x47736b,0x65869d,0xd19259][i],-2.21,1.066,z,.086,.235+.04*(i%2),.078)
+   box(light,-2.21,1.203+.02*(i%2),z,.043,.052,.048)
+  }
+  box(frame,.938,2.06,3.8,.06,.31,.95)
+  box(0x8eafb5,.9,2.06,3.8,.031,.25,.88)
   for(const z of [2.64,3.76]){
    box(0x9dbfca,-2,1.6,z,.09,.84,1.04)
    box(0xd7dfda,-1.893,.94,z,.56,.06,.71)
@@ -244,6 +293,13 @@ function makeRoom(type,floor,place,accent){
  }else if(!study&&type!=='classroom'){
   furnish(type,place,floor,{box,circle,sign,desk,chair,win,accent,blocks})
  }else{
+  for(const s of [-1,1]){
+   box(0x486872,s*4.89,1.18,-end+.104,1.48,2.33,.08)
+   for(let i=0;i<11;i++)box(0xc7905b,s*(4.26+i*.128),1.53,-end+.161,.064,2.91,.079)
+   box(0x4a6064,s*2.67,3.33,0,.28,.087,12.36)
+   box(0xfffdec,s*2.67,3.275,0,.187,.032,12.21)
+   if(!study)box(oak,s*2.57,.003,-5.66,4.81,.006,1.61)
+  }
   if(study)for(const s of [-1,1])win(s*2.75,-end+.08,4.49)
   else{
    box(ink,0,2.09,-end+.151,8.65,2.35,.19)
@@ -256,7 +312,10 @@ function makeRoom(type,floor,place,accent){
   for(const s of [-1,1])for(let j=0;j<4;j++){
    const z=-4.8+j*3.2
    box(0x9fcfe3,s*5.701,1.89,z,.08,2.39,2.9)
-   box(frame,s*5.64,1.89,z,.066,2.42,.044)
+   panes.push([s*5.652,1.89,z,2.89,2.38,-s*Math.PI/2])
+   for(const t of [-1.42,0,1.42])box(frame,s*5.64,1.89,z+t,.066,2.42,.044)
+   for(const y of [.68,2.51,3.08])box(frame,s*5.62,y,z,.104,.063,2.92)
+   box(oak,s*5.55,.64,z,.32,.081,2.94)
    for(let k=0;k<5;k++)box(k%2?0x428597:0x3c718d,s*(5.56+.061*(k%2)),1.81,z-1.44+.1*k,.173,3.31,.127)
   }
   for(let j=0;j<4;j++)for(const s of [-1,1]){
@@ -273,9 +332,11 @@ function makeRoom(type,floor,place,accent){
    if(j%2===0)box(accent,s*3.4,.863,z,.41,.09,.29)
   }
  }
+ glazing(scene,panes,floor,period62())
  for(const [records,shape] of [[boxes,new T.BoxGeometry()],[cylinders,new T.CylinderGeometry(.5,.5,1,24).rotateX(Math.PI/2)]]){
   if(!records.length){shape.dispose();continue}
   const mesh=new T.InstancedMesh(shape,new T.MeshStandardMaterial({roughness:.83}),records.length),o=new T.Object3D()
+  if(records===boxes)roomFinish(mesh.material,records,half,end,type,period62(),bed&&decor.dim)
   records.forEach(([color,x,y,z,w,h,d],i)=>{
    o.position.set(x,y,z);o.scale.set(w,h,d);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);mesh.setColorAt(i,new T.Color(color))
   });scene.add(mesh)

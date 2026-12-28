@@ -1,3 +1,4 @@
+import {gym} from './court307.js'
 import {glazing,roomFinish} from './room-light306.js'
 import {footSpeed} from './pace300.js'
 import * as T from './vendor/three.module.js'
@@ -89,7 +90,7 @@ function active62(){
 function makeRoom(type,floor,place,accent){
  let slide
  const name=place.name,decor=readSaved('decor.'+place.id,{})
- const scene=new T.Scene(),blocks=[],boxes=[],cylinders=[],panes=[]
+ const scene=new T.Scene(),blocks=[],boxes=[],cylinders=[],panes=[],spots=[]
  const isHall=type==='hall',bed=type==='bed',wash=type==='wash',study=type==='study'
  const half=isHall?2.03:bed?2.59:wash?3.2:5.8,end=isHall?8:bed?5.6:6.7,H=3.52
  scene.background=new T.Color(0xb9e4ff)
@@ -160,15 +161,23 @@ function makeRoom(type,floor,place,accent){
  box(wood,0,1.2,end-.153,1.47,2.4,.06)
  box(metal,.56,1.04,end-.22,.19,.05,.1)
  sign(!isHall&&hasHall?'返回走廊':'出口',0,1.66,end-.19,1.08,.37,'#116659','#fff',Math.PI)
+ spots.push({box:[0,1.29,end-.18,1.58,2.58,.22],to:!isHall&&hasHall?'hall':'exit',label:!isHall&&hasHall?'返回走廊':'离开建筑'})
+ function action(box,seat){
+  spots.push({box,to:'action',seat,label:type==='classroom'?'在这里入座':actions[type]})
+ }
  if(isHall){
   for(const s of [-1,1])for(let j=0;j<5;j++){
    const z=-5.7+j*2.83
+   const to=sideRoom(place.id,s,j)
+   spots.push({box:[s*(half-.17),1.23,z,.17,2.46,1.39],to,label:'进入'+types[to],landing:{x:s*.75,z}})
    box(frame,s*(half-.095),1.23,z,.11,2.46,1.43)
    box(wood,s*(half-.16),1.16,z,.065,2.32,1.3)
    sign(types[sideRoom(place.id,s,j)],s*(half-.23),1.63,z,.94,.31,'#184863','#fff',-s*Math.PI/2)
    box(metal,s*(half-.24),1.08,z+.41,.125,.06,.23)
    box(accent,s*(half-.117),1.39,z+.98,.096,.25,.29)
   }
+  const to=doorFor(place.id,floor)
+  spots.push({box:[0,1.27,-end+.22,1.92,2.58,.17],to,label:'进入'+types[to],landing:{x:0,z:-6.42}})
   box(accent,0,1.34,-end+.09,2.2,2.68,.18)
   box(wood,0,1.22,-end+.216,1.87,2.44,.12)
   sign(name+'   '+floor+'F',0,2.99,-end+.25,3,.55)
@@ -217,6 +226,7 @@ function makeRoom(type,floor,place,accent){
   for(let j=0;j<16;j++)box(0xf1f0eb,-.82+j*.11,.328,-end+.24,.091,.59,.17)
   for(const s of [-1,1])for(let i=0;i<2;i++){
    const x=s*1.85,z=-2.78+i*2.65
+   action([x,1.35,z,1.51,2.31,2.37])
    if(decor.curtain){
     box(metal,x-s*.65,3.14,z,.047,.048,2.37)
     for(let j=0;j<15;j++)box(j%2?0x73999c:0x597c86,x-s*(.65+j%2*.027),2.51,z-1.08+j*.108,.04,1.2,.11)
@@ -286,12 +296,13 @@ function makeRoom(type,floor,place,accent){
   win(0,-end+.08,3.99)
   for(const s of [-1,1])for(let j=0;j<5;j++){
    const x=1.98*s,z=3.5-j*1.95
+   action([x,.62,z,1.3,1.25,1.31])
    box(light,x,.61,z,1.28,1.22,1.15,true)
    circle(0x778588,x,.53,z+.59,.441,.08);circle(ink,x,.53,z+.64,.35,.04)
    box(0x516775,x,1.038,z+.585,.96,.134,.041)
   }
  }else if(!study&&type!=='classroom'){
-  furnish(type,place,floor,{box,circle,sign,desk,chair,win,accent,blocks})
+  furnish(type,place,floor,{box,circle,sign,desk,chair,win,accent,blocks,action,panes})
  }else{
   for(const s of [-1,1]){
    box(0x486872,s*4.89,1.18,-end+.104,1.48,2.33,.08)
@@ -305,6 +316,7 @@ function makeRoom(type,floor,place,accent){
    box(ink,0,2.09,-end+.151,8.65,2.35,.19)
    slide=board62(...[-1,1].map(s=>sign('',s*2.114,2.09,-end+.255,4.12,2.11)))
    slide(0)
+   action([0,2.09,-end+.25,8.66,2.36,.17])
    box(wood,-1.96,.562,-5.09,2.08,1.125,.83,true)
    box(frame,-1.96,1.146,-5.09,2.13,.064,.85)
    box(ink,-1.96,1.342,-5.12,.654,.376,.072)
@@ -321,7 +333,11 @@ function makeRoom(type,floor,place,accent){
   for(let j=0;j<4;j++)for(const s of [-1,1]){
    const z=-2.85+j*1.839
    desk(2.636*s,z,3.674,study?oak:light)
-   for(let i=0;i<3;i++)chair((1.51+i*1.12)*s,z+.55,study?wood:0x92af82)
+   for(let i=0;i<3;i++){
+    const u=(1.51+i*1.12)*s
+    chair(u,z+.55,study?wood:0x92af82)
+    action([u,.715,z+.26,1.08,.5,1.06],[u,z+.55])
+   }
    blocks.push([s<0?-4.3:1,z+.303,s<0?-1:4.3,z+.85])
    for(const i of [0,1]){
     const x=(1.51+i*1.12)*s
@@ -341,7 +357,7 @@ function makeRoom(type,floor,place,accent){
    o.position.set(x,y,z);o.scale.set(w,h,d);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);mesh.setColorAt(i,new T.Color(color))
   });scene.add(mesh)
  }
- return {scene,end,slide,can(x,z,r=.24){
+ return {scene,end,slide,spots,can(x,z,r=.24){
   return Math.abs(x)<half-r-(isHall?.28:.07)&&Math.abs(z)<end-r-.07&&!blocks.some(([a,b,c,d])=>x>a-r&&x<c+r&&z>b-r&&z<d+r)
  },dispose(){
   scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose();if(o.isInstancedMesh)o.dispose()}})
@@ -391,6 +407,82 @@ export function interior(renderer,cam,leave){
    guest.activity(teaching?'teach':meal?'meal':'read',t)
   }
  }
+ // Only test semantic volumes on input. Furniture remains instanced and
+ // never needs a per-frame raycast against all of its triangles.
+ const canvas=renderer.domElement,ray=new T.Raycaster(),ndc=new T.Vector2(),hit=new T.Vector3()
+ let targets=[],hallReturn=null,pointer=null,hover=null,originalHint='',seatX=1.51,seatZ=3.217
+ function pick(e){
+  if(!room||room.game?.active||!$('lesson').hidden||document.querySelector('dialog[open]'))return null
+  const r=canvas.getBoundingClientRect()
+  ndc.set(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height)
+  ray.setFromCamera(ndc,cam)
+  let first=null,nearest=Infinity
+  for(const target of targets){
+   if(!ray.ray.intersectBox(target.bounds,hit))continue
+   const d=hit.distanceToSquared(ray.ray.origin)
+   if(d<nearest){first=target;nearest=d}
+  }
+  return first
+ }
+ function show(target){
+  if(hover===target)return
+  if(hover&&$('roomHint').textContent===hover.label)$('roomHint').textContent=originalHint
+  hover=target
+  if(target){
+   originalHint=$('roomHint').textContent
+   canvas.dataset.hit307=target.to
+   $('roomHint').textContent=target.label
+  }else delete canvas.dataset.hit307
+ }
+ function connect(){
+  show(null);pointer=null
+  targets=room.spots.map(t=>{
+   const [x,y,z,w,h,d]=t.box
+   return {...t,bounds:new T.Box3().setFromCenterAndSize(new T.Vector3(x,y,z),new T.Vector3(w,h,d))}
+  })
+ }
+ function transition(to,landing){
+  const back=to==='hall'&&hallReturn?.floor===floor?hallReturn:null
+  if(kind==='hall'&&to!=='hall')hallReturn={floor,x:landing?.x??x,z:landing?.z??z}
+  if(to==='exit'){exit();return}
+  open(to)
+  if(back){
+   x=T.MathUtils.clamp(back.x,-.86,.86);z=T.MathUtils.clamp(back.z,-6.45,6.3)
+   yaw=heading=z< -5.9?Math.PI:0
+   hallReturn=null
+  }
+ }
+ function trigger(target){
+  if(target.to==='practice'){room.game.start();return}
+  if(target.to==='action'){
+   if(kind==='classroom'){
+    if(target.seat&&seats.some(([a,b])=>Math.hypot(a-target.seat[0],b-target.seat[1])<.32)){
+     $('roomHint').textContent='这里有人，试试旁边的座位';return
+    }
+    startLesson(target.seat);return
+   }
+   activity(kind,place,floor,()=>open(kind,true));return
+  }
+  transition(target.to,target.landing)
+ }
+ canvas.addEventListener('pointerdown',e=>{
+  if(!room||!e.isPrimary||e.button!==0)return
+  const target=pick(e)
+  pointer=target?{id:e.pointerId,x:e.clientX,y:e.clientY,target}:null
+ })
+ canvas.addEventListener('pointermove',e=>{
+  if(!room)return
+  if(pointer&&Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>8)pointer=null
+  if(e.pointerType==='mouse')show(e.buttons?null:pick(e))
+ })
+ canvas.addEventListener('pointerup',e=>{
+  if(e.pointerId!==pointer?.id)return
+  const {target,x,y}=pointer;pointer=null;show(null)
+  if(Math.hypot(e.clientX-x,e.clientY-y)>8||pick(e)!==target)return
+  dispatchEvent(new Event('portalopen'));trigger(target)
+ })
+ canvas.addEventListener('pointercancel',()=>{pointer=null;show(null)})
+ canvas.addEventListener('pointerleave',()=>show(null))
  let restAt=0
  let room,place,floor,kind,x,z,yaw,pitch,heading,dirty,question,door
  const floorBox=$('floor'),select=$('roomSelect')
@@ -401,11 +493,11 @@ export function interior(renderer,cam,leave){
   kind=type;door=null;closeQuiz()
   select.replaceChildren(...available(place.id,floor).map(k=>new Option(types[k],k)))
   select.value=type;select.hidden=select.options.length===1
-  room=makeRoom(kind,floor,place,palettes[Number(place.id.slice(1))%palettes.length])
-  room.scene.add(actor.root);populate()
-  if(!keepPosition){x=0;z=room.end-3.39;yaw=heading=pitch=0}
+  room=kind==='court'?gym(period62(),renderer,cam,()=>{dirty=true}):makeRoom(kind,floor,place,palettes[Number(place.id.slice(1))%palettes.length])
+  room.scene.add(actor.root);populate();connect()
+  if(!keepPosition){x=0;z=room.end-3.39;yaw=heading=0;pitch=kind==='court'?.245:0}
   $('roomTitle').textContent=place.name+' · '+(floor<0?'B1':floor+'F')
-  $('roomHint').textContent=({hall:'沿走廊前进，或直接选房间',bed:'四人间 · 上床下桌',classroom:'智慧教室 · 双屏授课'})[kind]||types[kind]
+  $('roomHint').textContent=({hall:'点击房门进入',bed:'点击床铺布置',classroom:'点击空座上课',court:'点击篮筐练习',library:'点击书架借阅',dining:'点击窗口点餐',study:'点击课桌自习',computer:'点击屏幕练习',wash:'点击洗衣机计时',energy:'点击展台答题',club:'点击舞台看活动',studio:'点击展品练习',market:'点击货架选购',staff:'点击窗口点餐'})[kind]||types[kind]
   $('lessonStart').hidden=!(kind==='hall'||kind==='classroom'||actions[kind])
   $('lessonStart').textContent=kind==='hall'?'进入'+types[doorFor(place.id,floor)]:kind==='classroom'?'入座上课':actions[kind]||''
   dirty=true
@@ -427,17 +519,23 @@ export function interior(renderer,cam,leave){
   }
   $('answer').textContent='随堂练习　'+(question+1)+' / 3'
  }
- $('lessonStart').onclick=()=>{
-  if(door==='exit'){exit();return}
-  if(door){open(door);return}
-  if(kind==='hall'){open(doorFor(place.id,floor));return}
-  if(kind!=='classroom'){activity(kind,place,floor,()=>open(kind,true));return}
+ function startLesson(seat){
+  ;[seatX,seatZ]=seat||[1.51,3.217]
   question=0;$('lesson').hidden=false;ask();dirty=true
  }
+ $('lessonStart').onclick=()=>{
+  if(door==='exit'){exit();return}
+  if(door){transition(door);return}
+  if(kind==='hall'){transition(doorFor(place.id,floor));return}
+  if(room.game){room.game.start();return}
+  if(kind!=='classroom'){activity(kind,place,floor,()=>open(kind,true));return}
+  startLesson()
+ }
  $('lessonLeave').onclick=closeQuiz
- select.onchange=()=>{open(select.value);select.blur()}
- floorBox.onchange=()=>{floor=Number(floorBox.value);open(available(place.id,floor).includes(kind)?kind:doorFor(place.id,floor));floorBox.blur()}
+ select.onchange=()=>{transition(select.value);select.blur()}
+ floorBox.onchange=()=>{hallReturn=null;floor=Number(floorBox.value);open(available(place.id,floor).includes(kind)?kind:doorFor(place.id,floor));floorBox.blur()}
  function exit(){
+  show(null);pointer=hallReturn=null;targets=[]
   window.campusLive?.clear();room.scene.remove(actor.root,cast);room.dispose();room=null;closeQuiz()
   $('rooms').hidden=true;document.body.classList.remove('indoors');leave()
  }
@@ -446,7 +544,7 @@ export function interior(renderer,cam,leave){
   get active(){return !!room},
   portrait(){return room&&{scene:room.scene,actor,yaw,label:place.name+' · '+types[kind]}}, 
   enter(p,quick,args){
-   place=p;floor=1
+   place=p;floor=1;hallReturn=null
    const visited=readSaved('visited',[])
    saveLocal('visited',[...new Set([...(Array.isArray(visited)?visited:[]),p.id])])
    document.body.classList.add('indoors');$('rooms').hidden=false;$('rooms').dataset.place=place.id
@@ -460,9 +558,11 @@ export function interior(renderer,cam,leave){
   },
   exit,reset(){open(kind)},turn(dx,dy){yaw+=dx;pitch=T.MathUtils.clamp(pitch+dy,-.56,.45);dirty=true},
   tick(dt,a,b,turn,third,refresh){
+   if(room.game?.active){actor.root.visible=false;room.game.frame(dt);return}
    const seat=!$('lesson').hidden,oldX=x,oldZ=z
    // Keep both boards inside the horizontal field on narrow phones.
-   const fit=2*Math.atan(.48/cam.aspect)*180/Math.PI
+   const seatDistance=Math.hypot(seatX,seatZ+6.445)
+   const fit=2*Math.atan(4.59/Math.max(1,seatDistance*cam.aspect))*180/Math.PI
    const fov=seat?Math.min(112,Math.max(51,fit)):cam.aspect<1?79:64
    if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix();dirty=true}
    const length=dt*(footSpeed()*1.38/1.48),parts=Math.max(1,Math.ceil(length/.13))
@@ -475,7 +575,7 @@ export function interior(renderer,cam,leave){
     if(clear(u,z))x=u
     if(clear(x,v))z=v
     }
-    if(kind==='hall'&&z< -room.end+1.25&&Math.abs(x)<1.13){open(doorFor(place.id,floor));return}
+    if(kind==='hall'&&z< -room.end+1.25&&Math.abs(x)<1.13){transition(doorFor(place.id,floor));return}
    }
    let next=null
    if(z>room.end-1.26&&Math.abs(x)<1.02)next=kind!=='hall'&&profile(place.id).rooms.includes('hall')?'hall':'exit'
@@ -490,16 +590,16 @@ export function interior(renderer,cam,leave){
    const meters=Math.hypot(oldX-x,oldZ-z)
    if(meters>.00001)heading=Math.atan2(x-oldX,oldZ-z)
    else if(turn||dirty)heading=yaw
-   const remote=window.campusLive?.frame(room.scene,cam,dt,place.id+':'+floor+':'+kind,seat?1.51:x,.011,seat?3.217:z,seat?0:heading,seat)
+   const remote=window.campusLive?.frame(room.scene,cam,dt,place.id+':'+floor+':'+kind,seat?seatX:x,.011,seat?seatZ:z,seat?0:heading,seat)
    const now=performance.now()
    if(!remote&&!dirty&&!turn&&!refresh&&meters<.00001&&((seat&&!seats.length)||document.hidden||now-restAt<130||document.querySelector('dialog[open]')))return
    animateResidents(document.hidden?0:Math.min(.2,(now-restAt)/1000))
    restAt=now
-   actor.root.position.set(seat?1.51:x,.011,seat?3.217:z)
+   actor.root.position.set(seat?seatX:x,.011,seat?seatZ:z)
    dirty=actor.pose(dt,meters,seat?0:heading,seat,now/1000)
    follow(cam,actor.root,seat?0:yaw,seat?.085:pitch,third,true,(x,z)=>room.can(x,z,.08))
 
-   if(seat){cam.position.set(1.51,1.22,3.217);cam.rotation.set(cam.aspect<1?-.115:-.027,.134,0,'YXZ');actor.root.visible=false}
+   if(seat){cam.position.set(seatX,1.29,seatZ);cam.lookAt(0,2.03,-6.44);actor.root.visible=false}
    window.campusLive?.labels()
    renderer.render(room.scene,cam)
   }

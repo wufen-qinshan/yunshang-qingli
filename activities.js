@@ -2,7 +2,7 @@ import {readSaved,saveLocal,types,visitURL} from './campus.js'
 export const actions={
  dining:'模拟点餐',staff:'模拟点餐',market:'选购商品',library:'借阅书籍',bed:'布置寝室',study:'专注自习',wash:'洗衣计时',
  guest:'访客导览',stand:'运动导览',lounge:'休闲去处',service:'生活指南',club:'社团活动',
- court:'投篮挑战',computer:'算法练习',studio:'建模小测',energy:'能源问答',clinic:'服务指引'
+ court:'自由投篮',computer:'算法练习',studio:'建模小测',energy:'能源问答',clinic:'服务指引'
 }
 const books=['算法图解','JavaScript 高级程序设计','三体','乡土中国','遥感数字图像处理']
 const quizzes={
@@ -25,9 +25,9 @@ export function activity(kind,place,floor,refresh){
  document.body.append(panel)
  const [title,close,note,list,foot]=panel.querySelectorAll('h2,button,p,#actList')
  title.textContent=types[kind]+' · '+actions[kind]
- let interval,frame
+ let interval
  close.onclick=()=>panel.close()
- panel.onclose=()=>{clearInterval(interval);cancelAnimationFrame(frame);panel.remove()}
+ panel.onclose=()=>{clearInterval(interval);panel.remove()}
  function row(label,hint,fn){
   const b=document.createElement('button'),small=document.createElement('span')
   small.textContent=hint;b.append(label,small);b.onclick=()=>fn(small);list.append(b)
@@ -97,19 +97,6 @@ export function activity(kind,place,floor,refresh){
   function start(t){if(write(key,t)){end=t;tick()}}
   for(const m of kind==='wash'?[15,30,45]:[5,15,25])row(m+' 分钟','开始计时',()=>start(Date.now()+m*60000))
   row('清除计时','×',()=>start(0));tick();interval=setInterval(tick,500)
- }else if(kind==='court'){
-  note.textContent='在圆点进入金色区域时投篮，试试五投全中。'
-  const bar=document.createElement('div');bar.className='shotMeter';bar.innerHTML='<i></i>';list.append(bar)
-  let n=0,hits=0,t=0
-  function animate(now){
-   t=.5+.48*Math.sin(now*.0035);bar.firstChild.style.left=t*100+'%';frame=requestAnimationFrame(animate)
-  }
-  animate(performance.now())
-  const shot=row('投篮','●',()=>{
-   if(n===5){n=hits=0;shot.firstChild.textContent='投篮';foot.textContent='新一轮开始';return}
-   n++;if(Math.abs(t-.5)<=.13)hits++
-   foot.textContent=n+' 投 '+hits+' 中';if(n===5)shot.firstChild.textContent='再来一轮'
-  })
  }else if(quizzes[kind]){
   const [question,good,bad,why]=quizzes[kind];note.textContent=question
   for(const a of Math.random()<.5?[good,bad]:[bad,good])row(a,'选择',()=>{foot.textContent=a===good?'答对了！'+why:'再想一想。'})

@@ -1,5 +1,5 @@
 // All dimensions in metres, local forward is -Z. The walkable aisle is left free.
-export function furnish(type,p,floor,{box:B,circle:C,sign:S,desk,chair,win,accent,blocks}){
+export function furnish(type,p,floor,{box:B,circle:C,sign:S,desk,chair,win,accent,blocks,action,panes}){
  const teak=0xad6743,birch=0xedc893,cream=0xfff8e5,navy=0x183849,metal=0x687f82,green=0x357161
  const color='#'+accent.toString(16).padStart(6,'0')
  function plaque(text,x=0,z=-6.48,w=6,bg=color){S(text,x,2.47,z,w,.81,bg,'#fff5da')}
@@ -8,6 +8,7 @@ export function furnish(type,p,floor,{box:B,circle:C,sign:S,desk,chair,win,accen
   for(let i=0;i<6;i++)B([0x51855d,0x659649,0x4e7466][i%3],x+.18*Math.sin(i*3),.77,z+.18*Math.cos(i*3),.21,.52+(i%3)*.42,.22)
  }
  function rack(x,z,w,books=true){
+  action([x,1.19,z+.075,w,2.39,.82])
   B(teak,x,1.19,z,w,2.38,.52,true)
   for(let j=0;j<5;j++){
    B(navy,x,.316+j*.436,z+.265,w-.113,.382,.04)
@@ -22,12 +23,14 @@ export function furnish(type,p,floor,{box:B,circle:C,sign:S,desk,chair,win,accen
   }
  }
  function sofa(x,z){
+  action([x,.56,z,2.62,1.09,1.01])
   B(accent,x,.333,z,2.61,.55,1,true);B(accent,x,.779,z-.41,2.64,.69,.24)
   for(const i of [-1,0,1])B(cream,x+i*.77,.596,z,.75,.137,.79)
   for(const d of [-1,1])B(teak,x+1.24*d,.572,z,.17,.42,1)
   B(birch,x,.261,z+1.59,1.84,.47,.83,true);B(cream,x,.51,z+1.59,.47,.03,.32)
  }
  function counter(label){
+  action([0,.811,-3.35,6.14,1.62,.98])
   B(accent,0,.565,-3.35,6.1,1.13,.85,true);B(birch,0,1.152,-3.35,6.24,.1,.96)
   for(let i=-16;i<=16;i++)B(teak,i*.18,.53,-2.91,.058,1.03,.04)
   S(label,0,.686,-2.86,2.59,.48,color)
@@ -37,31 +40,13 @@ export function furnish(type,p,floor,{box:B,circle:C,sign:S,desk,chair,win,accen
    plant(s*3.85,-3.2)
   }
  }
- if(type==='court'){
-  B(0xd9a462,0,.012,0,11.4,.02,13.16)
-  for(let i=-10;i<=10;i++)B(0xb67f52,i*.54,.026,0,.013,.008,13.12)
-  B(accent,0,.038,-4.05,3.27,.03,4.76)
-  for(const s of [-1,1]){
-   B(cream,s*1.68,.055,-4.06,.08,.02,4.83)
-   B(cream,s*5.1,.052,0,.08,.02,12.37)
-   B(accent,s*4.6,1.38,-6.54,2.13,2.6,.112)
-  }
-  for(let i=0;i<96;i++){
-   const t=Math.PI*2*i/96
-   B(cream,1.23*Math.cos(t),.056,-1.65+1.23*Math.sin(t),.095,.017,.095)
-   B(0xe85329,.34*Math.cos(t),2.417,-5.64+.34*Math.sin(t),.049,.05,.05)
-   if(i%8===0)B(cream,.292*Math.cos(t),2.2,-5.64+.292*Math.sin(t),.018,.42,.018)
-  }
-  B(navy,0,2.68,-6.23,2.19,1.39,.09)
-  B(cream,0,2.68,-6.16,2.04,1.25,.07)
-  S('青理  00    :    00  客队',3.3,2.52,-6.44,3.4,.92,'#102030','#ffbd55')
-  return
- }
  for(const s of [-1,1]){
   for(let i=0;i<4;i++){
    const z=i*3.05-4.75
    B(0xb3d9e4,5.69*s,1.98,z,.061,2.18,2.56)
-   B(metal,5.61*s,1.97,z,.08,2.21,.042)
+   panes.push([5.65*s,1.98,z,2.55,2.16,-s*Math.PI/2])
+   for(const k of [-1.27,0,1.27])B(metal,5.61*s,1.97,z+k,.08,2.21,.042)
+   for(const y of [.91,2.51,3.07])B(metal,5.61*s,y,z,.11,.048,2.61)
    B(teak,5.624*s,.759,z,.22,.105,2.92)
   }
   B(accent,s*5.66,.35,0,.14,.7,13.2)
@@ -102,6 +87,7 @@ export function furnish(type,p,floor,{box:B,circle:C,sign:S,desk,chair,win,accen
   const menu=type==='staff'?['家常菜','教工餐厅','面点']:['牛肉面','丁香园  ·  '+floor+'F','青海酿皮']
   for(let i=-1;i<=1;i++){
    const x=i*3.54
+   action([x,1.51,-4.95,3.48,2.99,2.02])
    B(navy,x,1.71,-5.82,3.39,2.88,.73,true)
    B(0xb5d8d4,x,1.57,-5.39,3.21,1.24,.13)
    plaque(menu[i+1],x,-5.36,3.31,['#a95137','#19665e','#b37529'][i+1])
@@ -142,6 +128,7 @@ export function furnish(type,p,floor,{box:B,circle:C,sign:S,desk,chair,win,accen
    desk(x,z,3.85,birch)
    for(const d of [-1,1]){
     const a=x+d*.86
+    action([a,1.18,z,1.54,1.13,.58])
     chair(a,z+.57,accent)
     if(studio&&d>0){
      for(let j=0;j<4;j++)B([birch,teak,cream,accent][j],a,1+j*.18,z,1.1-j*.21,.215,.53-j*.065)
@@ -157,6 +144,7 @@ export function furnish(type,p,floor,{box:B,circle:C,sign:S,desk,chair,win,accen
   return
  }
  if(type==='club'){
+  action([0,1.54,-4.62,10,3.08,3.56])
   B(teak,0,.25,-4.62,10,.5,3.56,true)
   B(navy,0,1.93,-6.45,9.97,3,.22)
   plaque('青理社团之夜',0,-6.25,6,'#702d40')
@@ -182,6 +170,7 @@ export function furnish(type,p,floor,{box:B,circle:C,sign:S,desk,chair,win,accen
  if(type==='energy'){
   plaque('光照与清洁能源展')
   for(const s of [-1,1])for(const z of [-3.96,-.24,3.48]){
+   action([3*s,1.4,z,2.24,2.8,1.36])
    B(cream,3*s,.521,z,2.21,1.04,1.33,true)
    B(navy,3*s,1.079,z,2.23,.068,1.35)
    for(let k=-2;k<=2;k++)B(0x346093,3*s+k*.37,1.159,z,.33,.1,.99)

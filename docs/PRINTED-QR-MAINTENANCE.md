@@ -64,3 +64,13 @@ python server/tools/ridges306.py ../N36E101.hgt.gz
 ### 验证
 
 运行 `python -B server/tests/landscape306.py`。可传入公开站点根地址作为参数。测试在独立浏览器上下文中检查楼层切换、进出室内、上课退出、行走、地形网格与步频。另运行 grove304.py、surfaces305.py、reproduce.py 和 meet270.py 验证原有功能。屏幕尺寸模拟无法代表微信真机性能。
+
+## 307 · 篮球馆和室内互动
+
+印刷二维码仍指向 [visit.html](https://wufen-qinshan.github.io/yunshang-qingli/visit.html)。更新部署在 main，论文留档分支 paper-v300 保持原样。球馆、设备布置和窗外景色均为模拟，未采集校内实测尺寸，不应作为遥感测量依据。
+
+[体育运动中心](https://wufen-qinshan.github.io/yunshang-qingli/explore.html?place=p23&inside=1&room=court)内点击篮筐或“自由投篮”。在左侧、罚球线、右侧、弧顶四个位置练习。触屏和鼠标向上拖到篮筐松手，键盘用方向键移动白点、空格出手。首次键盘出手已对准，之后起始偏移循环变化。点击“返回球馆”或按 Esc 结束。单人练习的统计仅在当前球馆场景中保留。
+
+- shot307.js 以米为单位，以 1/180 秒为固定步长。球和篮圈、篮板及地面简化碰撞，球在首次落地前自上而下穿过篮圈才计分。辅助线只画出自由抛物线，不预测反弹。
+- rooms.js 只在交互时对门、课桌、书架等对象的包围盒做射线检测。转动视角时，指针移动超过 8 个 CSS 像素取消本次点击。室内服务均为模拟。
+- 运行 `python -B server/tests/court307.py` 测试本机静态站，也可追加站点根地址测试部署。使用 Playwright 和 Chromium，环境变量 CAMPUS_BROWSER 可指定 msedge。覆盖四个投篮点、打板和碰筐、拖动和键盘、练习退出与重进、走廊开门、选座、借阅、点餐。用浏览器模拟触控，微信真机需单独验证。

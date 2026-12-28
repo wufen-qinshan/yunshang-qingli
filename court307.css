@@ -1,0 +1,54 @@
+/* Full viewport control layer. The WebGL canvas underneath remains the only renderer. */
+#shoot307[open]{
+ position:fixed;inset:0;margin:0;padding:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;
+ border:0;border-radius:0;background:transparent;box-shadow:none;color:#fff;
+ font:600 14px/1.5 "Microsoft YaHei",sans-serif;overflow:hidden;outline:none;
+ user-select:none;touch-action:none;cursor:crosshair
+}
+#shoot307::backdrop{background:transparent;backdrop-filter:none}
+body.practice307>:not(#shoot307,#view){visibility:hidden!important}
+#shoot307 .courtBar,#shoot307 .courtFoot{
+ position:absolute;inset-inline:0;display:flex;align-items:center;pointer-events:none;
+ padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))
+}
+#shoot307 .courtBar{top:max(14px,env(safe-area-inset-top));justify-content:space-between}
+#shoot307 button,#shoot307 nav,#shoot307 .stats307{
+ border:1px solid #ffffff38;background:#082738eb;color:white;border-radius:12px;
+ font:inherit;line-height:1.36;white-space:nowrap
+}
+#shoot307 button{cursor:pointer;padding:11px 15px;min-height:44px;pointer-events:auto}
+#shoot307 button:hover{color:#ffedb0}
+#shoot307 button:focus-visible{outline:3px solid #ffdb85;outline-offset:3px}
+#shoot307 .stats307{padding:9px 17px;display:flex;align-items:center;gap:9px}
+#shoot307 .stats307 b{font:700 20px/1.24 system-ui;color:#94f4d2;font-variant-numeric:tabular-nums}
+#shoot307 .stats307 span{border-left:1px solid #ffffff49;padding-left:13px;margin-left:5px;color:#ffdfa4}
+#shoot307 .courtFoot{bottom:max(16px,env(safe-area-inset-bottom));flex-direction:column;gap:9px}
+#shoot307 nav{display:flex;padding:3px;gap:2px}
+#shoot307 nav button{background:transparent;border:none;color:#e4ecee;min-width:74px}
+#shoot307 nav [aria-pressed=true]{color:#142735;background:#ffdf91;border-radius:9px}
+#shoot307 small{font-size:13px;text-shadow:0 1px 5px #000,0 1px 3px #082633;padding:4px 11px;background:#082738ad;border-radius:8px}
+#shoot307 small:empty,#shoot307 [hidden],#result307:empty{display:none}
+#target307{position:absolute;transform:translate(-50%,-50%);width:54px;height:54px;border:2px dashed #ffe2a0;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px #17344255}
+#aim307{position:absolute;transform:translate(-50%,-50%);width:8px;height:8px;border:1px solid #153342;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #ffffff66;pointer-events:none}
+#target307.centred{border-color:#90ffe1}
+#target307.noGuide{opacity:0}
+#result307{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);padding:7px 21px;border-radius:14px;background:#09293ded;color:white;font-size:22px;letter-spacing:.04em;pointer-events:none}
+#result307[data-good=true]{color:#92ffdc}
+#shoot307[data-phase=flight] nav{opacity:.65}
+@media(max-width:610px),(max-height:520px){
+ #shoot307[open]{font-size:12px}
+ #shoot307 button{padding:7px 9px;min-height:40px}
+ #shoot307 nav button{min-width:62px}
+ #shoot307 .stats307{padding:8px;gap:5px}
+ #shoot307 .stats307 b{font-size:16px}
+ #shoot307 .stats307 span{padding-left:6px;margin:0}
+ #shoot307 .courtBar{top:max(9px,env(safe-area-inset-top));padding-inline:8px}
+ #shoot307 .courtFoot{bottom:max(8px,env(safe-area-inset-bottom));gap:6px}
+}
+@media(max-width:365px){#shoot307 .stats307 span{display:none}}
+@media(max-height:520px){
+ #shoot307 .courtFoot{align-items:flex-end}
+ #shoot307 small{font-size:11px}
+ #shoot307 .courtBar{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+}
+#view[data-hit307]{cursor:pointer}

@@ -110,7 +110,9 @@ async function start(){
  const inside=interior(renderer,cam,()=>{
   keys.clear();drag=null;stick.onlostpointercapture()
   if(release){
-   history.replaceState(null,'','explore.html?place='+spawn.id)
+   const back=new URL(location.href)
+   for(const k of ['inside','room','floor'])back.searchParams.delete(k)
+   back.searchParams.set('place',spawn.id);history.replaceState(null,'',back)
    el('loading').hidden=false
    release();release=null
   }

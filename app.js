@@ -1,4 +1,5 @@
-import {fly310} from './flight310.js'
+import {fly311} from './flight310.js'
+import {scenery311} from './scenery311.js'
 import {loadDetail} from './detail.js'
 import {streamArchitecture} from './model.js'
 import {visitURL,visitLabel,indoors} from './campus.js'
@@ -102,7 +103,7 @@ function move({a=ctrl.getAzimuthalAngle(),p=ctrl.getPolarAngle(),c=ctrl.target.c
  let start=ctrl.getAzimuthalAngle()
  tween={a:start,ad:Math.atan2(Math.sin(a-start),Math.cos(a-start)),p:ctrl.getPolarAngle(),pd:p-ctrl.getPolarAngle(),c:ctrl.target.clone(),end:c,z:cam.zoom,ze:T.MathUtils.clamp(z,ctrl.minZoom,ctrl.maxZoom),t:performance.now(),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:duration}
 }
-let flightTick=null
+let flightTick=null,flightScene,previewTime,requestedTime=null
 function animate(t){
  flightTick?.(t)
  if(tween){
@@ -116,7 +117,8 @@ function animate(t){
  ctrl.update()
  if(dirty){
   dirty=false
-  renderer.render(scene,cam)
+  if(flightTick)flightScene.reflect(renderer,economy303)
+  renderer.render(scene,flightTick?flightScene.camera:cam)
   if(!flightTick)layout()
  }
  requestAnimationFrame(animate)
@@ -198,7 +200,7 @@ function select(p,index=-1){
  if(index<0){
    if(indoors(p.id))btn(visitLabel(p.id),()=>location.href=visitURL(p.id))
    btn('步行漫游',()=>location.href='explore.html?place='+p.id)
-   btn('环绕查看',()=>move({c:pos(p),a:ctrl.getAzimuthalAngle()+Math.PI*.7,p:1.13,z:cam.zoom},2200))
+   btn('环绕查看',()=>beginFlight(p))
    btn('收藏地点',()=>location.href='member.html?place='+p.id)
    btn('从这出发',()=>planner.open(p.id,p.id==='p22'?'p29':'p22'))
    btn('到这里',()=>planner.open(p.id==='p29'?'p22':'p29',p.id))
@@ -316,6 +318,41 @@ function detail303(detail){
  })
  configure303(detail.scene,false);campus.add(detail.scene);dirty=true
 }
+function attachTimeControl(preview){
+ previewTime=preview
+ if(requestedTime!==null)previewTime(requestedTime)
+}
+function beginFlight(place=null){
+ if(flightTick||!places.length)return
+ tween=null;ctrl.enabled=false
+ const params=new URLSearchParams(location.search)
+ const modes311=['day','sunset','night','dawn']
+ let saved
+ try{saved=sessionStorage.getItem('light-preview')||localStorage.getItem('campus-light')}catch{}
+ const oldTime=Math.max(0,modes311.indexOf(document.documentElement.dataset.light||params.get('time')||saved))
+ if(!previewTime)document.documentElement.dataset.light=modes311[oldTime]
+ const restore=place||current
+ stop();hideSearch()
+ const orbit=place?{place,radius:Math.max(88,Math.min(255,(place.mesh?new T.Box3().setFromObject(place.mesh).getSize(v()).length():134)*.96))}:null
+ flightScene??=scenery311(scene)
+ flightTick=fly311({
+  places,orbit,
+  pose(t,plate){flightScene.draw(t,orbit,innerWidth/innerHeight,economy303,plate);dirty=true},
+  preview(i){requestedTime=i;document.documentElement.dataset.light=modes311[i];previewTime?.(i)},
+  onLeave(){
+   flightTick=null;ctrl.enabled=true;flightScene.hide();delete map.dataset.pool311
+   requestedTime=null
+   document.documentElement.dataset.light=modes311[oldTime];previewTime?.(oldTime)
+   for(const key of ['flight','orbit','at','pause'])params.delete(key)
+   history.replaceState(null,'','map.html'+(params.size?'?'+params:''))
+   resize()
+   if(restore)select(restore)
+   else{move(homeView());el('home').focus()}
+   dirty=true
+  }
+ })
+ resize();flightTick(performance.now())
+}
 function background303(){
  const label=document.getElementById('map303Detail')
  const update=s=>{if(label)label.textContent=s}
@@ -326,7 +363,7 @@ function background303(){
   try{
    campus.traverse(o=>{if(o.isMesh&&o.name.startsWith('树阵_'))o.visible=false})
    grove(scene,campus,null,renderer,true)(825,760.5,0,0,0)
-   createLighting({campus,scene,sun,ambient,renderer,onChange:()=>{dirty=true}})
+   createLighting({campus,scene,sun,ambient,renderer,onPreviewReady:attachTimeControl,onChange:()=>{dirty=true}})
   }catch(e){console.warn('Optional map detail',e)}
   document.documentElement.dataset.scenery=results.every(r=>r.status==='fulfilled')?'economy':'economy-core'
   update(results.every(r=>r.status==='fulfilled')?'省流 · 原版细节已补齐':'省流 · 部分细节未载入')
@@ -352,7 +389,7 @@ async function init(){
  if(!economy303){
   campus.traverse(o=>{if(o.isMesh&&o.name.startsWith('树阵_'))o.visible=false})
   grove(scene,campus,null,renderer,true)(825,760.5,0,0,0)
-  createLighting({campus,scene,sun,ambient,renderer,onMaterialReady:fn=>{dressLighting=fn},onChange:()=>{dirty=true}})
+  createLighting({campus,scene,sun,ambient,renderer,onPreviewReady:attachTimeControl,onMaterialReady:fn=>{dressLighting=fn},onChange:()=>{dirty=true}})
   attachArchitecture(detail=>{
    detail303(detail)
    detail.scene.traverse(dressLighting)
@@ -370,26 +407,8 @@ async function init(){
  else enrich(new GLTFLoader(),campus,()=>{renderer.shadowMap.needsUpdate=true;dirty=true})
  const params=new URLSearchParams(location.search)
  const target=places.find(p=>p.id===params.get('place'))
- if(params.get('flight')==='1'){
-  tween=null;ctrl.enabled=false
-  flightTick=fly310({
-   places,
-   pose(place,height,a,angle,span){
-    const center=pos(place,height)
-    if(mobile()&&place.id==='p29')center.z-=25
-    ctrl.target.copy(center);cam.position.copy(center).add(frame(a,angle))
-    cam.zoom=Math.min(W*unit/span,H*unit/(span*.7),ctrl.maxZoom)
-    cam.updateProjectionMatrix();dirty=true
-   },
-   onLeave(){
-    flightTick=null;ctrl.enabled=true
-    params.delete('flight')
-    history.replaceState(null,'','map.html'+(params.size?'?'+params:''))
-    resize();move(homeView());el('home').focus()
-   }
-  })
-  resize();flightTick(performance.now())
- }
+ if(params.get('flight')==='1')beginFlight()
+ else if(params.has('orbit')&&places.some(p=>p.id===params.get('orbit')))beginFlight(places.find(p=>p.id===params.get('orbit')))
  else if(params.has('from')&&params.has('to'))planner.open(params.get('from'),params.get('to'),params.get('via'))
  else if(params.has('route'))planner.open()
  else if(params.has('tour'))visit(Math.min(trip.length-1,Math.max(0,(parseInt(params.get('tour'))||1)-1)))

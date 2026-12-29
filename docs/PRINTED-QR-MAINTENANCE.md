@@ -100,3 +100,21 @@ python server/tools/ridges306.py ../N36E101.hgt.gz
 - [60 秒短片](https://wufen-qinshan.github.io/yunshang-qingli/visit.html?film=0) 按需加载。四种 H.264 / AAC 版本共用同一时间轴。点击章节可跳转，切换清晰度会保留位置。cuts310.json 让校门、图书馆、体育馆和夜间场景连接到漫游页面。特效源代码及素材需求见 tools/film310。
 - [三维飞越](https://wufen-qinshan.github.io/yunshang-qingli/map.html?flight=1) 在原 Three.js 地图里依次取景正南门、圆形广场、智慧学术中心、体育运动中心和全景。支持暂停、切镜、落地和退出，减少动态效果模式默认暂停。镜头为程序控制的模拟飞行。
 - 运行 `python -B server/tests/film310.py`，可加站点根地址。检查选章、换画质、飞越、退出和选点。另运行 `python -B server/tests/cinema300.py https://wufen-qinshan.github.io/yunshang-qingli/` 逐章检查。三维地图使用缓存键 310light，步行包仍为 309people。
+
+## 311 · 高原飞越与实景对照
+
+[原印刷入口](https://wufen-qinshan.github.io/yunshang-qingli/visit.html) 不变。打开菜单中的“三维飞越”，或从《青理 · 光迹》播放器进入。保留 paper-v300 论文快照，更新 main 在线展示。
+
+- [低空看水庭](https://wufen-qinshan.github.io/yunshang-qingli/map.html?flight=1&at=14&pause=1&time=sunset) 可拖动进度、切换四个时段和播放速度。镜头从南门飞往广场、学术中心和体育运动中心，再升至校园全景。全景里的落地位置在学术中心。减少动态效果模式初始暂停，播放时按站切换视图。
+- 在地图上选择任一地点，点“环绕查看”可绕地标旋转。直接访问 [体育运动中心](https://wufen-qinshan.github.io/yunshang-qingli/map.html?orbit=p23)。环绕模式的箭头前后跳五秒。退出后返回原地点。
+- 正南门、圆形广场中轴、学术中心水庭和体育运动中心提供左右拖动的对照视图。按需载入学校公开照片，使用手工选取的近似机位。水庭对照临时启用星夜。照片未做测量配准，不能用两侧的差异推算精度或变化量。
+- path311.js 对镜头和注视点分别做单调三次 Hermite 插值。scenery311.js 复用漫游地形和细节层，飞鸟由顶点着色器驱动。完整模式的低空水庭采用 512×320 镜像相机与斜近裁剪面，离开飞越释放渲染目标。省流模式采用解析近似反射。光照、鸟群、倒影、建筑细节与飞越轨迹均系模拟，轨迹不适用于真实无人机。
+- 运行 `node server/tests/path311.mjs` 检查关键帧和 1800 个相邻采样间隔。运行 `python -B server/tests/flight311.py` 检查实景、时段、进度与重复进入环绕。可附站点根地址验证线上版本。另运行 film310.py、surfaces305.py 和 people309.py。屏幕模拟未覆盖微信真机。两个三维包的缓存键均为 311sky。
+
+### 公开案例笔记
+
+以下参考来自 B 站公开视频的选段和简介。工程使用现有校园数据独立实现。
+
+- [飞渡科技 · 数字孪生智慧校园](https://www.bilibili.com/video/BV19b4y1g7pz/) 的街口视角展示道路与建筑尺度。用正南门的低空镜头作为起点。
+- [烈焰玫 · 成都理工大学网页 3D 校园漫游](https://www.bilibili.com/video/BV1cxCDz6E19/) 将建筑倒影与全校鸟瞰并置。把水庭反射和西宁盆地远景放在一条镜头轨迹里。
+- [zybkpro · React + Three.js 交互导览](https://www.bilibili.com/video/BV1VggH6GEnU/) 展示地标定位与双模式导览，简介提到播放速度。这里保留原路网，增加环绕、可拖动的时间轴和落地入口。

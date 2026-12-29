@@ -419,7 +419,7 @@ function lightShader(kind){
  }`
 }
 
-export function createLighting({campus,scene,sun,ambient,dome,renderer,onChange,onMaterialReady}){
+export function createLighting({campus,scene,sun,ambient,dome,renderer,onChange,onMaterialReady,onPreviewReady}){
  const field=makeLightField(),mineral=surfaceNoise(),level={value:0}
  const halos=dome?lampHalos(field.lamps,level):null
  if(halos)scene.add(halos)
@@ -512,5 +512,6 @@ export function createLighting({campus,scene,sun,ambient,dome,renderer,onChange,
   return s
  }}
  apply(Math.max(0,modes.findIndex(m=>m.id===choice)))
+ onPreviewReady?.(i=>{if(modes[i])apply(i)})
  return offset
 }

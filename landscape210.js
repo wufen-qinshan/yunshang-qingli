@@ -41,7 +41,7 @@ function flowerBed(){
  }
  return {geo,mat}
 }
-export function landscape210(scene){
+export function landscape210(scene,onWater){
  const groups=[],solid=new T.MeshStandardMaterial({roughness:.67,metalness:.12})
  const glow=new T.MeshBasicMaterial({toneMapped:false}),box=new T.BoxGeometry(),flowers=flowerBed()
  const o=new T.Object3D(),color=new T.Color()
@@ -137,6 +137,11 @@ export function landscape210(scene){
    vertexShader:`varying vec3 world;
     void main(){vec4 p=modelMatrix*vec4(position,1.);world=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
    fragmentShader:`uniform float phase,evening,twilight;varying vec3 world;
+    #ifdef POOL_CAMERA
+    uniform sampler2D mirror311;
+    uniform mat4 project311;
+    uniform float gain311;
+    #endif
     float noiseCell(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
     // Intersect a perturbed reflection ray with the south elevation. The grid
     // is the same 30 x 6 set of window bays used by the academic centre.
@@ -185,6 +190,16 @@ export function landscape210(scene){
       hit.y+=r1*.84+r2*.52;
       vec3 scene=elevation(hit.xy,sky);
       vec3 refl=mix(sky,scene,smoothstep(.045,.15,-ray.z));
+      #ifdef POOL_CAMERA
+      if(gain311>0.){
+       vec4 proj=project311*vec4(world,1.);
+       vec2 uv=proj.xy/proj.w*.5+.5;
+       uv+=vec2(.0014*r1+.00065*r2,.0023*r3+.0015*r1);
+       vec2 margin=min(uv,1.-uv);
+       float valid=smoothstep(.0,.03,min(margin.x,margin.y));
+       refl=mix(refl,texture2D(mirror311,uv).rgb,gain311*valid);
+      }
+      #endif
       vec3 bottom=mix(vec3(.012,.139,.148),vec3(.004,.016,.034),evening);
       float rim=min(11.47-abs(g.x-960.),23.47-abs(g.z-980.));
       vec3 col=mix(bottom,refl,.19+.53*f+.083*r1+.043*r2);
@@ -196,7 +211,7 @@ export function landscape210(scene){
       #include <colorspace_fragment>
     }`
   })
-  water=new T.Mesh(plane,mat);water.rotation.x=-Math.PI/2;water.position.y=.308;g.add(water)
+  water=new T.Mesh(plane,mat);water.rotation.x=-Math.PI/2;water.position.y=.308;g.add(water);onWater?.(water)
   for(const s of [-1,1]){
    for(let i=-5;i<=5;i++)light(s*11.49,.392,i*4.24,.067,.046,3.99,0xffdfa4)
   }

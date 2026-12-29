@@ -1,75 +1,119 @@
-// An opt-in camera track. Uses the map's existing renderer and campus meshes.
-export function fly310({places,pose,onLeave}){
- const stops=[
-  ['p29',-.24,.12,1.19,116,11],
-  ['p33', .1,-.29,1.06,276,5],
-  ['p22',-.48,.41,.82,265,21],
-  ['p23',-.96,-.55,1.14,242,12],
-  ['p22', .89,.21,.50,1060,4]
- ]
+import {markers311,stops311} from './path311.js'
+const photos={p29:['photo301-gate.jpg','正南门'],p33:['photo301-axis.jpg','校园中轴'],p22:['pool150.jpg','学术中心水庭'],p23:['photo301-arena.jpg','体育运动中心']}
+const periods=['day','sunset','night','dawn'],titles=['晴昼','晚霞','星夜','晨曦']
+const duration=30,stamp=t=>'00:'+String(Math.floor(t)).padStart(2,'0')
+export function fly311({places,orbit,pose,preview,onLeave}){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- let clock=0,playing=!reduced,old=performance.now(),index=-1,done=false
+ const params=new URLSearchParams(location.search)
+ const limit=t=>Math.min(duration,Math.max(0,t))
+ let clock=limit(Number(params.get('at'))||0),playing=!reduced&&!params.has('pause'),old=performance.now(),index=-1,done=false
+ let speed=1,redraw=true,comparing=false,mode=periods.indexOf(document.documentElement.dataset.light)
+ if(mode<0)mode=0
  const bar=document.createElement('section')
- bar.id='flight310';bar.setAttribute('aria-label','三维飞越')
- bar.innerHTML=`<style>
- body.fly310{height:100dvh} body.fly310>header, body.fly310 main>:not(#map):not(#status){display:none!important}
- body.fly310 main{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important}
- #flight310{position:fixed;inset:0;z-index:1200;overflow:hidden;pointer-events:auto;color:white;background:linear-gradient(#05112577,transparent 22%,transparent 68%,#050e1ee0);display:flex;flex-direction:column;justify-content:space-between;padding:max(20px,env(safe-area-inset-top)) 4vw max(22px,env(safe-area-inset-bottom));box-sizing:border-box}
- #flight310>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
- #flight310 h2{font-size:clamp(21px,3vw,40px);font-weight:550;letter-spacing:.09em;margin:0;color:white;text-shadow:0 2px 16px #0006}
- #flight310 small{color:white;letter-spacing:.16em;font-size:13px;text-shadow:0 1px 6px #001}
- #flight310 button,#flight310 a{display:inline-flex;align-items:center;justify-content:center;color:white;background:#061326bc;min-height:42px;border-radius:8px;padding:0 14px;border:1px solid #ffffff55;font-size:14px;text-decoration:none;cursor:pointer}
- #flight310 a{color:#112137;background:#ffdb9f;font-weight:600}
- #flight310 progress::-webkit-progress-value{background:#ffdb9f}
- #flight310 progress::-webkit-progress-bar{background:#ffffff35}
- #flight310 progress{display:block;width:100%;height:3px;border:0;accent-color:#ffdfad;margin:12px 0 16px}
- #flight310 nav{position:static;transform:none;left:auto;bottom:auto;height:auto;width:auto;padding:0;background:none;box-shadow:none;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
- #flight310 a{margin-left:auto}
- @media(max-width:420px){#flight310 button,#flight310 a{padding:0 10px;font-size:13px}}
- </style><div><small>光迹　/　三维飞越</small><button data-close>退出飞越</button></div>
- <section><h2 aria-live="polite"></h2><progress aria-label="飞越进度" max="30" value="0"></progress><nav>
- <button data-back aria-label="上一站">←</button><button data-play></button><button data-next aria-label="下一站">→</button>
- <a>落地漫游 ↗</a></nav></section>`
+ bar.id='flight310';bar.setAttribute('aria-label',orbit?'地标环绕':'三维飞越')
+ bar.innerHTML=`<div class="top311"><small>光迹　/　${orbit?'地标环绕':'三维飞越'}</small><button data-time></button><button data-close>退出${orbit?'环绕':'飞越'}</button></div>
+ <div class="split311" hidden>
+  <img alt=""><span>校园实景</span><span>三维模型</span>
+  <input type="range" min="3" max="97" value="50" aria-label="拖动比较实景和三维模型">
+  <i></i><output hidden>正在读取校园照片…</output>
+ </div>
+ <section class="deck311">
+  <div class="title311"><h2 aria-live="polite"></h2><button data-compare aria-pressed="false">实景对照</button></div>
+  <div class="rail311"><input type="range" min="0" max="30" step=".01" value="0" aria-label="镜头进度"><progress aria-hidden="true" max="30" value="0"></progress><time></time></div>
+  <nav><button data-back aria-label="上一站">←</button><button data-play></button><button data-next aria-label="下一站">→</button><button data-speed aria-label="切换播放速度">1×</button><a>落地漫游 ↗</a></nav>
+ </section>`
  document.body.append(bar);document.body.classList.add('fly310')
  const $=s=>bar.querySelector(s)
- const button=$('[data-play]'),progress=$('progress')
- const sync=()=>button.textContent=clock>=30?'重播':playing?'暂停':'播放'
+ const play=$('[data-play]'),seek=$('.rail311 input'),rate=$('[data-speed]'),split=$('.split311'),compare=$('[data-compare]'),image=$('img')
+ const modeBtn=$('[data-time]'),anchor=$('a')
+ const sync=()=>{play.textContent=clock>=duration?'重播':playing?'暂停':'播放';if(!modeBtn.disabled)modeBtn.textContent=titles[mode]+' ◇';rate.textContent=speed+'×'}
+ const place=()=>orbit?.place||places.find(p=>p.id===stops311[index])
+ function landing(){
+  const p=place(),q=new URLSearchParams({place:p.id,time:comparing&&p.id==='p22'?'night':periods[mode]})
+  if(params.has('save'))q.set('save',params.get('save'))
+  anchor.href='explore.html?'+q
+ }
+ function closeCompare(){
+  if(comparing){preview(mode);modeBtn.disabled=false;sync();redraw=true}
+  split.hidden=true;comparing=false;landing();compare.textContent='实景对照';compare.setAttribute('aria-pressed','false')
+ }
+ compare.onclick=()=>{
+  if(comparing){closeCompare();return}
+  const photo=photos[place().id]
+  if(!photo)return
+  playing=false;sync()
+  comparing=true;redraw=true;split.hidden=false
+  compare.textContent='关闭对照';compare.setAttribute('aria-pressed','true')
+  if(place().id==='p22'){preview(2);modeBtn.textContent='星夜';modeBtn.disabled=true}
+  landing()
+  const output=$('output')
+  output.hidden=false;output.textContent='正在读取校园照片…'
+  image.hidden=true
+  image.onload=()=>{output.hidden=true;image.hidden=false}
+  image.onerror=()=>{output.textContent='照片未加载，请关闭对照后重试'}
+  image.alt=photo[1]+'实景参考';image.src=photo[0]
+ }
+ $('.split311 input').oninput=e=>split.style.setProperty('--cut',e.target.value+'%')
  function tick(t){
   if(done)return
-  if(playing&&!document.hidden)clock=Math.min(30,clock+Math.max(0,Math.min(.12,(t-old)/1000)))
+  if(playing&&!document.hidden)clock=limit(clock+Math.max(0,Math.min(.16,(t-old)/1000))*speed)
   old=t
-  const i=Math.min(4,Math.floor(clock/6)),u=clock/6-i
-  if(i===index&&!playing)return
-  if(clock>=30){playing=false;sync()}
-  const [id,a,b,p,span,h]=stops[i],place=places.find(x=>x.id===id)
+  if(!playing&&!redraw)return
+  const i=Math.min(4,Math.floor(clock/6))
+  const render=redraw||!reduced||!playing||i!==index
+  redraw=false
+  if(clock>=duration){playing=false;sync()}
   if(index!==i){
    index=i
-   $('h2').textContent=i===4?'校园全景':place.name
-   $('a').href='explore.html?place='+id+(new URLSearchParams(location.search).get('save')==='1'?'&save=1':'')
-   bar.dataset.stop=id
+   const p=place()
+   $('h2').textContent=!orbit&&i===4?'校园全景':p.name
+   bar.dataset.stop=p.id;compare.hidden=!photos[p.id]||!orbit&&i===4
+   landing()
   }
-  progress.value=clock
-  const e=reduced?.5:u*u*(3-2*u)
-  pose(place,h,a+e*(b-a),p,span*(1.09-.18*e)*(i===0&&innerWidth<680?.7:1))
+  const pct=clock/duration*100+'%'
+  seek.value=clock;seek.style.setProperty('--played',pct)
+  $('progress').value=clock
+  const label=stamp(clock)+' / 00:30'
+  if($('time').textContent!==label)$('time').textContent=label
+  if(render)pose(reduced&&playing?(orbit?i*6:markers311[i]):clock,comparing?place().id:null)
  }
- function skip(step){clock=Math.min(24,Math.max(0,(index+step)*6));index=-1;sync();tick(performance.now())}
+ function jump(t){
+  closeCompare();clock=limit(t);redraw=true;sync()
+  old=performance.now();tick(old)
+ }
+ function skip(step){
+  if(orbit)jump((clock+step*5+duration)%duration)
+  else jump(markers311[Math.min(4,Math.max(0,index+step))])
+ }
  function end(){
-  done=true;document.getElementById('map').removeEventListener('webglcontextlost',end);removeEventListener('keydown',key,true);removeEventListener('resize',resize)
+  if(done)return
+  done=true
+  removeEventListener('keydown',key,true);removeEventListener('resize',resize);document.removeEventListener('visibilitychange',resume)
+  document.getElementById('map').removeEventListener('webglcontextlost',end)
   bar.remove();document.body.classList.remove('fly310');onLeave()
  }
  function key(e){
   if(!['Escape','ArrowRight','ArrowLeft','Space'].includes(e.code))return
   if(e.code==='Space'&&e.target.closest?.('button,a'))return
+  if(e.code.startsWith('Arrow')&&e.target.tagName==='INPUT')return
   e.preventDefault();e.stopImmediatePropagation()
-  if(e.code==='Escape')end()
-  else if(e.code==='Space')button.click()
+  if(e.code==='Escape')comparing?closeCompare():end()
+  else if(e.code==='Space')play.click()
   else skip(e.code==='ArrowRight'?1:-1)
  }
- function resize(){index=-1}
- button.onclick=()=>{if(clock>=30){clock=0;index=-1}playing=!playing;sync()}
+ function resize(){redraw=true}
+ function resume(){old=performance.now()}
+ seek.oninput=()=>{playing=false;jump(Number(seek.value))}
+ play.onclick=()=>{closeCompare();if(clock>=duration)jump(0);playing=!playing;old=performance.now();sync()}
+ rate.onclick=()=>{speed=speed===1?1.5:speed===1.5?2:speed===2?.5:1;sync()}
+ modeBtn.onclick=()=>{closeCompare();mode=(mode+1)%4;preview(mode);redraw=true;sync();landing()}
+ if(orbit){
+  $('[data-back]').setAttribute('aria-label','后退五秒')
+  $('[data-next]').setAttribute('aria-label','前进五秒')
+ }
  $('[data-back]').onclick=()=>skip(-1);$('[data-next]').onclick=()=>skip(1)
  $('[data-close]').onclick=end
- addEventListener('keydown',key,true);addEventListener('resize',resize)
+ addEventListener('keydown',key,true);addEventListener('resize',resize);document.addEventListener('visibilitychange',resume)
  document.getElementById('map').addEventListener('webglcontextlost',end)
  sync();tick(old)
  return tick

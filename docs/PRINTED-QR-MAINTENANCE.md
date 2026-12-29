@@ -83,3 +83,13 @@ python server/tools/ridges306.py ../N36E101.hgt.gz
 - verge308.js 生成 34 段低矮花境和 5,208 丛草花，路面材质和草地共用步道遮罩。花境在玩家附近复用实例，低画质抽样，冬季隐藏花草并显示积雪。教学楼与书院玻璃增加分格和百叶。
 - mobility.js 使用行进方向的局部坐标计算横向让行，跟随已有路线前进。适用于普通漫游的模拟行人和骑行者，未实现全局人群避障。突然靠近、狭窄处或高速交会仍可能穿模。
 - 在仓库根目录运行 `node server/tests/landscape308.mjs` 检查花境可重复性、道路间距、树灯重叠、实例上限和三种时间步的会车。另运行 `python -B server/tests/grove304.py` 和 `python -B server/tests/surfaces305.py` 检查树木及浏览器渲染。屏幕模拟不能替代微信真机性能测试。
+
+## 309 · 断网恢复、人物近景与同学回礼
+
+[原印刷入口](https://wufen-qinshan.github.io/yunshang-qingli/visit.html) 保持不变。main 展示新版，paper-v300 仍保留论文归档。
+
+- [早上七点的唐古书院](https://wufen-qinshan.github.io/yunshang-qingli/explore.html?place=p02&hour=7) 可在普通漫游时按 G 挥手，或从角色动作里选挥手。附近 9 米内、面前的模拟同学最多两人回应。结伴行走沿用原有可见人数上限，狭窄处仍有穿模可能。人物和行为均为本地模拟，不表示真实在线人数或实测人流。
+- [角色特写](https://wufen-qinshan.github.io/yunshang-qingli/explore.html?place=p22&portrait=1) 也可用 R 进入。默认男生穿高原山湖图案夹克，保留原有试穿和存档。改进发丝、五官、微笑与挥手姿态。
+- 漫游和完整地图先渲染主体模型，建筑细节在后台接入现有灯光。建筑下载重试失败可点“补载建筑”。启动脚本超过约 6.5 秒未到时，页面提供重新加载和轻量地图。可流式读取的关键模型连续 12 秒没有进度会重试一次。已收到的数据仍按原清单校验。弱网模式及完整画质设置沿用原偏好。
+- 修改 network180.js 时同步更新两个三维 HTML 中的内联副本。修改 places.json、terrain.json 或三维源码后按上面两条 esbuild 命令重新打包，并同步入口及 server/build.py 的缓存键。
+- 运行 `python -B server/tests/people309.py` 在独立浏览器上下文中延迟启动脚本和建筑、模拟建筑 HTTP 503，并检查补载、行人挥手、角色特写和保存穿搭。追加公开站点根地址可复查线上正常流程，不向公网注入故障。触摸屏模拟不能替代微信真机验证。

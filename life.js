@@ -1,3 +1,4 @@
+import {partner309,exchange309} from './companions309.js'
 import {student,defaults} from './student.js'
 import * as T from './vendor/three.module.js'
 import {unit,elevation} from './terrain.js'
@@ -21,6 +22,16 @@ export function createLife(scene,button,trips=[],terrain){
   }}
   crowd.push({loop,mode:0,offset:trip.meters*(.15+(i*7%10)*.07),speed:trip.speed,scale:.95+(i%5)*.023,phases:trip.phases})
  }
+ // Give selected pedestrians a partner during the corresponding campus period.
+ // Partners share the existing draw budget, including on small screens.
+ const friends=new Map(),responses=new Map()
+ for(const [i,a] of crowd.entries()){
+  if(!a.mode&&(i%3===0||i===1||i===52||a.phases&&i%2===0)){
+   a.side309=i%2?1:-1
+   friends.set(i,{...a,scale:.95+.019*(i%5)})
+  }
+ }
+ let nearby=[],cooldown=0
  const group=new T.Group()
  group.name='校园生活 · 模拟'
  scene.add(group)
@@ -91,7 +102,7 @@ export function createLife(scene,button,trips=[],terrain){
  }
  const visitors=new Map(),pieces=new Map(),previousCrowd=new Set()
  const fixed=new T.MeshStandardMaterial({vertexColors:true,roughness:.8})
- function detailed(i,p,a,meters){
+ function detailed(i,p,a,meters,turn,nod,wave){
   let entry=visitors.get(i)
   if(!entry){
    const actor=student()
@@ -105,17 +116,18 @@ export function createLife(scene,button,trips=[],terrain){
   entry.meters=meters
   actor.root.position.copy(root.position);actor.root.scale.setScalar(a.scale)
   actor.pose(contiguous74?Math.max(.001,delta/a.speed):.04,contiguous74?travel74:0,Math.PI-p.heading,false,meters/a.speed,a.mode)
+  actor.social309(turn,nod,wave,elapsed)
   actor.root.updateMatrixWorld(true)
   actor.root.traverseVisible(o=>{
    if(!o.isMesh||o.material.transparent)return
    // The toon face carries the eyes, skin and expression in its texture.
    // Batch identical portraits (including blink state), preserving the map.
-   if(o.userData.portrait306){
+   if(o.userData.portrait306||o.userData.fabric309){
     const key=o.material.map
     let face=pieces.get(key)
     if(!face){
      face=batch(o.geometry,crowd.length,o.material.clone())
-     face.name='行人 · 面部表情';pieces.set(key,face)
+     face.name=o.userData.fabric309?'行人 · 夹克':'行人 · 面部表情';pieces.set(key,face)
     }
     face.setMatrixAt(face.count++,o.matrixWorld)
     return
@@ -158,6 +170,7 @@ export function createLife(scene,button,trips=[],terrain){
  try{enabled=(localStorage.getItem('campus-life')??String(enabled))==='true'}catch{}
  function update(){
   group.visible=enabled
+  if(!enabled){nearby=[];responses.clear();button.dataset.visiblePeople=button.dataset.pairs309=button.dataset.replies309='0'}
   if(!enabled)for(const v of walkingBuses)if(v)v.visible=false
   button.setAttribute('aria-pressed',String(enabled))
   button.title=enabled?'暂停模拟行人与接驳车':'显示模拟行人与接驳车'
@@ -169,7 +182,12 @@ export function createLife(scene,button,trips=[],terrain){
   enabled=!enabled;update()
   try{localStorage.setItem('campus-life',String(enabled))}catch{}
  }
- return function frame(now,x,y,lean,moving,yaw){
+ function greet(){
+  if(!enabled||performance.now()<cooldown||!nearby.length)return
+  cooldown=performance.now()+2850
+  for(const [j,i] of nearby.slice(0,2).entries())responses.set(i,elapsed+.24+j*.32)
+ }
+ function frame(now,x,y,lean,moving,yaw){
   if(document.hidden)return false
   const first=last<0
   if(!enabled){last=now;return first}
@@ -197,17 +215,49 @@ export function createLife(scene,button,trips=[],terrain){
   }
   candidates.sort((a,b)=>(a.d*(previousCrowd.has(a.i)?.81:1))-(b.d*(previousCrowd.has(b.i)?.81:1))||a.i-b.i)
   const budget=(innerWidth<660?[6,10,14]:[9,17,25])[quality]??10
-  const chosen=candidates.slice(0,budget)
+  const chosen=[]
+  let pairs=0,replies=0
+  for(const item of candidates){
+   if(chosen.length>=budget)break
+   const {i,a,d,meters}=item
+   chosen.push(item)
+   const companion=friends.get(i)
+   if(!companion||chosen.length>=budget||sprint||!terrain||d>42**2)continue
+   if(phase===7||night&&phase!==6||phase===3&&i%2===1)continue
+   const id=i+crowd.length
+   const q=partner309(a,meters,terrain,x,y,previousCrowd.has(id)?dt:0)
+   const dist=(x-q.x)**2+(y-q.y)**2
+   item.conversation=a.side309*a.lane309
+   chosen.push({i:id,p:q,d:dist,a:companion,meters,conversation:-item.conversation,friendOf:i})
+   pairs++
+  }
   for(const {i,p,a,d} of chosen){
    if(d<13**2||a.avoid||a.side)yieldToWalker(a,p,x,y,previousCrowd.has(i)?dt:0,terrain)
   }
+  for(const [i,since] of responses)if(elapsed-since>2.42)responses.delete(i)
+  nearby=chosen.filter(({a,p,d})=>!a.mode&&d<(9/unit)**2&&!behind(p,1))
+   .sort((a,b)=>a.d-b.d).map(v=>v.i)
   previousCrowd.clear()
-  for(const {i,p,a,d,meters} of chosen){
+  for(const {i,p,a,d,meters,conversation,friendOf} of chosen){
    base(p,a.scale)
    previousCrowd.add(i)
-   detailed(i,p,a,meters)
+   let turn=0,nod=0,wave=0
+   if(conversation){
+    const [listen,beat]=exchange309(elapsed,friendOf??i,friendOf!=null)
+    turn=conversation*.41*listen;nod=beat
+   }
+   if(responses.has(i)){
+    const t=elapsed-responses.get(i)
+    wave=T.MathUtils.smoothstep(t,0,.32)*(1-T.MathUtils.smoothstep(t,1.63,2.4))
+    const toward=Math.atan2(x-p.x,y-p.y)-p.heading
+    turn+=wave*T.MathUtils.clamp(Math.atan2(Math.sin(toward),Math.cos(toward)),-.59,.59)
+    if(wave>.12)replies++
+   }
+   detailed(i,p,a,meters,turn,nod,wave)
    visible++
   }
+  button.dataset.pairs309=String(pairs)
+  button.dataset.replies309=String(replies)
   for(let i=0;i<starts.length;i++){
    const old=pose(shuttle,busOffsets[i]),ahead=pose(shuttle,busOffsets[i]+5),vx=(ahead.x-old.x)*unit,vy=(ahead.y-old.y)*unit
    const px=(x-old.x)*unit,py=(y-old.y)*unit,length=Math.hypot(vx,vy)||1
@@ -232,5 +282,6 @@ export function createLife(scene,button,trips=[],terrain){
   button.dataset.visiblePeople=String(previousCrowd.size)
   return first||visible>0||previous>0
  }
+ return Object.assign(frame,{greet})
 }
 

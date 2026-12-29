@@ -419,12 +419,12 @@ function lightShader(kind){
  }`
 }
 
-export function createLighting({campus,scene,sun,ambient,dome,renderer,onChange}){
+export function createLighting({campus,scene,sun,ambient,dome,renderer,onChange,onMaterialReady}){
  const field=makeLightField(),mineral=surfaceNoise(),level={value:0}
  const halos=dome?lampHalos(field.lamps,level):null
  if(halos)scene.add(halos)
  const cache=new Map()
- campus.traverse(o=>{
+ function dress(o){
   if(!o.isMesh)return
   const kind=surface(o)
   if(!kind)return
@@ -446,7 +446,9 @@ export function createLighting({campus,scene,sun,ambient,dome,renderer,onChange}
    cache.set(key,mat)
   }
   o.material=cache.get(key)
- })
+ }
+ campus.traverse(dress)
+ onMaterialReady?.(dress)
  let choice=new URLSearchParams(location.search).get('time')
  if(modes.some(m=>m.id===choice)){
   // Preview links only override the active tab, leaving the saved choice intact.

@@ -1,3 +1,4 @@
+import {observer309} from './observer309.js'
 import * as T from './vendor/three.module.js'
 import {mergeGeometries} from './vendor/utils/BufferGeometryUtils.js'
 export const kits152=[
@@ -67,7 +68,8 @@ function build(id){
   }
  }
  const accessories=part()
- if(!male)for(let s of [-1,1]){
+ if(male){cache.set(id,{accessories});return cache.get(id)}
+ for(let s of [-1,1]){
   for(let i=0;i<9;i++){
    let a=i/8,r=id===1?.22:.154-.13*a,x=s*r,z=id===1?.07:.036+.1*a
    let y=-.29-.25*sin(a*2.35)-.039*cos(i*3)
@@ -75,7 +77,7 @@ function build(id){
   }
   strand([[s*.115,.208,-.08],[s*.145,.067,-.103],[s*.139,-.12,-.131],[s*.204,-.26,-.167]],.021,hair)
  }
- const locks=male?null:part()
+ const locks=part()
  function pleat(y0,y1,r0,r1,col,depth=.84,ruffle=.012){
   let geo=new T.CylinderGeometry(1,1,1,112,7,true),p=geo.attributes.position
   for(let i=0;i<p.count;i++){
@@ -84,35 +86,33 @@ function build(id){
   }
   geo.computeVertexNormals();add(geo,col,(y,x)=>.98+.1*sin(x*53))
  }
- if(!male){
+ {
   pleat(.083,-.494,.195,.389,white,.92,.023)
   pleat(.098,-.454,.205,.392,cloth,.92,.019)
   pleat(-.402,-.417,.378,.384,gold,.92,.019)
   pleat(.105,-.315,.212,.353,edge,.93,.016)
   pleat(-.292,-.314,.35,.357,gold,.93,.016)
   for(let j=0;j<14;j++)jewel(.335*sin(j*tau/14),-.257,.313*cos(j*tau/14),.015,white)
- }else{
-  for(let s of [-1,1])strand([[s*.11,.19,.123],[s*.153,-.075,.203],[s*.223,-.32,.267]],.066,cloth)
  }
  const mantle=part()
  pleat(.139,.063,.215,.218,ink,.85,.004)
  pleat(.118,.106,.22,.219,gold,.85,.004)
  // Raised knit collar connects the neck to the tapered shoulder fabric.
- pleat(.545,.484,.069,.148,male?cloth:white,.82,.002)
+ pleat(.545,.484,.069,.148,white,.82,.002)
  pleat(.548,.524,.072,.108,ink,.84,.001)
  pleat(.536,.528,.103,.114,gold,.78,.001)
- pleat(.526,.342,.118,.288,male?cloth:white,.74,.004)
+ pleat(.526,.342,.118,.288,white,.74,.004)
  pleat(.383,.36,.257,.282,edge,.74,.005)
  pleat(.355,.343,.281,.29,gold,.73,.005)
  for(let i=0;i<3;i++)jewel(0,.294-.055*i,-.174,.011,gold)
- if(!male)for(let s of [-1,1]){
+ for(let s of [-1,1]){
   strand([[s*.078,.38,-.181],[s*.073,.261,-.175],[s*.14,.13,-.148]],.019,edge)
   jewel(s*.144,.136,-.158,.014,gold)
  }
  
  pleat(.389,.369,.25,.255,gold,.82,.005)
- bow(0,.391,-.209,.087,male?edge:cloth)
- bow(0,.113,.2,male?.058:.126,edge)
+ bow(0,.391,-.209,.087,cloth)
+ bow(0,.113,.2,.126,edge)
  jewel(0,.105,-.192,.038,edge)
  for(let s of [-1,1]){
   strand([[0,.106,-.191],[s*.129,.049,-.161],[s*.218,.091,0]],.004,gold,false)
@@ -129,6 +129,15 @@ export function atelier(head,body){
   id=theme(l)
   for(let o of Object.values(pieces))o.visible=false
   if(id<0)return
+  if(id===6){
+   if(!pieces.shell){
+    const {geometry,material}=observer309()
+    pieces.shell=new T.Mesh(geometry,material)
+    pieces.shell.name='逐日 · 雪线夹克';pieces.shell.userData.fabric309=true
+    body.add(pieces.shell)
+   }
+   pieces.shell.visible=true
+  }
   for(let [name,geo] of Object.entries(build(id))){
    if(!geo||l.hat&&['accessories','locks'].includes(name))continue
    let o=pieces[name]
@@ -140,7 +149,7 @@ export function atelier(head,body){
   }
  }
  function move(t,weight,seated,phase){
-  if(id<0)return
+  if(id<0||id===6)return
   const {locks,mantle}=pieces
   if(locks){locks.rotation.z=.038*sin(t*2.7)+weight*.045*sin(phase-.32);locks.rotation.x=-.05-weight*.19}
   mantle.scale.y=seated?.37:1;mantle.scale.z=1+.26*weight

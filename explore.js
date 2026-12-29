@@ -8,7 +8,7 @@ import {installQuest106,installMotion106} from './quest106.js'
 import {installGeo77} from './geo77.js'
 import {installEvidence105} from './evidence105.js'
 import {loadCampus,enrich} from './model.js'
-import {loadDetail} from './detail.js'
+import {streamArchitecture} from './model.js'
 import {courier} from './relay.js'
 import {highland} from './highland.js'
 import {transit,bikeStyle} from './ride.js'
@@ -118,7 +118,7 @@ async function start(){
   }
   motorGame?.clear();shadowX=Infinity;dirty=true;renderer.shadowMap.needsUpdate=true
  })
- let walker=null,lastRest=0
+ let walker=null,lastRest=0,greetNearby=null
  window.campusLocation=()=>inside.active?el('rooms').dataset.place:walker?nearest().id:spawn.id
  const stops=args.get('stops')?.split('.')||[]
  let leg=Number(args.get('leg'))
@@ -171,6 +171,7 @@ async function start(){
   el('play').click()
  }
  snapshotButton(renderer,cam,()=>inside.active?inside.portrait():walker&&{actor:walker,scene,yaw,label:(featured||nearest()).name},(name)=>{
+  if(name==='wave'&&!inside.active)greetNearby?.()
   if(name&&ride.mode)park()
   if(name&&!third)el('pov').click()
   dirty=true
@@ -212,12 +213,17 @@ async function start(){
  }
  inspect.onclick=examine
  lens.onclick=e=>{
-  if(e.target.dataset.look==='wave'){walker.gesture('wave');window.campusLive?.act('wave')}
+  if(e.target.dataset.look==='wave'){wave309()}
   if(e.target.dataset.look==='zoom'){closeUp=!closeUp;e.target.textContent=closeUp?'全身':'特写'}
   if(e.target.dataset.look==='exit')endInspect()
   dirty=true
  }
  addEventListener('portalopen',endInspect)
+ function wave309(){
+  if(blocked()||ride.mode||ride.lift||window.racing27)return
+  walker.gesture('wave');greetNearby?.();window.campusLive?.act('wave')
+  dirty=true
+ }
  function inspectView(){
   const target=walker.root.position,dx=Math.sin(spin),dz=-Math.cos(spin)
   const fov=closeUp?37:46
@@ -234,6 +240,7 @@ async function start(){
  addEventListener('keydown',e=>{
   if(e.target.closest?.('#socialPanel')||document.querySelector('dialog[open]')||e.target.tagName==='SELECT'||e.target.id==='scrub'&&e.code.startsWith('Arrow')||e.ctrlKey||e.metaKey||e.altKey)return
   if(e.target.closest?.('input,textarea,[contenteditable=true]')||e.isComposing)return
+  if(e.code==='KeyG'&&!e.repeat){wave309();return}
   if(e.code==='KeyR'&&!e.repeat){examine();return}
   if(examining&&['Escape','KeyW','KeyS','KeyA','KeyD','KeyB','KeyV','KeyF','Space','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))endInspect()
   if(e.code==='KeyC'&&!inside.active&&!e.repeat){cycleView();return}
@@ -315,13 +322,8 @@ async function start(){
   await resume
   nearDoor=null;dirty=true
  }
- const [model,detail]=await Promise.all([loadCampus(new GLTFLoader()),loadDetail(new GLTFLoader(),'architecture').catch(()=>null)])
- if(detail)detail.scene.traverse(o=>{
-  if(!o.isMesh||!o.name.includes('广场铺装'))return
-  o.material=o.material.clone()
-  o.material.polygonOffset=true;o.material.polygonOffsetFactor=-2;o.material.polygonOffsetUnits=-3
- })
- if(detail)model.scene.add(detail.scene)
+ const attachArchitecture=streamArchitecture(new GLTFLoader())
+ const model=await loadCampus(new GLTFLoader())
  scene.fog=new T.FogExp2(0xc7e1ed,.0037)
  const ambient=new T.HemisphereLight()
  scene.add(model.scene,dome,ambient)
@@ -338,7 +340,7 @@ async function start(){
  sun.shadow.camera.updateProjectionMatrix()
  sun.shadow.normalBias=.037;sun.shadow.bias=-.000092
  model.scene.updateMatrixWorld(true)
- model.scene.traverse(o=>{
+ function prepareMesh(o){
   if(!o.isMesh)return
   o.receiveShadow=true
   o.matrixAutoUpdate=false;o.updateMatrix()
@@ -356,15 +358,18 @@ async function start(){
    texture=o.material.map
    texture.anisotropy=Math.min(6,renderer.capabilities.getMaxAnisotropy())
   }else o.castShadow=!o.name.includes("广场铺装")
- })
+ }
+ model.scene.traverse(prepareMesh)
  const actor=student(true,bikeStyle()),grass=meadow(scene,texture)
  walker=actor;scene.add(actor.root)
  addEventListener('wear',e=>{actor.dress(e.detail);dirty=true})
  const trips=trips65(terrain)
  const life=createLife(scene,el('life'),trips,terrain)
+ greetNearby=life.greet
  const details210=landscape210(scene),landmark150=architecture150(scene),exterior=exterior65(scene),flights=flights65(scene)
  canvas.dataset.trips65=String(trips.length)
- const lightOffset=createLighting({campus:model.scene,scene,sun,ambient,dome,renderer,onChange:()=>{dirty=true}})
+ let dressLighting
+ const lightOffset=createLighting({onMaterialReady:fn=>{dressLighting=fn},campus:model.scene,scene,sun,ambient,dome,renderer,onChange:()=>{dirty=true}})
  actor.silhouette(scene,lightOffset)
  // Keep a single light in the program across mount/dismount and time changes.
  const headlight=new T.SpotLight(0xffedca,0,15,.44,.77,1.63)
@@ -939,6 +944,20 @@ async function start(){
  addEventListener('ql-draw',()=>{lastRadar=-Infinity;dirty=true})
  dispatchEvent(new Event('game-ready'))
  tick(last);el('loading').hidden=true
+ attachArchitecture(({scene:root})=>{
+  model.scene.add(root)
+  root.updateMatrixWorld(true)
+  root.traverse(o=>{
+   if(!o.isMesh)return
+   if(o.name.includes('广场铺装')){
+    o.material=o.material.clone()
+    o.material.polygonOffset=true;o.material.polygonOffsetFactor=-2;o.material.polygonOffsetUnits=-3
+   }
+   prepareMesh(o);dressLighting(o);seasons.dress(o)
+   if(o.name.startsWith('树阵_'))o.visible=false
+  })
+  refreshRange=true;renderer.shadowMap.needsUpdate=true;dirty=true
+ })
  if(args.has('stamp'))notice('已抵达'+spawn.name+'，点击「打卡」点亮足迹')
  enrich(new GLTFLoader(),model.scene,()=>{
   treeX=Infinity;renderer.shadowMap.needsUpdate=true;dirty=true

@@ -33,7 +33,7 @@ function read(spec,low=false,progress){
    let timer
    function active(){
     clearTimeout(timer)
-    timer=setTimeout(()=>controller.abort(),low?45000:35000)
+    timer=setTimeout(()=>controller.abort(),low?45000:12000)
     if(!low)window.campusLoading?.active()
    }
    active()
@@ -55,7 +55,7 @@ function read(spec,low=false,progress){
      data=bytes.buffer.slice(0,offset)
     }else{
      clearTimeout(timer)
-     timer=setTimeout(()=>controller.abort(),low?90000:75000)
+     timer=setTimeout(()=>controller.abort(),low?90000:30000)
      data=await r.arrayBuffer()
      progress?.(data.byteLength)
     }
@@ -157,6 +157,36 @@ export function prepare(){
 export async function detail(loader,name){
  const raw=await read(extras[name])
  return loader.parseAsync(await unpack([raw]),'')
+}
+// Start alongside the main mesh. A delayed or missing facade never holds up input.
+export function streamArchitecture(loader){
+ const html=document.documentElement
+ html.dataset.architecture='loading'
+ const fetchDetail=()=>detail(loader,'architecture').catch(()=>null)
+ const first=fetchDetail()
+ return async attach=>{
+  let retry
+  async function finish(task){
+   const parts=await task
+   if(parts){
+    attach(parts)
+    html.dataset.architecture='ready'
+    retry?.remove()
+    return
+   }
+   html.dataset.architecture='missing'
+   if(!retry){
+    retry=document.createElement('button')
+    retry.className='ql-detail-retry'
+    retry.style.top='42%'
+    retry.textContent='补载建筑'
+    retry.onclick=()=>{retry.disabled=true;finish(fetchDetail())}
+    document.body.append(retry)
+   }
+   retry.disabled=false
+  }
+  await finish(first)
+ }
 }
 export async function loadCampus(loader){
  const data=await prepare()

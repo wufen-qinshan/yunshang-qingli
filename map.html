@@ -2,12 +2,69 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="application-name" content="qhit-campus">
-<script src="network180.js?v=300quality"></script><script>/* Prioritize only the original map geometry required to draw the first frame. */
+<script>/* Inline network180.js so model preloads need no extra round trip. */
+/* A URL override never changes the preference stored for this browser. */
+(()=>{
+ const key='ql.bandwidth180'
+ const mode=()=>{
+  try{const m=localStorage.getItem(key);if(['auto','lite','full'].includes(m))return m}catch{}
+  return 'auto'
+ }
+ const mobile=()=>matchMedia('(max-width:720px)').matches||!!navigator.userAgentData?.mobile;
+ const automatic=()=>{const c=navigator.connection;return !!(c?.saveData||/^(?:slow-2g|2g|3g)$/.test(c?.effectiveType||''))}
+ function low(){
+  const choice=mode()
+  return choice==='lite'||(choice==='auto'&&automatic())
+ }
+ function set(m){
+  try{localStorage.setItem(key,m);return true}catch{return false}
+ }
+ const url=new URL(location.href),params=url.searchParams
+ if(/\/(explore|map)(?:\.html)?$/.test(url.pathname)&&!params.has('save')&&!params.has('hd')&&low()){
+  params.set('save','1')
+  try{history.replaceState(history.state,'',url)}catch{}
+ }
+ const cache=new Map()
+ function load(file){
+  if(!cache.has(file))cache.set(file,fetch(file).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{cache.delete(file);throw e}))
+  return cache.get(file)
+ }
+ function chosen(){try{return localStorage.getItem(key)!=null}catch{return false}}
+ function filmQuality(){
+  if(mode()==='full')return '720'
+  const c=navigator.connection
+  if(low())return c?.saveData||/2g$/.test(c?.effectiveType||'')?'144':'240'
+  return (c?.downlink>=6 || (!mobile()&&!c?.downlink))?'720':'360'
+ }
+ window.net180={mode,low,set,load,chosen,mobile,filmQuality}
+ addEventListener('DOMContentLoaded',()=>{
+  const select=document.querySelector('#bandwidth180')
+  if(!select)return
+  const enter=document.querySelector('.welcomeActions .enter')
+  function sync(){
+   select.value=mode()
+   const active=low()
+   const overview=mobile()
+   enter.href=(overview?'map.html':'explore.html')+'?place=p29'+(active?'&save=1':'')
+   if(enter.firstChild?.nodeType===3)enter.firstChild.nodeValue=overview?'三维校园总览 ':'进入校园 '
+   document.querySelector('#netHint180').textContent=(active?'省流 · 基础纹理':'完整 · 高清地表与建筑')+'，短片点击后加载'
+  }
+  select.onchange=()=>{
+   if(set(select.value))sync()
+   else document.querySelector('#netHint180').textContent='无法保存偏好，可用菜单直接进入省流漫游。'
+  }
+  sync();addEventListener('pageshow',sync);addEventListener('storage',sync)
+  navigator.connection?.addEventListener?.('change',sync)
+  matchMedia('(max-width:720px)').addEventListener?.('change',sync)
+ })
+})()
+
+</script><script>/* Prioritize only the original map geometry required to draw the first frame. */
 (()=>{const q=new URLSearchParams(location.search),lite=q.get('save')==='1';
  const core=lite?['map303-core.mesh','442967a3b6cc7613403f03b3f5ce249d5c970ec8e3b3ebf42e8b8b9600ab76b6']:['hotfix301-campus-full.mesh','e067ebe7aacb1bded8ae65eee5b88772edebecb94e207fbc6c57d6f50451843c'];
  const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.fetchPriority='high';l.href=core[0]+'?v='+core[1];document.head.append(l);
 })()</script><title>三维校园 · 云上青理</title>
-<link rel="modulepreload" href="hotfix303-map.js?v=308verge"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="routes.css"><link rel="stylesheet" href="lighting.css"><link rel="icon" href="data:,">
+<link rel="modulepreload" href="hotfix303-map.js?v=309people"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="routes.css"><link rel="stylesheet" href="lighting.css"><link rel="icon" href="data:,">
 
 <link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="console.css"><style>
         #loading:not([hidden]),#status:not([hidden]){z-index:18;display:grid;place-items:center;align-content:center;gap:0;pointer-events:auto}
@@ -84,7 +141,22 @@
 <div id="status" role="status" class="panel"><section class="ql-wait"><strong>正在准备三维校园</strong><progress max="1" value=".04"></progress><small>若加载过慢，可切换到轻量地图。</small><div><a href="pocket.html">轻量地图</a><button type="button" hidden>重新加载</button></div></section></div>
 </main>
 <dialog><button id="dismiss" aria-label="关闭"><i data-i="x"></i></button><section id="body"></section></dialog>
-<script type="module" src="hotfix303-map.js?v=308verge"></script>
+<script>
+(()=>{
+ const panel=document.getElementById('status'),retry=panel.querySelector('button')
+ retry.onclick=()=>location.reload()
+ panel.querySelector('a').href='pocket.html'+location.search
+ function missing(){
+  if(window.campusLoading||panel.hidden)return
+  panel.querySelector('strong').textContent='三维地图启动较慢'
+  panel.querySelector('small').textContent='可继续等待、重新加载或先用轻量地图。'
+  retry.hidden=false
+ }
+ setTimeout(missing,6500)
+ addEventListener('error',e=>{if(e.target?.src?.includes('hotfix303-map.js')||e.target?.src?.includes('boot.js'))missing()},true)
+})()
+</script>
+<script type="module" src="hotfix303-map.js?v=309people"></script>
 </body></html>
 
 

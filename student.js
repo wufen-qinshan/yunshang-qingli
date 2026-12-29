@@ -376,7 +376,7 @@ export function student(skin=false,style=0){
   const colors={coat:main,cuff:trim,pants:trousers[pants][1],bag:bags[bag][1],pocket:bags[bag][2],sleeve:top===6?0x22374b:top===1?0xfff5df:main}
 
   const kit=theme(look)
-  if(kit>=0)Object.assign(colors,{sleeve:kit===6?0x172c41:0xfff5ec,cuff:kits152[kit][3]})
+  if(kit>=0)Object.assign(colors,{sleeve:kit===6?0x183958:0xfff5ec,cuff:kits152[kit][3]})
   if(!skeleton)for(const key in colors)dyes[key].color.setHex(colors[key])
 
   const active=new Set(['base','baseScalp',role?'lakeface':'ridgeface',['hood','varsity','tee','shell','parka','trail','ridge','track'][top],['uncovered','cap','knit','phones','helmet'][hat],hair?'long':'short'])
@@ -416,7 +416,10 @@ export function student(skin=false,style=0){
   const preset=look.face||0
 
   for(const key of [...active])if(/face|baseScalp|uncovered|crop61|sweep61|square|wire/.test(key)||(!hat||hat===3)&&['short','long','bob'].includes(key))active.delete(key)
-  if(kit>=0){active.delete('ridge');active.add('varsity')}
+  if(kit>=0){
+   active.delete('ridge')
+   if(kit!==6){active.add('varsity');if(!hat){active.delete('tail');active.delete('bun')}}
+  }
   avatar151.dress(look);costume.dress(look)
   root.userData.face=preset
 
@@ -449,7 +452,7 @@ export function student(skin=false,style=0){
 
   const happy=mood61===1?1:0,concentrating=mood61===2?1:0
 
-  avatar151.blink(open<.32?2:open<.82?1:0)
+  avatar151.blink(open<.32?2:open<.82?1:0,mood>.73)
   eyes.scale.y=.035+.965*open*(1-.17*happy-.105*concentrating-.06*mood)
 
   const glance=Math.tanh(3*Math.sin(beat*.69813))*Math.sin(beat*1.396)
@@ -889,7 +892,10 @@ export function student(skin=false,style=0){
 
    const rest=1-weight
 
-   body.rotation.y+=.028*rest
+   const relax=(1-focus)*rest*Math.sin(t*.79)
+   body.rotation.y+=.028*rest+.032*relax
+   head.rotation.y-=.03*relax
+   body.rotation.z+=.014*relax
 
    head.rotation.y-=.026*rest
 
@@ -925,7 +931,7 @@ export function student(skin=false,style=0){
 
    const t=(performance.now()-begin)/1000
 
-   if(walking||sitting||t>=2.4)action=''
+   if((walking&&action!=='wave')||sitting||t>=2.4)action=''
 
    else express(action,T.MathUtils.smoothstep(t,0,.33)*(1-T.MathUtils.smoothstep(t,1.88,2.4)),t)
 
@@ -1108,6 +1114,16 @@ export function student(skin=false,style=0){
 
  }
 
+ // Applied after gait evaluation so a greeting does not cancel foot contact.
+ function social309(turn,nod,reply,t){
+  head.rotation.y+=turn
+  head.rotation.x+=nod*.084
+  if(reply>0){
+   express('wave',reply*.86,t)
+   expression(t,.9*reply)
+  }
+ }
+
  // Additional local gestures for seated students and the lecturer.
 
  function activity(kind,time){
@@ -1158,7 +1174,7 @@ export function student(skin=false,style=0){
 
  }
 
- return {root,pose,dress,activity,gesture,portrait,watch,silhouette,shade,dispose(){avatar151.dispose();for(const bike of vehicles.values()){bike.head?.material.dispose();bike.tail?.material.dispose()}haloMap?.dispose();cast?.removeFromParent();projected?.dispose();skeleton?.dispose();outfit?.geometry.dispose();surface?.dispose();Object.values(dyes).forEach(m=>m.dispose())}}
+ return {root,pose,dress,activity,social309,gesture,portrait,watch,silhouette,shade,dispose(){avatar151.dispose();for(const bike of vehicles.values()){bike.head?.material.dispose();bike.tail?.material.dispose()}haloMap?.dispose();cast?.removeFromParent();projected?.dispose();skeleton?.dispose();outfit?.geometry.dispose();surface?.dispose();Object.values(dyes).forEach(m=>m.dispose())}}
 
 }
 

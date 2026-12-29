@@ -1,4 +1,5 @@
 import {loadDetail} from './detail.js'
+import {streamArchitecture} from './model.js'
 import {visitURL,visitLabel,indoors} from './campus.js'
 import {createPlanner} from './planner.js'
 import {plan} from './walk.js'
@@ -332,7 +333,7 @@ function background303(){
 }
 async function init(){
  move(homeView(),0);animate(performance.now())
- let gltf,detail
+ let gltf,attachArchitecture,dressLighting
  if(economy303){
   gltf=await fastCore(new GLTFLoader())
   // Match the original daytime lighting for the first true model frame; the
@@ -340,15 +341,20 @@ async function init(){
   ambient.color.setHex(0xe8f4ff);ambient.groundColor.setHex(0xd1d9f4);ambient.intensity=1.63
   sun.color.setHex(0xffebd0);sun.intensity=2.76
  }else{
-  ;[gltf,detail]=await Promise.all([loadCampus(new GLTFLoader()),loadDetail(new GLTFLoader(),'architecture').catch(()=>null)])
+  attachArchitecture=streamArchitecture(new GLTFLoader())
+  gltf=await loadCampus(new GLTFLoader())
  }
  campus=gltf.scene;places=placeData303
  configure303(campus,true);scene.add(campus)
  if(!economy303){
-  detail303(detail)
   campus.traverse(o=>{if(o.isMesh&&o.name.startsWith('树阵_'))o.visible=false})
   grove(scene,campus,null,renderer,true)(825,760.5,0,0,0)
-  createLighting({campus,scene,sun,ambient,renderer,onChange:()=>{dirty=true}})
+  createLighting({campus,scene,sun,ambient,renderer,onMaterialReady:fn=>{dressLighting=fn},onChange:()=>{dirty=true}})
+  attachArchitecture(detail=>{
+   detail303(detail)
+   detail.scene.traverse(dressLighting)
+   renderer.shadowMap.needsUpdate=true;dirty=true
+  })
  }
  modelMat=ground.material
  renderer.shadowMap.needsUpdate=true

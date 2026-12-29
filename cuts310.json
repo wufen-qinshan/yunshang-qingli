@@ -1,0 +1,88 @@
+[
+  {
+    "time": 0,
+    "title": "刻印"
+  },
+  {
+    "time": 4.34,
+    "title": "正南门",
+    "place": "p29"
+  },
+  {
+    "time": 8.34,
+    "title": "星环"
+  },
+  {
+    "time": 12.34,
+    "title": "山脊"
+  },
+  {
+    "time": 16.34,
+    "title": "校园建模",
+    "place": "p33"
+  },
+  {
+    "time": 20.34,
+    "title": "穿行"
+  },
+  {
+    "time": 22.34,
+    "title": "光圈"
+  },
+  {
+    "time": 24.34,
+    "title": "智慧学术中心",
+    "place": "p22"
+  },
+  {
+    "time": 26.34,
+    "title": "蓝调时刻",
+    "place": "p22",
+    "period": "night"
+  },
+  {
+    "time": 28.34,
+    "title": "光廊"
+  },
+  {
+    "time": 30.34,
+    "title": "图书馆",
+    "place": "p22",
+    "room": "library"
+  },
+  {
+    "time": 32.34,
+    "title": "体育运动中心",
+    "place": "p23"
+  },
+  {
+    "time": 34.34,
+    "title": "轨道"
+  },
+  {
+    "time": 36.34,
+    "title": "图书馆",
+    "place": "p22",
+    "room": "library"
+  },
+  {
+    "time": 40.34,
+    "title": "校园中轴",
+    "place": "p33"
+  },
+  {
+    "time": 44.34,
+    "title": "学术中心",
+    "place": "p22"
+  },
+  {
+    "time": 45.34,
+    "title": "灯火",
+    "place": "p22",
+    "period": "night"
+  },
+  {
+    "time": 48.34,
+    "title": "成徽"
+  }
+]

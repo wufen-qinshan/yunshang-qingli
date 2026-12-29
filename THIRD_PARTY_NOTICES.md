@@ -35,3 +35,7 @@ SRTM data courtesy of the U.S. Geological Survey. Global GMTED2010 and SRTM terr
 - [Mapzen / Tilezen Skadi N36E101](https://s3.amazonaws.com/elevation-tiles-prod/skadi/N36/N36E101.hgt.gz) via AWS Open Data
 - [Tilezen data sources](https://github.com/tilezen/joerd/blob/master/docs/data-sources.md) and [attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
 - `ridges306.js` 只保留以校园模型中心为原点、沿 384 个方位重采样的 73 圈高程。原始数据的来源与许可独立于项目代码。地表配色、雪线和校界过渡为可视化模拟。
+
+## 310 · 青理 · 光迹
+
+片中实景源于上列青海理工学院校园风光照片。校名、校徽及实景图片由相应权利人保留权利。配乐使用 Sound 生成的原创器乐并重新剪辑。代码的 MIT 许可不授予校方标识、照片或视频配乐的使用权。影片为独立校园展示。

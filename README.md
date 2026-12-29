@@ -4,7 +4,7 @@
 
 [进入三维校园](https://wufen-qinshan.github.io/yunshang-qingli/visit.html) · [轻量导览](https://yunshang-qingli.proudherb8.chatgpt.site/guide300/) · [实验复现](docs/REPRODUCE.md) · [部署说明](docs/DEPLOY.md)
 
-[播放 60 秒校园短片](https://wufen-qinshan.github.io/yunshang-qingli/visit.html?film=0) · [论文初始版本](https://github.com/wufen-qinshan/yunshang-qingli/tree/f7b487fb9f33a3c87f23a311b7a015cb10024ac4)
+[三维飞越](https://wufen-qinshan.github.io/yunshang-qingli/map.html?flight=1) · [播放《青理 · 光迹》](https://wufen-qinshan.github.io/yunshang-qingli/visit.html?film=0) · [论文初始版本](https://github.com/wufen-qinshan/yunshang-qingli/tree/f7b487fb9f33a3c87f23a311b7a015cb10024ac4)
 
 [青理同行](https://qingli-together.proudherb8.chatgpt.site/) · [云端服务源码、数据边界与复现](cloud/README.md)
 

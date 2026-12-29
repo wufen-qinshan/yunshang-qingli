@@ -4,8 +4,8 @@
 
  const chapters=[...document.querySelectorAll('#chapters button')]
  let pending=null,sequence=[],buffer,rescue,waiting=false,failed=false,attempt=0
- const shots=[0,11.25,22.5,30,38.5,51.5]
- const files={144:'sky170-144p-qr.mp4',240:'sky170-240p-qr.mp4',360:'sky170-360p-qr.mp4',720:'sky170.mp4'}
+ const shots=[0,8.34,16.34,24.34,36.34,48.34]
+ const files={144:'light310-144.mp4',240:'light310-240.mp4',360:'light310-360.mp4',720:'light310-720.mp4'}
  const quality=$('filmQuality301'),retry=$('filmRetry301'),direct=$('filmOpen301')
  const autoFilm=()=>window.net180?.filmQuality?.()||'360'
  let mode='auto',source=autoFilm()
@@ -16,14 +16,15 @@
   chapters.forEach((x,n)=>x.setAttribute('aria-pressed',String(n===i)))
   $('played170').style.transform='scaleX('+Math.min(1,t/60)+')'
   sequence.forEach(x=>{if(x.time<=t)shot=x})
+  $('time310').textContent=(t>=60?'01:00':'00:'+String(Math.floor(t)).padStart(2,'0'))+' / 01:00'
   jump.hidden=!shot?.place
   if(!jump.hidden){
-   const room=[12,13,14].includes(shot.n)
-   jump.href='explore.html?place='+shot.place+(room?'&inside=1':shot.n===17?'&time=night':'')
-   jump.textContent='进入'+(room?'图书馆':window.Qingli69?.core?.place?.(shot.place)?.name||'场景')+' ↗'
+   const room=shot.room==='library'
+   jump.href='explore.html?place='+shot.place+(room?'&inside=1':shot.period==='night'?'&time=night':'')
+   jump.textContent='进入'+(room?'图书馆':window.Qingli69?.core?.place?.(shot.place)?.name||shot.title)+' ↗'
   }
  }
- fetch('cuts170.json').then(r=>r.json()).then(list=>{sequence=list;mark(v.currentTime)}).catch(()=>{})
+ fetch('cuts310.json').then(r=>r.json()).then(list=>{sequence=list;mark(v.currentTime)}).catch(()=>{})
  function clearBuffer(){clearTimeout(buffer);clearTimeout(rescue);waiting=false;retry.hidden=true}
  function message(text){$('network170').textContent=text}
  function watchBuffer(){
@@ -35,7 +36,7 @@
    if(mode==='auto'&&source!=='144'){
     const t=position();attach('144',t);message('网络很慢，已切换到 144p 省流版，继续原短片。');play()
    }else{message('网络仍较慢，可以重试、选择更小画质或单独打开影片。');retry.hidden=false}
-  },24000)
+  },12000)
  }
  function attach(level,t){
   clearBuffer();source=level;pending=t;failed=false
@@ -60,7 +61,7 @@
  v.ontimeupdate=()=>mark(v.currentTime)
  v.onwaiting=watchBuffer
  v.onstalled=watchBuffer
- v.onplaying=()=>{clearBuffer();message(source==='144'?'省流画质正在播放，原始720p可在下方下载。':'')}
+ v.onplaying=()=>{clearBuffer();message(source==='144'?'省流画质正在播放，可在下方切换到高清画质。':'')}
  v.onended=()=>{clearBuffer();$('trail170').focus({preventScroll:true});message('从正南门出发，走进片中的校园。')}
  v.onerror=()=>{
   const t=position();clearBuffer()
@@ -225,7 +226,7 @@
  let restore300=null
  function open(i){restore300=document.activeElement;$('directory').close();panel.showModal();show(i);
   if(!navigator.connection?.saveData&&!document.getElementById('warmScene301')){
-    const l=document.createElement('link');l.id='warmScene301';l.rel='prefetch';l.as='script';l.href=window.net180?.mobile?.()?'hotfix303-map.js?v=309people':'hotfix303-drive.js?v=309people';document.head.append(l)
+    const l=document.createElement('link');l.id='warmScene301';l.rel='prefetch';l.as='script';l.href=window.net180?.mobile?.()?'hotfix303-map.js?v=310light':'hotfix303-drive.js?v=309people';document.head.append(l)
   }
  }
  window.compare250=id=>{const i=data.findIndex(x=>x.id===id);if(i>=0)open(i)}

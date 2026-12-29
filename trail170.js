@@ -157,7 +157,7 @@
  addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
  new ResizeObserver(paint).observe(svg)
  render()
- Promise.all(['roads77.json','projections150.json','cuts170.json'].map(n=>fetch(n).then(r=>r.json()))).then(([r,b,c])=>{
+ Promise.all(['roads77.json','projections150.json','cuts310.json'].map(n=>fetch(n).then(r=>r.json()))).then(([r,b,c])=>{
   roads=r;buildings=b;cuts=c;select(active)
  }).catch(()=>{$('notice').textContent='底图未完整加载，仍可查看路线。'})
 })()

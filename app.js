@@ -1,3 +1,4 @@
+import {fly310} from './flight310.js'
 import {loadDetail} from './detail.js'
 import {streamArchitecture} from './model.js'
 import {visitURL,visitLabel,indoors} from './campus.js'
@@ -101,7 +102,9 @@ function move({a=ctrl.getAzimuthalAngle(),p=ctrl.getPolarAngle(),c=ctrl.target.c
  let start=ctrl.getAzimuthalAngle()
  tween={a:start,ad:Math.atan2(Math.sin(a-start),Math.cos(a-start)),p:ctrl.getPolarAngle(),pd:p-ctrl.getPolarAngle(),c:ctrl.target.clone(),end:c,z:cam.zoom,ze:T.MathUtils.clamp(z,ctrl.minZoom,ctrl.maxZoom),t:performance.now(),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:duration}
 }
+let flightTick=null
 function animate(t){
+ flightTick?.(t)
  if(tween){
   const x=tween,k=x.duration?T.MathUtils.clamp((t-x.t)/x.duration,0,1):1,e=k*k*(3-2*k)
   ctrl.target.lerpVectors(x.c,x.end,e)
@@ -114,7 +117,7 @@ function animate(t){
  if(dirty){
   dirty=false
   renderer.render(scene,cam)
-  layout()
+  if(!flightTick)layout()
  }
  requestAnimationFrame(animate)
 }
@@ -367,7 +370,27 @@ async function init(){
  else enrich(new GLTFLoader(),campus,()=>{renderer.shadowMap.needsUpdate=true;dirty=true})
  const params=new URLSearchParams(location.search)
  const target=places.find(p=>p.id===params.get('place'))
- if(params.has('from')&&params.has('to'))planner.open(params.get('from'),params.get('to'),params.get('via'))
+ if(params.get('flight')==='1'){
+  tween=null;ctrl.enabled=false
+  flightTick=fly310({
+   places,
+   pose(place,height,a,angle,span){
+    const center=pos(place,height)
+    if(mobile()&&place.id==='p29')center.z-=25
+    ctrl.target.copy(center);cam.position.copy(center).add(frame(a,angle))
+    cam.zoom=Math.min(W*unit/span,H*unit/(span*.7),ctrl.maxZoom)
+    cam.updateProjectionMatrix();dirty=true
+   },
+   onLeave(){
+    flightTick=null;ctrl.enabled=true
+    params.delete('flight')
+    history.replaceState(null,'','map.html'+(params.size?'?'+params:''))
+    resize();move(homeView());el('home').focus()
+   }
+  })
+  resize();flightTick(performance.now())
+ }
+ else if(params.has('from')&&params.has('to'))planner.open(params.get('from'),params.get('to'),params.get('via'))
  else if(params.has('route'))planner.open()
  else if(params.has('tour'))visit(Math.min(trip.length-1,Math.max(0,(parseInt(params.get('tour'))||1)-1)))
  else if(target)select(target)

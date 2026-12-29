@@ -24,7 +24,7 @@ def check(url, width):
     until('film.videoWidth>0 && !film.paused && film.currentTime>0.1')
     assert abs(page.eval_on_selector('#film','v=>v.duration')-60)<0.2
     print(url,width,page.eval_on_selector('#film','v=>[v.videoWidth,v.videoHeight,v.duration,v.currentSrc]'),flush=True)
-    for i,start in [(3,30),(4,38.5),(5,51.5),(1,11.25),(2,22.5),(0,0)]:
+    for i,start in [(3,24.34),(4,36.34),(5,48.34),(1,8.34),(2,16.34),(0,0)]:
         page.locator('#chapters button').nth(i).click()
         until('t=>!film.paused && !film.seeking && film.currentTime>t+.09 && film.currentTime<t+3',arg=start)
         if i==3:

@@ -31,7 +31,7 @@ export function highway(scene,service=false,scenic=false){
  const lights=circuit(scene,mat,lap,service,scenic)
  function weather64(){
   const sky=document.documentElement.dataset.weather
-  wet.value=sky==='rain'?1:0
+  wet.value=sky==='rain'?1:sky==='after'?.76:0
   mat.roughness=wet.value?.34:.89
   mat.bumpScale=wet.value?.006:.018
   mat.color.setHex(sky==='snow'?0xc9d8e6:0xffffff)

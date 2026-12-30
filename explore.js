@@ -378,7 +378,7 @@ async function start(){
  function nightRide(){
   const time=document.documentElement.dataset.light
   actor.shade(level,time,keys.has('Space')||keys.has('touchBrake'))
-  const gain=time==='night'?1:time==='sunset'?.36:0
+  const gain=time==='night'?1:document.documentElement.dataset.weather==='rain'?.58:time==='sunset'?.36:0
   headlight.intensity=ride.mode?(ride.mode===2?54:39)*gain:0
   if(!headlight.intensity)return
   const dx=Math.sin(facing),dz=-Math.cos(facing),p=actor.root.position
@@ -768,7 +768,8 @@ async function start(){
    inside.tick(footDt,...(motorGame?motorGame.indoor():controls()),third,dirty);dirty=false;return
   }
   if(!lean&&!document.documentElement.classList.contains("quiet27"))dome.material.uniforms.drift.value+=dt*.003
-  if(climate(now,lean)||showers(now,lean))dirty=true
+  const snowFrame=climate(now,lean)
+  if(showers(now,lean)||snowFrame)dirty=true
   const prevX=x,prevY=y
   if(motorGame){
    const current=motorGame.step(vehicleDt,footDt)
@@ -808,6 +809,9 @@ async function start(){
   else{
   if(examining)walker.watch(true,spin-Math.PI-facing,tilt-(closeUp?.065:.18))
   settling=actor.pose(actorDt,moved,facing,false,(lean&&!examining)||document.documentElement.classList.contains('quiet27')?0:now/1000,ride.mode,ride.lift)
+  const cover=third&&!examining&&!ride.mode&&document.documentElement.dataset.weather==='rain'
+  actor.carry312(cover,lean||document.documentElement.classList.contains('quiet27')?0:now*.001)
+  if(canvas.dataset.umbrella312!==String(cover))canvas.dataset.umbrella312=String(cover)
   const viewAngle=ride.mode&&third&&!window.racing27?(sideView?1.95:.86*(1-T.MathUtils.smoothstep(ride.speed,0,3))):0
   orbit=T.MathUtils.damp(orbit,viewAngle,8,dt)
   if(Math.abs(orbit-viewAngle)>.002)dirty=true

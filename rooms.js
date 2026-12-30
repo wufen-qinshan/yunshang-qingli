@@ -96,12 +96,17 @@ function makeRoom(type,floor,place,accent){
  scene.background=new T.Color(0xb9e4ff)
  const sky=new T.HemisphereLight(0xfff9ec,0xd3dbf6,1.89),sun=new T.DirectionalLight(0xfff4db,1.46)
  sun.position.set(-5,9,-5);scene.add(sky,sun)
+ const sky312=document.documentElement.dataset.weather||new URLSearchParams(location.search).get('weather')||'clear'
+ const storm=sky312==='rain'
  const night=period62()==='night'
  if(night){
   sky.color.setHex(0xffedcd);sky.groundColor.setHex(0xa6b6d6);sky.intensity=1.62
   sun.color.setHex(0xa6c6ff);sun.intensity=.87
  }else if(period62()==='sunset'){
   sun.color.setHex(0xffbc8b);sky.color.setHex(0xffdfa9)
+ }
+ if(storm&&!night){
+  sky.color.setHex(0xdde6ef);sun.color.setHex(0xc8d8e7);sun.intensity=.62
  }
  if(bed&&decor.dim){sky.intensity=.68;sun.color.set(0xffb879);sun.intensity=.71}
  function box(c,x,y,z,w,h,d,solid=false){
@@ -175,6 +180,25 @@ function makeRoom(type,floor,place,accent){
    sign(types[sideRoom(place.id,s,j)],s*(half-.23),1.63,z,.94,.31,'#184863','#fff',-s*Math.PI/2)
    box(metal,s*(half-.24),1.08,z+.41,.125,.06,.23)
    box(accent,s*(half-.117),1.39,z+.98,.096,.25,.29)
+  }
+  // Recessed umbrella stand beside the end door, outside the landing zone.
+  if(storm||sky312==='after'){
+   const x=1.48,z=-end+.42
+   box(0x315458,x,.066,z,.61,.117,.38,true)
+   for(const s of [-1,1]){
+    box(metal,x+s*.282,.3,z,.036,.48,.31)
+    box(0xb99457,x,.507,z+s*.149,.56,.064,.029)
+   }
+   for(const [i,color] of [0x277f92,0xc35543,0xe6a441].entries()){
+    const u=x+.175*(i-1),h=.94-.083*i
+    box(metal,u,h/2,z,.026,h,.026)
+    box(color,u,h*.49,z,.106,h*.56,.12)
+    box(0x203541,u,h*.51,z,.114,.04,.129)
+    box(wood,u+.039,h,z,.109,.036,.036)
+    box(wood,u+.084,h-.04,z,.031,.083,.036)
+   }
+   box(0x2b494e,0,.012,-end+1.01,1.82,.016,1.09)
+   for(let i=-8;i<=8;i++)box(0x537879,i*.1,.022,-end+1.01,.044,.005,.96)
   }
   const to=doorFor(place.id,floor)
   spots.push({box:[0,1.27,-end+.22,1.92,2.58,.17],to,label:'进入'+types[to],landing:{x:0,z:-6.42}})
@@ -348,16 +372,16 @@ function makeRoom(type,floor,place,accent){
    if(j%2===0)box(accent,s*3.4,.863,z,.41,.09,.29)
   }
  }
- glazing(scene,panes,floor,period62())
+ const rainWindow=glazing(scene,panes,floor,period62(),sky312)
  for(const [records,shape] of [[boxes,new T.BoxGeometry()],[cylinders,new T.CylinderGeometry(.5,.5,1,24).rotateX(Math.PI/2)]]){
   if(!records.length){shape.dispose();continue}
   const mesh=new T.InstancedMesh(shape,new T.MeshStandardMaterial({roughness:.83}),records.length),o=new T.Object3D()
-  if(records===boxes)roomFinish(mesh.material,records,half,end,type,period62(),bed&&decor.dim)
+  if(records===boxes)roomFinish(mesh.material,records,half,end,type,period62(),bed&&decor.dim,storm)
   records.forEach(([color,x,y,z,w,h,d],i)=>{
    o.position.set(x,y,z);o.scale.set(w,h,d);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);mesh.setColorAt(i,new T.Color(color))
   });scene.add(mesh)
  }
- return {scene,end,slide,spots,can(x,z,r=.24){
+ return {scene,end,slide,spots,rainWindow,sky312,panes:panes.length,can(x,z,r=.24){
   return Math.abs(x)<half-r-(isHall?.28:.07)&&Math.abs(z)<end-r-.07&&!blocks.some(([a,b,c,d])=>x>a-r&&x<c+r&&z>b-r&&z<d+r)
  },dispose(){
   scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose();if(o.isInstancedMesh)o.dispose()}})
@@ -494,6 +518,8 @@ export function interior(renderer,cam,leave){
   select.replaceChildren(...available(place.id,floor).map(k=>new Option(types[k],k)))
   select.value=type;select.hidden=select.options.length===1
   room=kind==='court'?gym(period62(),renderer,cam,()=>{dirty=true}):makeRoom(kind,floor,place,palettes[Number(place.id.slice(1))%palettes.length])
+  $('rooms').dataset.weather312=room.sky312||'indoor'
+  $('rooms').dataset.panes312=String(room.panes||0)
   room.scene.add(actor.root);populate();connect()
   if(!keepPosition){x=0;z=room.end-3.39;yaw=heading=0;pitch=kind==='court'?.245:0}
   $('roomTitle').textContent=place.name+' · '+(floor<0?'B1':floor+'F')
@@ -601,6 +627,7 @@ export function interior(renderer,cam,leave){
 
    if(seat){cam.position.set(seatX,1.29,seatZ);cam.lookAt(0,2.03,-6.44);actor.root.visible=false}
    window.campusLive?.labels()
+   room.rainWindow?.(now)
    renderer.render(room.scene,cam)
   }
  }

@@ -176,7 +176,7 @@ export function streets64(scene,spans,sample,service,scenic){
   last=key
   details.material.emissiveMap=details.material.map
   details.material.emissive.setScalar(light==='night'?.24:light==='sunset'?.07:0)
-  tiles.material.color.setHex(sky==='rain'?0xb0bec7:sky==='snow'?0xeff4ff:0xffffff)
+  tiles.material.color.setHex(sky==='after'?0xc8d5db:sky==='rain'?0xb0bec7:sky==='snow'?0xeff4ff:0xffffff)
   details.material.color.setHex(sky==='rain'?0xd1d8dd:0xffffff)
  }
 }

@@ -549,6 +549,8 @@ export function motor({scene,cam,terrain,actor,beam,controls,release,venues,goIn
   return p
  }
  function render(dt,moved){
+  const reduced=document.documentElement.classList.contains('quiet27')
+  if(driving||transfer)actor.carry312(false,0)
   const pos=actor.root.position
   if(document.hidden||document.querySelector('dialog[open]'))dt=0
   const driverView=!transfer&&cabin&&driving&&!reverse&&!police.frozen&&car.v>=-.2
@@ -573,7 +575,6 @@ export function motor({scene,cam,terrain,actor,beam,controls,release,venues,goIn
    pos.x-=.397*Math.cos(car.a);pos.z-=.397*Math.sin(car.a);pos.y-=.147
    actor.pose(dt,0,car.a,true,clock)
    actor.root.visible=!service;actor.shade(0,'night')
-   const reduced=document.documentElement.classList.contains('quiet27')
    dockCam=T.MathUtils.damp(dockCam,line?.boarding&&!reduced?1:0,5,dt)
    const speed=Math.abs(car.v),a=car.a-dockCam*.49+(police.frozen?-police.side*1.19:pan-(reduced?0:leanCam*.8)+(reverse||car.v<-.2&&!held.has('KeyW')&&!held.has('ArrowUp')&&!pads.has('gas48')?Math.PI:0))
    const opening=gateStart?T.MathUtils.smoothstep(car.y,1425,1454):0
@@ -603,6 +604,7 @@ export function motor({scene,cam,terrain,actor,beam,controls,release,venues,goIn
    }
   }else{
    actor.pose(dt,moved,foot.a+(moved&&pace54<0?Math.PI:0),false,clock)
+   actor.carry312(document.documentElement.dataset.weather==='rain',reduced?0:clock)
    cam.fov=cam.aspect<1?76:60;cam.updateProjectionMatrix()
    follow(cam,actor.root,foot.a+(reverse?Math.PI:0),.09,true,false,(x,z)=>canWalk(terrain,825+x/unit,760.5+z/unit))
    if(police.frozen&&near(foot,police.guard)<3.8){

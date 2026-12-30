@@ -197,7 +197,7 @@ function form(near,kind){
 }
 export function grove(scene,model,terrain,renderer,overview=false){
  trim(model)
- const trunk=bark(),snow={value:0},breeze={value:0},calm=matchMedia('(prefers-reduced-motion:reduce)')
+ const trunk=bark(),snow={value:0},breeze={value:0},storm={value:0},calm=matchMedia('(prefers-reduced-motion:reduce)')
  const greens=[broadleaf(),spray(true)]
  let twigs
  const leaves=greens.map((map,index)=>{
@@ -205,10 +205,11 @@ export function grove(scene,model,terrain,renderer,overview=false){
   // Let filtered leaf edges cover only part of an MSAA pixel on supported views.
   mat.alphaToCoverage=!!renderer.getContext?.().getContextAttributes()?.antialias
   mat.onBeforeCompile=s=>{
+   s.uniforms.storm312=storm
    s.uniforms.summerWind=breeze
    s.uniforms.snow308=index?snow:{value:0}
    s.fragmentShader='uniform float snow308;\n'+s.fragmentShader
-   s.vertexShader='uniform float summerWind;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   s.vertexShader='uniform float summerWind,storm312;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
     vec2 root=instanceMatrix[3].xz;
     float t=summerWind+dot(root,vec2(.31,.17));
     float flex=position.y*position.y*smoothstep(.12,.92,uv.y);
@@ -221,7 +222,14 @@ export function grove(scene,model,terrain,renderer,overview=false){
     float flicker=sin(t*3.8+dot(position.xz,vec2(38.,-24.)));
     transformed.y+=.006*flicker*flex*uv.y;
     transformed.x+=.009*flex*(sin(t)+.38*sin(2.6*t+position.x*9.));
-    transformed.z+=.004*flex*sin(1.55*t+position.z*11.);`)
+    transformed.z+=.004*flex*sin(1.55*t+position.z*11.);
+    if(storm312>0.){
+     vec2 dir=vec2(.89,.46);
+     vec2 localWind=vec2(dot(normalize(instanceMatrix[0].xz),dir),dot(normalize(instanceMatrix[2].xz),dir));
+     float gust=.52+.35*sin(2.2*summerWind-dot(root,dir)*.32)+.13*flicker;
+     transformed.xz+=localWind*flex*.031*gust;
+     transformed.y-=.012*flex*gust;
+    }`)
    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
     if (!gl_FrontFacing) normal=-normal;
     // Soften the dark core while retaining open gaps between twigs.
@@ -278,6 +286,7 @@ export function grove(scene,model,terrain,renderer,overview=false){
  let px=-999,py=0,last=''
  return (x,y,level,season,clock)=>{
   if(level>0&&!calm.matches)breeze.value=clock
+  storm.value=Number(!overview&&level>0&&!calm.matches&&!document.documentElement.classList.contains('quiet27')&&document.documentElement.dataset.weather==='rain')
   const cfg=level+':'+season
   if(last===cfg&&Math.hypot(x-px,y-py)<11)return
   last=cfg;px=x;py=y

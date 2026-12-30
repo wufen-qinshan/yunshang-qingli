@@ -68,11 +68,11 @@ export function pose(loop,meters){
 
 // Resolve a close pass in the local tangent frame of the sampled path.
 // Keep the scheduled distance intact and ease back onto the same path.
-export function yieldToWalker(a,p,x,y,dt,terrain){
+export function yieldToWalker(a,p,x,y,dt,terrain,rain=false){
  const dx=Math.sin(p.heading),dy=Math.cos(p.heading)
  const u=(x-p.x)*unit,v=(y-p.y)*unit
  const forward=u*dx+v*dy,lateral=u*dy-v*dx
- const radius=a.mode?1.24:1.02,look=a.mode?6.5:4.1
+ const radius=a.mode?1.24:rain?1.49:1.02,look=a.mode?6.5:rain?5.2:4.1
  let previous=a.avoid||0
  const smooth=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)}
  if(forward>look||forward< -2.5||Math.abs(lateral)>radius+1)a.side=0
@@ -82,7 +82,7 @@ export function yieldToWalker(a,p,x,y,dt,terrain){
   const q=offset(d,along)
   return canWalk(terrain,q.x,q.y)&&Math.abs(elevation(q.x,q.y)-elevation(p.x,p.y))<.25
  }
- if(!a.side&&forward<=look&&forward>-.48&&Math.abs(lateral)<radius){
+ if(!a.side&&forward<=look&&forward>(rain?-1.06:-.48)&&Math.abs(lateral)<radius){
   const side=lateral>0?-1:1
   if(allowed(side*radius,.76))a.side=side
   else if(Math.abs(lateral)<.19&&allowed(-side*radius,.76))a.side=-side

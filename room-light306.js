@@ -2,7 +2,7 @@ import * as T from './vendor/three.module.js'
 
 // A per-room light mask. Project low furniture towards the floor, then soften
 // the footprints once at entry. No extra shadow pass is needed on each frame.
-export function roomFinish(mat,records,half,end,type,period,dim){
+export function roomFinish(mat,records,half,end,type,period,dim,storm){
  const night=period==='night',sunset=period==='sunset'||period==='dawn'
  const mask=document.createElement('canvas')
  mask.width=mask.height=384
@@ -28,7 +28,7 @@ export function roomFinish(mat,records,half,end,type,period,dim){
  mat.customProgramCacheKey=()=> 'room306'
  mat.onBeforeCompile=s=>{
   s.uniforms.roomMask={value:contact}
-  s.uniforms.extent306={value:new T.Vector4(half,end,mode,night||dim?0:sunset?.52:1)}
+  s.uniforms.extent306={value:new T.Vector4(half,end,mode,night||dim?0:storm?.14:sunset?.52:1)}
   s.vertexShader='varying vec3 local306;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    local306=(instanceMatrix*vec4(position,1.)).xyz;`)
   s.fragmentShader=`varying vec3 local306;
@@ -83,7 +83,7 @@ export function roomFinish(mat,records,half,end,type,period,dim){
 
 // A small shared window panorama for each room. Projection uses the camera
 // ray so the silhouettes shift behind the mullions while crossing the room.
-export function glazing(scene,panes,floor,period){
+export function glazing(scene,panes,floor,period,sky312){
  if(!panes.length)return
  const night=period==='night',warm=period==='sunset'||period==='dawn'
  const c=document.createElement('canvas');c.width=1536;c.height=512
@@ -116,15 +116,41 @@ export function glazing(scene,panes,floor,period){
   g.beginPath();g.ellipse(x,y,4+rand()*11,9+rand()*26,0,0,Math.PI*2);g.fill()
  }
  const tex=new T.CanvasTexture(c)
+ const rain312=new T.Vector2(sky312==='rain'?1:sky312==='after'?.4:0,0)
  const mat=new T.ShaderMaterial({
-  uniforms:{view306:{value:tex},rise306:{value:Math.min(.135,.023*(floor-1))}},
-  vertexShader:`varying vec3 toGlass;
+  uniforms:{rain312:{value:rain312},view306:{value:tex},rise306:{value:Math.min(.135,.023*(floor-1))}},
+  vertexShader:`varying vec3 toGlass;varying vec2 pane312;
    void main(){vec4 p=modelMatrix*instanceMatrix*vec4(position,1.);
-    toGlass=p.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*p;}`,
+    pane312=vec2(p.x+p.z,p.y);toGlass=p.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*p;}`,
   fragmentShader:`varying vec3 toGlass;uniform sampler2D view306;uniform float rise306;
+   varying vec2 pane312;
+   uniform vec2 rain312;
+   float hash312(vec2 p){
+    vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);
+   }
+   // World-aligned rivulets stay attached to the pane as the camera turns.
+   vec3 drops312(vec2 p,float t){
+    float seed=hash312(vec2(floor(p.x),.5));
+    p.y+=t*(.21+.42*seed)+seed*18.;
+    vec2 id=floor(p);
+    float k=hash312(id);
+    vec2 f=fract(p)-vec2(.2+.6*k,.46);
+    f.x+=.035*sin(6.*p.y+seed*32.);
+    float width=.048+.091*fract(27.*k);
+    float drop=1.-smoothstep(width*.48,width,length(f*vec2(1.,2.8)));
+    float tail=(1.-smoothstep(.0,width*.32,abs(f.x)))*smoothstep(0.,.042,f.y)*(1.-smoothstep(.04,.43,f.y));
+    return vec3(f*drop,drop*(.76-12.*f.y)+.24*tail)*smoothstep(.15,.34,k);
+   }
    void main(){vec3 d=normalize(toGlass);
     vec2 uv=vec2(.5+atan(d.x,-d.z)*.153,.397+d.y*.64+rise306);
-    vec3 c=texture2D(view306,uv).rgb;
+    vec3 c;
+    if(rain312.x>0.){
+     vec3 drops=drops312(pane312*vec2(8.,2.2),rain312.y);
+     drops+=.57*drops312(pane312*vec2(19.,5.7)+7.,0.);
+     c=texture2D(view306,uv+vec2(.14,.48)*drops.xy).rgb;
+     c=mix(c,c*vec3(.61,.72,.83)+vec3(.05,.077,.10),rain312.x);
+     c+=rain312.x*drops.z*vec3(.26,.29,.31);
+    }else c=texture2D(view306,uv).rgb;
     gl_FragColor=vec4(mix(c,vec3(.72,.84,.91),.075),1.);
    }`
  })
@@ -134,4 +160,7 @@ export function glazing(scene,panes,floor,period){
   o.position.set(x,y,z);o.rotation.y=angle;o.scale.set(w,h,1);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)
  })
  scene.add(mesh)
+ if(rain312.x===1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  return now=>{if(!document.documentElement.classList.contains('quiet27')&&document.documentElement.dataset.quality!=='0')rain312.y=now*.001}
+ }
 }

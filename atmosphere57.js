@@ -32,14 +32,18 @@ export function atmosphere(scene,cam,dome,sun){
  const $=s=>document.getElementById(s)
  const row=document.createElement('div')
  row.className='yardOnly';row.id='weather57'
- row.innerHTML='<span>天气</span><div><button data-sky="clear">晴</button><button data-sky="rain">雨</button><button data-sky="snow">雪</button></div>'
- $('day27').parentElement.after(row)
+ row.innerHTML='<span>天气</span><div><button data-sky="clear">晴</button><button data-sky="rain">雨</button><button data-sky="after">雨后</button><button data-sky="snow">雪</button></div>'
+ const skyRow=$('day27').parentElement
+ skyRow.parentElement.prepend(skyRow,row)
  const snow=$('snow'),root=document.documentElement
- let drops,rain=false
+ let drops,rain=false,after=false
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const mist=dome.material.uniforms.mist57
  function update(){
-  const kind=rain?'rain':snow.getAttribute('aria-pressed')==='true'?'snow':'clear'
+  const kind=rain?'rain':snow.getAttribute('aria-pressed')==='true'?'snow':after?'after':'clear'
   root.dataset.weather=kind
+  const wet=dome.userData.wet312
+  if(wet)wet.value.set(rain?1:after?.76:0,0,0)
   for(const b of row.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.sky===kind))
   
   mist.value=rain?1:kind==='snow'?.36:0
@@ -49,21 +53,22 @@ export function atmosphere(scene,cam,dome,sun){
   dispatchEvent(new Event('ql-draw'))
  }
  function choose(kind){
-  rain=kind==='rain'
+  rain=kind==='rain';after=kind==='after'
   if((kind==='snow')!==(snow.getAttribute('aria-pressed')==='true'))snow.click()
   if(rain&&!drops){drops=drizzle(cam);scene.add(drops)}
   update()
  }
  row.onclick=e=>{if(e.target.dataset.sky)choose(e.target.dataset.sky)}
- snow.addEventListener('click',()=>{if(snow.getAttribute('aria-pressed')==='true')rain=false;update()})
+ snow.addEventListener('click',()=>{if(snow.getAttribute('aria-pressed')==='true')rain=after=false;update()})
  for(const b of document.querySelectorAll('#lightModes button'))b.addEventListener('click',update)
  addEventListener('solar75-change',update)
  const q=new URLSearchParams(location.search).get('weather')
- if(['clear','rain','snow'].includes(q))choose(q)
+ if(['clear','rain','after','snow'].includes(q))choose(q)
  else update()
  return (now,low)=>{
   if(!rain)return false
-  drops.visible=!root.classList.contains('quiet27')
+  drops.visible=!root.classList.contains('quiet27')&&!reduced.matches
+  if(dome.userData.wet312)dome.userData.wet312.value.set(1,now*.001,drops.visible&&!low?1:0)
   drops.geometry.setDrawRange(0,low?1000:3600)
   drops.material.uniforms.t.value=(now*.001)%1000
   return drops.visible
@@ -149,12 +154,14 @@ export function pedestrians(scene){
     slot.id=id;slot.greet=false
    }
    const actor=slot.actor
-   const lane=r.pair?(n?9.72:8.82):9.21
+   const span=sky==='rain'?.72:.45
+   const lane=r.pair?9.27+(n?span:-span):9.21
    const v=a.at(r.side*lane,.05,r.pair&&n?.18:0)
    actor.root.visible=true;actor.root.position.copy(v)
-   const peer=a.at(r.side*(n?8.82:9.72),.05,n?0:.18)
+   const peer=a.at(r.side*(9.27+(n?-span:span)),.05,n?0:.18)
    const yaw=rest?(r.pair?Math.atan2(peer.x-v.x,v.z-peer.z):Math.atan2(x-v.x,v.z-z)):-a.rot+(back?Math.PI:0)
    actor.pose(dt,rest?0:dt*speed*factor,yaw,false,clock+n*.34)
+   actor.carry312(sky==='rain',document.documentElement.classList.contains('quiet27')?0:clock+n,id)
    if(rest&&!slot.greet&&!r.run&&(r.pair||dist<180)){
     if(!n)actor.gesture('wave')
     slot.greet=true

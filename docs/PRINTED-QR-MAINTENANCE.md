@@ -118,3 +118,13 @@ python server/tools/ridges306.py ../N36E101.hgt.gz
 - [飞渡科技 · 数字孪生智慧校园](https://www.bilibili.com/video/BV19b4y1g7pz/) 的街口视角展示道路与建筑尺度。用正南门的低空镜头作为起点。
 - [烈焰玫 · 成都理工大学网页 3D 校园漫游](https://www.bilibili.com/video/BV1cxCDz6E19/) 将建筑倒影与全校鸟瞰并置。把水庭反射和西宁盆地远景放在一条镜头轨迹里。
 - [zybkpro · React + Three.js 交互导览](https://www.bilibili.com/video/BV1VggH6GEnU/) 展示地标定位与双模式导览，简介提到播放速度。这里保留原路网，增加环绕、可拖动的时间轴和落地入口。
+
+## V312 · 高原雨季
+
+论文二维码仍指向 [visit.html](https://wufen-qinshan.github.io/yunshang-qingli/visit.html)。首页菜单“探索校园”中选择“雨中青理”，或打开下面的预设。天气和校园作息为本地模拟，未接入气象站或真实课表。原始论文快照保留在 paper-v300 分支。
+
+- [唐古书院晨雨](https://wufen-qinshan.github.io/yunshang-qingli/explore.html?place=p02&hour=7&weather=rain&time=dawn) 可在设置顶部切换天空和天气。第三人称步行时撑伞，骑行、第一人称、室内和特写收伞。模拟同学结伴行走会预留伞面间距，狭窄路段仍有相交可能。未同步网络玩家的天气。
+- [雨后星夜](https://wufen-qinshan.github.io/yunshang-qingli/explore.html?place=p29&weather=after&time=night) 停雨后保留湿路面。使用模型坐标和现有光场纹理估算水洼、天光和路灯反射，不作真实积水、全景反射、地形排水分析。减少动效时暂停新增的风雨动画，低负载模式跳过地面水圈。
+- [四人寝室雨窗](https://wufen-qinshan.github.io/yunshang-qingli/explore.html?place=p02&inside=1&room=bed&weather=rain) 支持直接进楼。窗上雨痕沿玻璃移动，复用原有室内渲染节奏。窗景、伞架和室内布局为示意。没有启动第二个渲染循环。
+- 修复了步行速度选择框被全局样式拉伸、透明覆盖设置面板的问题。三维脚本和漫游样式缓存键更新为 312rain。
+- 运行 `python -B server/tests/rain312.py`，可附站点根地址。验证桌面和触屏尺寸下的天气按钮、步行速度、室内直达、进出楼、第一人称、骑车和夜间上下车。设置环境变量 `RAIN312_SHOTS` 为已存在的目录可保存截图。另运行 people309、surfaces305、landscape306、grove304 和 flight311 回归脚本。触屏模拟不覆盖真机微信。

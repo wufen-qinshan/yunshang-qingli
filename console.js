@@ -59,9 +59,9 @@ function show(dialog){
  dialog.showModal()
 }
 const settings=panel('prefs27','设置','<div class="prefList"><div><label for="volume27">按键音效</label><input id="volume27" type="range" min="0" max="100" step="5"><button id="mute27"></button></div><div><span>减少动效</span><button role="switch" id="motion27"></button></div>'+
-(walk?'<div><label for="pace300">步行速度</label><select id="pace300" style="font:inherit;color:inherit;background:transparent;padding:7px;border:1px solid #849999;border-radius:8px"><option value="walk">散步 · 原版</option><option value="brisk">快走</option><option value="run">跑步</option></select></div><div><label for="sense27">转向灵敏度</label><input id="sense27" type="range" min="5" max="20"><output id="sensValue"></output></div><div class="yardOnly"><span>行人与接驳车</span><button role="switch" id="crowd27"></button></div><div class="yardOnly"><span>第三人称近景跟随</span><button role="switch" id="chase41"></button></div><div class="yardOnly"><span>小地图</span><button role="switch" id="mini27"></button></div><div class="yardOnly"><span>画质、季节与天气</span><button id="video27">调整 ↗</button></div>':'')+
+(walk?'<div><label for="pace300">步行速度</label><select id="pace300" style="font:inherit;color:inherit;background:transparent;padding:7px;border:1px solid #849999;border-radius:8px"><option value="walk">散步</option><option value="brisk">快走</option><option value="run">跑步</option></select></div><div><label for="sense27">转向灵敏度</label><input id="sense27" type="range" min="5" max="20"><output id="sensValue"></output></div><div class="yardOnly"><span>行人与接驳车</span><button role="switch" id="crowd27"></button></div><div class="yardOnly"><span>第三人称近景跟随</span><button role="switch" id="chase41"></button></div><div class="yardOnly"><span>小地图</span><button role="switch" id="mini27"></button></div><div class="yardOnly"><span>画质、季节与日程</span><button id="video27">调整 ↗</button></div>':'')+
 ((atlas||walk)?'<div class="yardOnly"><span>天空</span><div id="day27"></div></div>':'')+
-'<p>V65 · 追风计划　偏好保存在这个浏览器中。'+(walk?'按 M 打开菜单，按 / 查看操作。':'')+'</p></div>')
+'<p>个人偏好保存在当前浏览器。'+(walk?'按 M 打开菜单，按 / 查看操作。':'')+'</p></div>')
 const root=document.documentElement
 function toggle(id,key,initial,apply){
  const b=$(id)

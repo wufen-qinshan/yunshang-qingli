@@ -223,7 +223,7 @@ const windows=`
   light+=.26*smoothstep(.74,.94,uv.y);
   return tint*brightness*mix(.45,1.,seam)*light;
  }`
-function lightShader(kind){
+function lightShader(kind,wet){
  const glazing=`
    // Keep the titanium frames and the dark signboard unlit.
    bool frameColor=distance(base,vec3(.036,.091,.141))<.003;
@@ -397,6 +397,34 @@ function lightShader(kind){
   roughnessFactor=mix(roughnessFactor,.76+.12*varTile,paving);
   diffuseColor.rgb*=1.-.15*edge308*near305*neutral;
   roughnessFactor=mix(roughnessFactor,.94,asphalt);
+  ${wet?`
+  // Trace the direction of the reflected view through the campus light atlas.
+  if(wet312.x>.0&&groundPos.y<.43&&near305>0.){
+   float film=wet312.x*max(road,neutral)*(1.-grass)*near305;
+   float basin=patch305.r+.49*patch305.g+.065*speck305.r;
+   float puddle=smoothstep(.022,.106,basin)*(1.-joint*paving*.75);
+   float amount=film*(.22+.78*puddle);
+   diffuseColor.rgb*=1.-film*(.24+.26*puddle);
+   roughnessFactor=mix(roughnessFactor,.21,amount);
+   vec3 ray=normalize(groundPos-cameraPosition);
+   float grazing=pow(max(0.,1.-abs(ray.y)),3.);
+   vec2 offset=ray.xz/(vec2(1650.,1521.)*${unit.toFixed(8)});
+   vec2 lightA=texture2D(lightField,atlas+offset*(2.6+patch305.g)).rg;
+   vec2 lightB=texture2D(lightField,atlas+offset*7.4).rg;
+   float sky=1.-.65*max(lightA.g,lightB.g);
+   vec3 sheen=mix(vec3(.37,.52,.67),vec3(.029,.066,.129),lampLevel)*sky*(.105+.49*grazing);
+   float glint=dot(vec3(field.r,lightA.r,lightB.r),vec3(.23,.51,.26));
+   sheen+=vec3(1.,.55,.23)*lampLevel*glint*glint*(.56+grazing)*(.93+.42*speck305.g);
+   if(wet312.z>.5&&range39<12.){
+    vec2 cell=groundPos.xz*1.47;
+    float seed=grain39(floor(cell));
+    float age=fract(wet312.y*(.83+.67*seed)+seed*14.);
+    float radius=length(fract(cell)-.5-vec2(seed-.5,fract(seed*7.)-.5)*.46);
+    float ring=(1.-smoothstep(.004,.024,abs(radius-(.142+.106*seed)*age)))*smoothstep(.38,.56,fract(seed*57.));
+    sheen+=vec3(.29,.39,.46)*ring*age*(1.-age)*3.*(1.-smoothstep(5.,12.,range39))*(1.-.65*lampLevel);
+   }
+   totalEmissiveRadiance+=sheen*amount;
+  }`:''}
  }else{
   float stone=smoothstep(.17,.43,raw305.r);
   vec2 slabs=plane39/vec2(1.27,.64);
@@ -421,6 +449,7 @@ function lightShader(kind){
 
 export function createLighting({campus,scene,sun,ambient,dome,renderer,onChange,onMaterialReady,onPreviewReady}){
  const field=makeLightField(),mineral=surfaceNoise(),level={value:0}
+ const wet=dome?(dome.userData.wet312={value:new T.Vector3()}):null
  const halos=dome?lampHalos(field.lamps,level):null
  if(halos)scene.add(halos)
  const cache=new Map()
@@ -432,16 +461,18 @@ export function createLighting({campus,scene,sun,ambient,dome,renderer,onChange,
   if(!cache.has(key)){
    // Keep existing material hooks when adding the campus lighting pass.
    const mat=original.clone()
-   mat.customProgramCacheKey=()=>kind+'-'+original.customProgramCacheKey()
+   const water=kind==='paving'&&wet
+   mat.customProgramCacheKey=()=>kind+(water?'-rain312-':'-')+original.customProgramCacheKey()
    mat.onBeforeCompile=(shader,r)=>{
     original.onBeforeCompile(shader,r)
+    if(water)shader.uniforms.wet312=water
     shader.uniforms.lampLevel=level
     shader.uniforms.cloud65=dome?.material.uniforms.drift??{value:0}
     shader.uniforms.lightField={value:field.map}
     shader.uniforms.mineral305={value:mineral}
     shader.vertexShader='varying vec3 groundPos;varying vec3 facadeNormal;\n'+shader.vertexShader.replace('#include <project_vertex>',
      '#include <project_vertex>\n facadeNormal=normalize(mat3(modelMatrix)*normal);groundPos=(modelMatrix*vec4(transformed,1.)).xyz;')
-    shader.fragmentShader='varying vec3 groundPos;varying vec3 facadeNormal;uniform float lampLevel;uniform float cloud65;uniform sampler2D lightField;uniform sampler2D mineral305;\n'+windows+'\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',lightShader(kind))
+    shader.fragmentShader=(water?'uniform vec3 wet312;':'')+'varying vec3 groundPos;varying vec3 facadeNormal;uniform float lampLevel;uniform float cloud65;uniform sampler2D lightField;uniform sampler2D mineral305;\n'+windows+'\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',lightShader(kind,water))
    }
    cache.set(key,mat)
   }

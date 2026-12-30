@@ -102,7 +102,7 @@ export function createLife(scene,button,trips=[],terrain){
  }
  const visitors=new Map(),pieces=new Map(),previousCrowd=new Set()
  const fixed=new T.MeshStandardMaterial({vertexColors:true,roughness:.8})
- function detailed(i,p,a,meters,turn,nod,wave){
+ function detailed(i,p,a,meters,turn,nod,wave,carry){
   let entry=visitors.get(i)
   if(!entry){
    const actor=student()
@@ -117,6 +117,7 @@ export function createLife(scene,button,trips=[],terrain){
   actor.root.position.copy(root.position);actor.root.scale.setScalar(a.scale)
   actor.pose(contiguous74?Math.max(.001,delta/a.speed):.04,contiguous74?travel74:0,Math.PI-p.heading,false,meters/a.speed,a.mode)
   actor.social309(turn,nod,wave,elapsed)
+  actor.carry312(carry,elapsed+i,1+i)
   actor.root.updateMatrixWorld(true)
   actor.root.traverseVisible(o=>{
    if(!o.isMesh||o.material.transparent)return
@@ -170,7 +171,7 @@ export function createLife(scene,button,trips=[],terrain){
  try{enabled=(localStorage.getItem('campus-life')??String(enabled))==='true'}catch{}
  function update(){
   group.visible=enabled
-  if(!enabled){nearby=[];responses.clear();button.dataset.visiblePeople=button.dataset.pairs309=button.dataset.replies309='0'}
+  if(!enabled){nearby=[];responses.clear();button.dataset.umbrellas312=button.dataset.visiblePeople=button.dataset.pairs309=button.dataset.replies309='0'}
   if(!enabled)for(const v of walkingBuses)if(v)v.visible=false
   button.setAttribute('aria-pressed',String(enabled))
   button.title=enabled?'暂停模拟行人与接驳车':'显示模拟行人与接驳车'
@@ -216,7 +217,7 @@ export function createLife(scene,button,trips=[],terrain){
   candidates.sort((a,b)=>(a.d*(previousCrowd.has(a.i)?.81:1))-(b.d*(previousCrowd.has(b.i)?.81:1))||a.i-b.i)
   const budget=(innerWidth<660?[6,10,14]:[9,17,25])[quality]??10
   const chosen=[]
-  let pairs=0,replies=0
+  let pairs=0,replies=0,umbrellas=0
   for(const item of candidates){
    if(chosen.length>=budget)break
    const {i,a,d,meters}=item
@@ -225,14 +226,14 @@ export function createLife(scene,button,trips=[],terrain){
    if(!companion||chosen.length>=budget||sprint||!terrain||d>42**2)continue
    if(phase===7||night&&phase!==6||phase===3&&i%2===1)continue
    const id=i+crowd.length
-   const q=partner309(a,meters,terrain,x,y,previousCrowd.has(id)?dt:0)
+   const q=partner309(a,meters,terrain,x,y,previousCrowd.has(id)?dt:0,sky==='rain')
    const dist=(x-q.x)**2+(y-q.y)**2
    item.conversation=a.side309*a.lane309
    chosen.push({i:id,p:q,d:dist,a:companion,meters,conversation:-item.conversation,friendOf:i})
    pairs++
   }
   for(const {i,p,a,d} of chosen){
-   if(d<13**2||a.avoid||a.side)yieldToWalker(a,p,x,y,previousCrowd.has(i)?dt:0,terrain)
+   if(d<13**2||a.avoid||a.side)yieldToWalker(a,p,x,y,previousCrowd.has(i)?dt:0,terrain,sky==='rain')
   }
   for(const [i,since] of responses)if(elapsed-since>2.42)responses.delete(i)
   nearby=chosen.filter(({a,p,d})=>!a.mode&&d<(9/unit)**2&&!behind(p,1))
@@ -253,9 +254,12 @@ export function createLife(scene,button,trips=[],terrain){
     turn+=wave*T.MathUtils.clamp(Math.atan2(Math.sin(toward),Math.cos(toward)),-.59,.59)
     if(wave>.12)replies++
    }
-   detailed(i,p,a,meters,turn,nod,wave)
+   const carry=sky==='rain'&&!a.mode
+   if(carry)umbrellas++
+   detailed(i,p,a,meters,turn,nod,wave,carry)
    visible++
   }
+  button.dataset.umbrellas312=String(umbrellas)
   button.dataset.pairs309=String(pairs)
   button.dataset.replies309=String(replies)
   for(let i=0;i<starts.length;i++){

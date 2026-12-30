@@ -31,15 +31,27 @@ export function meadow(scene,texture){
  mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.count=0;scene.add(mesh)
  // The nearest recycled patch edge is 21 grid units away. Fade geometry
  // before it is replaced, keeping stems and flower heads at the same height.
- const wind={value:0},focus={value:new T.Vector2()}
+ const wind={value:0},storm={value:0},focus={value:new T.Vector2()}
  const borders=understory(scene,wind,focus),calm=matchMedia('(prefers-reduced-motion: reduce)')
  function sway(s){
+  s.uniforms.storm312=storm
   s.uniforms.grassWind=wind
   s.uniforms.grassFocus=focus
-  s.vertexShader='uniform float grassWind;uniform vec2 grassFocus;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  s.vertexShader='uniform float grassWind,storm312;uniform vec2 grassFocus;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    vec2 root=instanceMatrix[3].xz;
    float fade=1.-smoothstep(8.,15.6,distance(root,grassFocus));
    float gust=.14*sin(grassWind+dot(root,vec2(.58,.36)))+.072*sin(grassWind*1.52-root.y*.84);
+   if(storm312>0.){
+    vec2 dir=vec2(.89,.46);
+    float pulse=.48+.24*sin(grassWind*1.68-dot(root,dir)*.32);
+    vec2 localWind=vec2(dot(normalize(instanceMatrix[0].xz),dir),dot(normalize(instanceMatrix[2].xz),dir));
+    float h=position.y;
+    #ifdef MEADOW_FLOWER
+     h+=instanceMatrix[3].y/length(instanceMatrix[1].xyz);
+    #endif
+    transformed.xz+=localWind*h*pulse;
+    transformed.y-=h*pulse*.2;
+   }
    transformed*=fade;
    transformed.x+=gust*transformed.y;
    #ifdef MEADOW_FLOWER
@@ -61,7 +73,9 @@ export function meadow(scene,texture){
  return (x,y,low,season,now)=>{
   low=low||season===2
   focus.value.set((x-825)*unit,(y-760.5)*unit)
-  wind.value=calm.matches?0:now*.0018
+  const still=calm.matches||document.documentElement.classList.contains('quiet27')
+  if(!still)wind.value=now*.0018
+  storm.value=Number(!still&&document.documentElement.dataset.weather==='rain')
   borders(x,y,low,season)
   flowers.visible=!low
   mesh.visible=!low

@@ -1,3 +1,4 @@
+import {umbrella} from './rain312.js'
 import {atelier,theme,kits152} from './atelier152.js'
 import {toon151} from './toon151.js'
 import {advanceGait74,foot74,gaitState74,leg74,moving74} from './gait74.js'
@@ -1086,13 +1087,15 @@ export function student(skin=false,style=0){
   if(!cast)return
 
   const realSun75=document.documentElement.dataset.solarMode75!==undefined,alt75=Number(document.documentElement.dataset.solarElevation75)
+  const rainy=document.documentElement.dataset.weather==='rain'
+  projected.opacity=rainy?.09:.29
   cast.visible=root.visible&&level>0&&light!=='night'&&(!realSun75||alt75>0)
 
   for(const bike of vehicles.values())if(bike.shadows&&bike.group.visible){
 
    for(const part of bike.shadows)part.visible=cast.visible
 
-   bike.head.visible=light!=='day'
+   bike.head.visible=rainy||light!=='day'
 
    bike.tail.visible=brake||light!=='day'
 
@@ -1174,7 +1177,12 @@ export function student(skin=false,style=0){
 
  }
 
- return {root,pose,dress,activity,social309,gesture,portrait,watch,silhouette,shade,dispose(){avatar151.dispose();for(const bike of vehicles.values()){bike.head?.material.dispose();bike.tail?.material.dispose()}haloMap?.dispose();cast?.removeFromParent();projected?.dispose();skeleton?.dispose();outfit?.geometry.dispose();surface?.dispose();Object.values(dyes).forEach(m=>m.dispose())}}
+ let hold312
+ function carry312(show,t,index=0){
+  if(show&&!hold312)hold312=umbrella(root,limbs[1],index)
+  hold312?.(show,t)
+ }
+ return {root,pose,dress,activity,social309,carry312,gesture,portrait,watch,silhouette,shade,dispose(){avatar151.dispose();for(const bike of vehicles.values()){bike.head?.material.dispose();bike.tail?.material.dispose()}haloMap?.dispose();cast?.removeFromParent();projected?.dispose();skeleton?.dispose();outfit?.geometry.dispose();surface?.dispose();Object.values(dyes).forEach(m=>m.dispose())}}
 
 }
 

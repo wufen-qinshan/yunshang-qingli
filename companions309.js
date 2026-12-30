@@ -3,10 +3,12 @@ import {pose} from './mobility.js'
 
 // Side by side on an open section, one behind the other at a bend or pinch.
 // Both people sample the same route by arc length so their speed stays in sync.
-export function partner309(a,meters,terrain,x,y,dt){
+export function partner309(a,meters,terrain,x,y,dt,rain=false){
  const d=a.offset+meters,p=pose(a.loop,d),side=a.side309
  const dx=Math.sin(p.heading),dy=Math.cos(p.heading)
- const width=.97+.046*Math.sin(d*.53)
+ // Leave clearance for both canopies when passing or filing through gaps.
+ const spread=rain?.49:0
+ const width=.97+spread+.046*Math.sin(d*.53)
  function beside(q,k){
   return {x:q.x+dy*side*width*k/unit,y:q.y-dx*side*width*k/unit,heading:q.heading}
  }
@@ -19,11 +21,11 @@ export function partner309(a,meters,terrain,x,y,dt){
  const open=safe(p)&&safe(pose(a.loop,d+1.45))&&safe(pose(a.loop,d-.91))
  const k=a.lane309=dt===0||a.lane309==null?Number(open):
    a.lane309+(Number(open)-a.lane309)*(1-Math.exp(-dt*(open?1.25:2.35)))
- const trailing=pose(a.loop,d-1.12+.94*k)
+ const trailing=pose(a.loop,d-1.12-spread+(.94+spread)*k)
  const r=beside(trailing,k)
  if(!canWalk(terrain,r.x,r.y)||Math.abs(elevation(trailing.x,trailing.y)-elevation(r.x,r.y))>.18){
   a.lane309=0
-  return pose(a.loop,d-1.12)
+  return pose(a.loop,d-1.12-spread)
  }
  return r
 }

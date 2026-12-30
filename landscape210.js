@@ -41,7 +41,7 @@ function flowerBed(){
  }
  return {geo,mat}
 }
-export function landscape210(scene,onWater){
+export function landscape210(scene,onWater,arrival=false){
  const groups=[],solid=new T.MeshStandardMaterial({roughness:.67,metalness:.12})
  const glow=new T.MeshBasicMaterial({toneMapped:false}),box=new T.BoxGeometry(),flowers=flowerBed()
  const o=new T.Object3D(),color=new T.Color()
@@ -110,7 +110,7 @@ export function landscape210(scene,onWater){
    }
    for(let j=0;j<25;j++){
     const u=sign*(10.65+rand()*1.7),w=17+j*1.02
-    if(clear(945+u,1405+w,.76))cluster(blob,u,.38,w,.77+rand()*.22)
+    if((!arrival||w>36)&&clear(945+u,1405+w,.76))cluster(blob,u,.38,w,.77+rand()*.22)
    }
    for(let j=0;j<4;j++){
     const u=sign*(10.65+j*2.3)

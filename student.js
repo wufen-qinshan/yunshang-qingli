@@ -1190,15 +1190,15 @@ export function student(skin=false,style=0){
 
 // Move the boom towards the player when a facade or a wall blocks the sightline.
 
-export function follow(cam,player,yaw,pitch,third,indoors,clear,chase=false,speed=0){
+export function follow(cam,player,yaw,pitch,third,indoors,clear,chase=false,speed=0,street=false){
 
  const dx=Math.sin(yaw),dz=-Math.cos(yaw)
 
  cam.position.copy(player.position)
 
- let boom=third?(indoors?3:chase?3.54+.53*speed:4.05):0
+ let boom=third?(street?5.74+.41*speed:indoors?3:chase?3.54+.53*speed:4.05):0
 
- let shift=chase?Math.min(.62,cam.aspect*.54)*(1-speed*.78):0
+ let shift=street?0:chase?Math.min(.62,cam.aspect*.54)*(1-speed*.78):0
 
  for(let d=.19;d<=boom+.17;d+=.17){
 
@@ -1214,13 +1214,13 @@ export function follow(cam,player,yaw,pitch,third,indoors,clear,chase=false,spee
 
  if(!player.visible)boom=0
 
- const tilt=boom?T.MathUtils.clamp(pitch*.74-(indoors?.259:chase?.211+.049*speed:.28),-.78,.25):pitch
+ const tilt=boom?T.MathUtils.clamp(pitch*.74-(street?.271+.026*speed:indoors?.259:chase?.211+.049*speed:.28),-.78,.25):pitch
 
  cam.rotation.set(tilt,-yaw,0,'YXZ')
 
  cam.position.x-=dx*boom+dz*shift;cam.position.z-=dz*boom-dx*shift
 
- cam.position.y+=(boom?1.49+(indoors?.301:chase?.193+.081*speed:.32)*boom:1.65)-Math.sin(tilt+.24)*boom*.66
+ cam.position.y+=(boom?1.49+(street?.179:indoors?.301:chase?.193+.081*speed:.32)*boom:1.65)-Math.sin(tilt+.24)*boom*.66
 
  if(indoors)cam.position.y=Math.min(cam.position.y,3.09)
 

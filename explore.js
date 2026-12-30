@@ -1,3 +1,4 @@
+import {forecourt313,reviseGate313,rise313} from './arrival313.js'
 import {footSpeed,walkTime} from './pace300.js'
 import './stations210.js'
 import {park as createArtPark} from './park152.js'
@@ -44,6 +45,9 @@ async function start(){
  const renderer=new T.WebGLRenderer({canvas,antialias:!phoneDrive||args.get('hd')==='1',stencil:true})
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(66,1,.07,1800)
  const [places,terrain]=await Promise.all([read('places.json'),read('terrain.json')])
+ const arrival=args.get('arrival')==='1'&&!args.has('drive')
+ const precinct=arrival?forecourt313(scene,terrain):null
+ if(arrival)document.documentElement.dataset.arrival313='south'
  const find=id=>places.find(p=>p.id===id)
  let saved=choose(args.get('from'),args.get('to'),args.get('via')),savedDistance=0
  const point=args.get('origin')?.split(',').map(Number)
@@ -57,7 +61,7 @@ async function start(){
  const coords=p=>approaches.get(p.id)
  let x,y,yaw,pitch,height,distance=0,speed=3,running=false,dirty=true,texture
  window.checkIn151=()=>{if(!document.body.classList.contains('indoors'))stamp(places,coords,x,y,notice)}
- const dome=sky()
+ const dome=sky(arrival)
  dome.renderOrder=1000
  const tiles=[]
  const set=(id,text)=>{const node=el(id);if(node.textContent!==text)node.textContent=text}
@@ -342,6 +346,7 @@ async function start(){
  model.scene.updateMatrixWorld(true)
  function prepareMesh(o){
   if(!o.isMesh)return
+  if(arrival)reviseGate313(o)
   o.receiveShadow=true
   o.matrixAutoUpdate=false;o.updateMatrix()
   if(o.name.startsWith('树阵_')){
@@ -360,13 +365,13 @@ async function start(){
   }else o.castShadow=!o.name.includes("广场铺装")
  }
  model.scene.traverse(prepareMesh)
- const actor=student(true,bikeStyle()),grass=meadow(scene,texture)
+ const actor=student(true,bikeStyle()),grass=meadow(scene,texture,arrival)
  walker=actor;scene.add(actor.root)
  addEventListener('wear',e=>{actor.dress(e.detail);dirty=true})
  const trips=trips65(terrain)
  const life=createLife(scene,el('life'),trips,terrain)
  greetNearby=life.greet
- const details210=landscape210(scene),landmark150=architecture150(scene),exterior=exterior65(scene),flights=flights65(scene)
+ const details210=landscape210(scene,null,arrival),landmark150=architecture150(scene),exterior=exterior65(scene),flights=flights65(scene)
  canvas.dataset.trips65=String(trips.length)
  let dressLighting
  const lightOffset=createLighting({onMaterialReady:fn=>{dressLighting=fn},campus:model.scene,scene,sun,ambient,dome,renderer,onChange:()=>{dirty=true}})
@@ -390,9 +395,9 @@ async function start(){
  const showers=atmosphere(scene,cam,dome,sun)
  for(const p of [...places].sort((a,b)=>a.cat.localeCompare(b.cat,'zh')))el('jump').append(new Option(p.name+(indoors(p.id)?' · 可进入':''),p.id))
 
- const gardens=gardens51(scene)
+ const gardens=gardens51(scene,arrival)
  const artPark=createArtPark(scene,dome)
- const canopy=grove(scene,model.scene,terrain,renderer)
+ const canopy=grove(scene,model.scene,terrain,renderer,false,arrival)
  model.scene.traverse(o=>{if(o.isMesh&&o.name.startsWith('树阵_'))o.visible=false})
  tiles.length=0
  const mini=el('mini').getContext('2d')
@@ -796,7 +801,7 @@ async function start(){
   if(settling||(!lean&&!running&&now-lastRest>120&&!document.hidden&&!document.querySelector('dialog[open]'))){dirty=true;lastRest=now}
   const delta=elevation(x,y)-height
   if(Math.abs(delta)>.002){height+=delta*(1-Math.exp(-dt*14));dirty=true}
-  const remote=window.campusLive?.frame(scene,cam,dt,'yard',(x-825)*unit,.022+height*unit,(y-760.5)*unit,facing,false,motorGame?.ride59??ride.mode,ride.lift,motorGame?.paint59??0,motorGame?.model59??0)
+  const remote=window.campusLive?.frame(scene,cam,dt,'yard',(x-825)*unit,.022+height*unit+(arrival?rise313(x,y):0),(y-760.5)*unit,facing,false,motorGame?.ride59??ride.mode,ride.lift,motorGame?.paint59??0,motorGame?.model59??0)
   const motion=!motorGame&&!el('overview').open&&life(now,x,y,lean,dirty,yaw)
   artPark(now,lean,x,y)
   if(!dirty){
@@ -804,7 +809,7 @@ async function start(){
    return
   }
   dirty=false
-  actor.root.position.set((x-825)*unit,.022+height*unit,(y-760.5)*unit)
+  actor.root.position.set((x-825)*unit,.022+height*unit+(arrival?rise313(x,y):0),(y-760.5)*unit)
   if(motorGame)motorGame.render(Math.min(vehicleDt,.25),moved)
   else{
   if(examining)walker.watch(true,spin-Math.PI-facing,tilt-(closeUp?.065:.18))
@@ -824,11 +829,12 @@ async function start(){
   chaseSpeed=T.MathUtils.damp(chaseSpeed,targetSpeed,6,dt)
   if(Math.abs(chaseSpeed-targetSpeed)<.008)chaseSpeed=targetSpeed
   else dirty=true
+  const street=arrival&&chase&&!ride.mode
   if(!examining){
-   const fov=(cam.aspect<1?79:64)+(chase?-9+9*chaseSpeed:0)
+   const fov=street?(cam.aspect<1?73:57)+4*chaseSpeed:(cam.aspect<1?79:64)+(chase?-9+9*chaseSpeed:0)
    if(Math.abs(cam.fov-fov)>.025){cam.fov=fov;cam.updateProjectionMatrix()}
   }
-  follow(cam,actor.root,yaw+(third?orbit:0),ride.mode&&third?Math.min(.113,pitch):pitch,third,false,(u,v)=>canWalk(terrain,825+u/unit,760.5+v/unit),chase,chaseSpeed)
+  follow(cam,actor.root,yaw+(third?orbit:0),ride.mode&&third?Math.min(.113,pitch):pitch,third,false,(u,v)=>canWalk(terrain,825+u/unit,760.5+v/unit),chase,chaseSpeed,street)
   if(examining)inspectView()
   nightRide()
   cam.position.y+=ride.lift*(third?.43:1)
@@ -838,6 +844,7 @@ async function start(){
   canvas.dataset.ride=String(ride.mode);canvas.dataset.lift=ride.lift.toFixed(3)
   }
   if(!motorGame)seasons.trail(actor.root.position,facing,!ride.mode&&!ride.lift&&!lean)
+  precinct?.(x,y,seasons.level.value)
   gardens(x,y,seasons.level.value)
   canopy(x,y,level,seasons.level.value,dome.material.uniforms.drift.value*460.)
   walkRoad?.()
@@ -847,7 +854,7 @@ async function start(){
   onward.hidden=!(onward.hasAttribute("href")&&route&&route.from===stops[leg]&&route.to===stops[leg+1]&&!manual&&distance>=route.meters-.01)
   const close=route&&distance>=route.meters&&!manual?find(route.to):nearest(),[doorX,doorY]=coords(close)
   nearDoor=running?null:featured?(indoors(featured.id)?featured:null):indoors(close.id)&&Math.hypot(x-doorX,y-doorY)<=20?close:null
-  if(motorGame)nearDoor=null
+  if(motorGame||arrival&&nearDoor?.id==='p29'&&Math.hypot(x-945,y-1405)>14)nearDoor=null
   el('enter').hidden=!nearDoor
   if(nearDoor)set('enter',(ride.mode?'下车进入':'进入')+nearDoor.name+'  ↗')
   canvas.dataset.heading=String(Math.round(yaw*180/Math.PI))

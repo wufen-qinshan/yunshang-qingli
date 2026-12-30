@@ -90,7 +90,7 @@ function basin(dome){
  dome.add(hills)
 }
 
-export function sky(){
+export function sky(street=false){
  const dome=new T.Mesh(new T.SphereGeometry(1450,48,24),new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,
   uniforms:{art153:{value:new URLSearchParams(location.search).get('art')==='1'?1:0},drift:{value:0},period:{value:0},mist57:{value:0},sunDirection75:{value:new T.Vector3(.72,.83,.48).normalize()}},
@@ -148,7 +148,17 @@ export function sky(){
     vec2 uv=d.xz*vec2(1.4,2.6)/(h+.13);
     float cloud=fbm(uv+vec2(2.+drift,4.+.31*drift));
     float density=smoothstep(.44,.735,cloud)*smoothstep(.06,.2,h);
-    if(period<.5)c=mix(c,vec3(.985,.995,1.),density*.83);
+    ${street?`
+    if(period<.5){
+     // A separate angular cloud field avoids stretching cloud tops at the horizon.
+     vec2 domeUV=d.xz*4.5+vec2(drift,drift*.43);
+     domeUV.y+=h*5.2;
+     float billow=fbm(domeUV+vec2(.14,.38));
+     float alpha=smoothstep(.505,.658,billow+.17*(cloud-.45))*smoothstep(.073,.193,h);
+     vec3 light=mix(vec3(.56,.68,.81),vec3(1.,.995,.97),smoothstep(.48,.718,billow+h*.11));
+     c=mix(c,light,alpha*.864);
+    }`:'if(period<.5)c=mix(c,vec3(.985,.995,1.),density*.83);'}
+
     else if(period<1.5||period>2.5)c=mix(c,mix(vec3(1.,.76,.54),vec3(.40,.30,.49),smoothstep(.52,.73,cloud)),density*.93);
     else c=mix(c,vec3(.21,.31,.47),density*.23);
    }

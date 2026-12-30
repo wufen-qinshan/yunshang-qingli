@@ -128,3 +128,15 @@ python server/tools/ridges306.py ../N36E101.hgt.gz
 - [四人寝室雨窗](https://wufen-qinshan.github.io/yunshang-qingli/explore.html?place=p02&inside=1&room=bed&weather=rain) 支持直接进楼。窗上雨痕沿玻璃移动，复用原有室内渲染节奏。窗景、伞架和室内布局为示意。没有启动第二个渲染循环。
 - 修复了步行速度选择框被全局样式拉伸、透明覆盖设置面板的问题。三维脚本和漫游样式缓存键更新为 312rain。
 - 运行 `python -B server/tests/rain312.py`，可附站点根地址。验证桌面和触屏尺寸下的天气按钮、步行速度、室内直达、进出楼、第一人称、骑车和夜间上下车。设置环境变量 `RAIN312_SHOTS` 为已存在的目录可保存截图。另运行 people309、surfaces305、landscape306、grove304 和 flight311 回归脚本。触屏模拟不覆盖真机微信。
+
+## V313 · 正南门步行样段（独立预览）
+
+[样段](https://wufen-qinshan.github.io/yunshang-qingli/explore.html?place=p29&arrival=1&time=day&season=green&save=0) · [原场景](https://wufen-qinshan.github.io/yunshang-qingli/explore.html?place=p29&time=day&season=green&save=0) · [对照照片](../gate150.jpg)
+
+两条链接都从同一地图坐标 (945,1460) 出发，使用晴昼、绿季。样段将步行相机后移并置中，保留墙面避让和第一人称切换。在设置中开启第三人称近景跟随以使用样段镜头。按住 W 穿过门楼，向两侧转头可看门房。省流入口将 save 改为 1。首页默认漫游、论文二维码及 paper-v300 不切换到样段。
+
+根据现有南门正面照片校正两翼，补充独立门房和可通行的侧道，重画门前横向车道、石材岛和前广场，重新限制绿化范围。只在浏览器加载此样段时调整场景与门房碰撞范围。门房尺寸、背面、铺装、排水格栅等均为估计或设计，原有地形、路网和论文测量数据未变更。这是照片辅助建模，不能作为摄影测量、实测精度或三维扫描成果。
+
+参考[简单点发布的网院漫游视频](https://www.douyin.com/video/7724698152124599595) 的 00:39 至 00:46 和 02:12，关注镜头距离、建筑遮挡及树冠层次。项目没有采用对方的素材或代码，也不推断其具体引擎。
+
+运行 `python -B server/tests/arrival313.py`，可附公开站点根地址。桌面测试穿过门楼到达中轴，触屏测试省流入口。可设置 GATE313_SHOTS 为已有的输出目录。另运行 rain312、flight311 以验证默认路径。缓存键为 313gate。

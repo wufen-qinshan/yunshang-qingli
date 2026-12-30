@@ -12,7 +12,7 @@ BUNDLE = BASE / 'tools/v300.zip'
 def connected_page(name, data):
     # Public bundles embed the guest version of live.js. Load the overlay modules instead.
     walk = name == 'explore.html'
-    bundle = 'hotfix303-drive.js?v=312rain' if walk else 'hotfix303-map.js?v=312rain'
+    bundle = 'hotfix303-drive.js?v=313gate' if walk else 'hotfix303-map.js?v=313gate'
     html = data.decode().replace('<script async src="together300.js?v=1"></script>', '')
     tag = '<script type="module"' + (' id="bootstrap290"' if walk else '') + ' src="' + bundle + '"></script>'
     if tag not in html:
@@ -43,7 +43,7 @@ def build():
             if name in ('explore.html', 'map.html'):
                 data = connected_page(name, data)
             if name == 'portal151.js':
-                data = data.replace(b'hotfix303-map.js?v=312rain', b'boot.js').replace(b'hotfix303-drive.js?v=312rain', b'boot.js')
+                data = data.replace(b'hotfix303-map.js?v=313gate', b'boot.js').replace(b'hotfix303-drive.js?v=313gate', b'boot.js')
             if name == 'shared69.js':
                 data = data.replace('公开静态站不支持这些服务。正式公网服务器尚未开通。'.encode(), b'')
             out.writestr(ZipInfo(name, (2026,1,1,0,0,0)), data, compress_type=ZIP_DEFLATED)

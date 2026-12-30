@@ -5,7 +5,7 @@ import {unit} from './terrain.js'
 import {broadleaf} from './grove.js'
 // Local campus grid. Details based on the university's entrance and axis photos.
 // These are decorative meshes, kept outside the 9-grid-unit central passage.
-export function gardens51(scene){
+export function gardens51(scene,arrival=false){
  const group=new T.Group(),parts=[],shrubs=[],sprigs=[]
  let seed=1471
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -57,6 +57,7 @@ export function gardens51(scene){
   // Tree braces and banner pairs frame the central grass axis.
   for(let j=0;j<7;j++){
    const x=945+s*17.6,y=1424+j*5.7
+   if(arrival&&y<1441)continue
    for(let k=0;k<6;k++){
     const xx=x+s*random()*2.2,yy=y+random()*5
     bush(xx,yy,.48,1.18,.52+random()*.24,1.45,[0x435f2b,0x679047,0x729342][k%3])
@@ -73,7 +74,7 @@ export function gardens51(scene){
    rod(u,v,1.93,.19,.177,0x2d594d)
   }
   for(const [x,y] of [[945+s*13.9,1427],[945+s*14.5,1450],[959+s*30,1195],[959+s*30,1234],[961+s*33,1055],[961+s*33,1091]]){
-   if(!clear(x,y,1.35))continue
+   if(arrival&&y===1427||!clear(x,y,1.35))continue
    rod(x,y,0,6.65,.075,gray)
    for(const z of [2.41,6.5])block(x+s*.78,y,z,1.68,.09,.08,gray)
    block(x+s*.78,y,4.45,1.46,.06,4.05,s<0?0x127da7:0xcb3661)

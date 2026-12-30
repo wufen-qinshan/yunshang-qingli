@@ -5,13 +5,14 @@ import {mergeGeometries} from './vendor/utils/BufferGeometryUtils.js'
 import {unit,elevation} from './terrain.js'
 
 // A small, recycled patch follows the camera. Read the authored atlas once.
-export function meadow(scene,texture){
+export function meadow(scene,texture,arrival=false){
  const canvas=document.createElement('canvas')
  canvas.width=1650;canvas.height=1521
  const g=canvas.getContext('2d')
  g.drawImage(texture.image,0,0,1650,1521)
  // Remove the walkable network before sampling turf, including paths modeled above the atlas.
  maskRoads(g);maskPromenades(g)
+ if(arrival)g.clearRect(835,1404,220,38)
  const pixels=g.getImageData(0,0,1650,1521).data
  const geo=new T.BufferGeometry()
  const blades=[],tones=[]

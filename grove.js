@@ -113,7 +113,7 @@ function shade(geo,fn){
  geo.setAttribute('color',new T.BufferAttribute(arr,3))
  return geo
 }
-function form(near,kind){
+function form(near,kind,rich=false){
  const spruce=kind===1,slender=kind===2
  const rand=random(936+kind*632)
  const limbs=[],sprays=[]
@@ -173,7 +173,7 @@ function form(near,kind){
   }
   for(let i=0;i<3;i++)bunch(V(0,.87,0),i*2.1,.082,.187,1.21,1.33)
  }else{
-  const count=near?15:7
+  const count=near?(rich?21:15):7
   for(let i=0;i<count;i++){
    const t=i/count,a=i*2.4+rand()*.54,r=(slender?.114:.238)*(.72+.49*rand())*Math.sqrt(1-t*.83)
    const start=fork.clone().lerp(middle,t*.96)
@@ -184,6 +184,13 @@ function form(near,kind){
     branch(elbow,end,.005,.0021,4)
    }
    const size=(slender?.236:.283)*(.81+.43*rand())
+   if(rich&&near){
+    const centre=end.clone().lerp(elbow,.62)
+    for(let k=0;k<3;k++){
+     const dir=a+2.094*k+rand()*.42
+     bunch(centre,dir,.94*size,size*(.82+.39*rand()),.5+1.03*rand(),.77+rand()*.38)
+    }
+   }
    for(let j=0;j<(near?3:2);j++){
     const dir=a+(j===0?0:j===1?1.22:-1.31)
     const slope=(slender?.32:0)+(j===0?-.16+rand()*.49:.57+rand()*.82)
@@ -195,7 +202,7 @@ function form(near,kind){
  }
  return [mergeGeometries(limbs),mergeGeometries(sprays)]
 }
-export function grove(scene,model,terrain,renderer,overview=false){
+export function grove(scene,model,terrain,renderer,overview=false,arrival=false){
  trim(model)
  const trunk=bark(),snow={value:0},breeze={value:0},storm={value:0},calm=matchMedia('(prefers-reduced-motion:reduce)')
  const greens=[broadleaf(),spray(true)]
@@ -247,7 +254,7 @@ export function grove(scene,model,terrain,renderer,overview=false){
   m.instanceMatrix.setUsage(T.DynamicDrawUsage)
   meshList.push(m);scene.add(m);return m
  }
- const trees=(near)=>[0,1,2].map(kind=>form(near,kind).map((geo,i)=>
+ const trees=(near)=>[0,1,2].map(kind=>form(near,kind,arrival).map((geo,i)=>
   batch(geo,i?leaves[kind===1?1:0]:wood[kind],overview?planted.length:near?100:1350,
     ['阔叶行道树','云杉','白杨'][kind]+(near?'近景':'远景')+(i?'枝叶':'枝干'),near||overview)))
  const near=overview?null:trees(true),far=trees(false)
@@ -265,6 +272,7 @@ export function grove(scene,model,terrain,renderer,overview=false){
   new T.MeshLambertMaterial({color:0x685440}),128,'中轴树池',false)
  const rim=overview?null:batch(new T.TorusGeometry(.8,.061,5,20).rotateX(-Math.PI/2),
   new T.MeshLambertMaterial({color:0xc2b6a2}),128,'树池压边',false)
+ const green313=[new T.Color(0x427146),new T.Color(0x4c802f)]
  const anchors=planted.map(([x,y,h,w],n)=>{
   const rand=random((n+17)*31457)
   const gate=Math.abs(x-945)<18&&y>1420
@@ -309,17 +317,19 @@ export function grove(scene,model,terrain,renderer,overview=false){
   let detailed=0
   for(const a of temp){
    if(foot.count>=foot.instanceMatrix.count)break
+   if(arrival&&Math.abs(a.x-945)<109&&a.y>=1405&&a.y<1441)continue
    const high=!overview&&a.d<[46,68,98][level]**2&&detailed<[18,48,92][level]
    if(high)detailed++
    const {kind,h}=a,pair=(high?near:far)[kind]
    m.position.set((a.x-825)*unit,0,(a.y-760.5)*unit)
    m.rotation.y=a.angle
-   const w=h*a.w*(kind===1?1.10:kind===2?.88:1)
+   const w=h*a.w*(arrival&&a.gate?1.28:1)*(kind===1?1.10:kind===2?.88:1)
    m.scale.set(w,h,w*(.9+.21*a.tone));m.updateMatrix()
    const palette=colors[season]||colors[0]
-   const plum=a.gate&&kind===0&&a.y<1450&&season!==2
+   const plum=!arrival&&a.gate&&kind===0&&a.y<1450&&season!==2
    const tone=kind===1?(season===2?0xa6bcc0:[0x42775e,0x416c58,0x426859,0x537861][a.n%4]):plum?0x814359:palette[Math.floor(a.tone*palette.length)]
    col.setHex(tone).multiplyScalar((kind===1?1.27:1.13)*(.93+.15*a.tone))
+   if(arrival&&season===1&&kind===0)col.lerp(green313[a.n%2],.46)
    pair[1].setColorAt(pair[1].count,col)
    for(const mesh of pair)mesh.setMatrixAt(mesh.count++,m.matrix)
    foot.setMatrixAt(foot.count++,m.matrix)

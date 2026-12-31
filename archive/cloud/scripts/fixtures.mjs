@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import vm from 'node:vm'
 import path from 'node:path'
-const root=process.argv[2]||'..'
+const root=process.argv[2]||'../..'
 const read=n=>fs.readFileSync(path.join(root,n),'utf8')
 const ctx={window:{}}
 vm.runInNewContext(read('shared69.js'),ctx)

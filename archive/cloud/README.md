@@ -1,4 +1,6 @@
-# 青理同行
+# 青理同行（外部文字房间实验，已归档）
+
+正式后端为 [server](../../server/)。此项目不共享正式账号或数据库，不能替代 WebSocket 三维房间。
 
 [打开正南门到学术中心的路线](https://qingli-together.proudherb8.chatgpt.site/?from=p29&to=p22)
 
@@ -9,7 +11,7 @@
 使用 Node.js 24，在本目录执行以下命令。无需安装第三方依赖。
 
 ```sh
-node scripts/fixtures.mjs ..
+node scripts/fixtures.mjs ../..
 node scripts/assemble.mjs
 node scripts/test.mjs
 node scripts/preview.mjs
@@ -22,7 +24,7 @@ fixtures 从根目录 shared69.js、roads77.json 和 gis76-basemap.webp 生成�
 ## 部署和身份边界
 
 1. 在支持 Worker ESM、D1 与平台登录的环境运行 dist/server/index.js。先向独立 D1 数据库应用 drizzle/0000_meeting.sql，绑定名称为 DB。仅发布构建好的 Worker，测试脚本不进入服务。
-2. 本站使用 ChatGPT Sites 的登录与退出路径。必须由可信网关剥离外部同名请求头，再为已登录用户写入 oai-authenticated-user-id。其他托管平台须替换身份适配，禁止直接信任浏览器传入的身份。服务不处理邮箱、密码、真实定位或校园认证。
+2. 本站使用 ChatGPT Sites 的登录与退出路径。仅在该站点的 Sites 调度网关已隔离源站、剥离客户端身份头时，才在服务端设置 TRUSTED_SITES_ORIGIN=https://qingli-together.proudherb8.chatgpt.site。缺省、其他源、多个用户 ID 均视为访客。必须由可信网关剥离外部同名请求头，再为已登录用户写入 oai-authenticated-user-id。其他托管平台须替换身份适配，禁止直接信任浏览器传入的身份。服务不处理邮箱、密码、真实定位或校园认证。
 3. GET /api/health 检查数据库，GET /api/route?from=p29&to=p22 应返回 406 米、约 6 分钟。GET /api/me 匿名时只返回 signedIn=false。写操作要求登录、同源、JSON 与 X-Qingli 头。
 4. 迁移站点时修改根目录 together300.js、入口页的链接及 src/client.js 的校园回跳地址。前端只传地点编号，不转移本地收藏、账号或房间密钥。
 

@@ -21,7 +21,7 @@ esbuild hotfix303-walk-entry.js --bundle --format=esm --target=es2022 --minify -
 
 ## Maintenance after the 303 driving fixes
 
-The campus entrance and the 24-seat text rooms share only the selected origin and destination. The Worker is separate from the QR host. See [service boundaries](../cloud/README.md).
+The campus entrance and the 24-seat text rooms share only the selected origin and destination. The Worker is separate from the QR host. See [service boundaries](../archive/cloud/README.md).
 
 Automatic film selection uses 720p for forced full mode or a reported downlink of at least 6 Mbps on a regular connection, 360p on other regular mobile networks, and 144p or 240p with data saving. The player retains manual quality selection, direct download and fallback. For chapter tests use a host with HTTP Range support such as the Python server built with server/build.py.
 

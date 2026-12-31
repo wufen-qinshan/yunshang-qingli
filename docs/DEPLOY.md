@@ -2,11 +2,11 @@
 
 GitHub Pages 用根目录的 visit.html 作为论文二维码入口，不运行 Python。后端以单进程为单位部署，房间状态在内存，数据库保存在私有持久目录。测试使用临时数据。请勿向仓库提交生产数据、密钥或真实用户聊天记录。
 
-## 公网同行服务
+## 外部文字房间（归档实验）
 
-[青理同行](https://qingli-together.proudherb8.chatgpt.site/) 是独立的 Worker + D1 服务，使用平台身份登录。构建及安全要求见 [cloud/README.md](../cloud/README.md)。下面的 Python 配置仅适用于自建联机服务。更新公网三维打包脚本时须同时核对 server/build.py 的入口替换，并重新执行双浏览器联机测试，避免把访客脚本混入自建服务。
+[青理同行](https://qingli-together.proudherb8.chatgpt.site/) 是独立的 Worker + D1 服务，使用平台身份登录。构建及安全要求见 [cloud/README.md](../archive/cloud/README.md)。外站与正式版不互通。更新公网三维打包脚本时须同时核对 server/build.py 的入口替换，并重新执行双浏览器联机测试，避免把访客脚本混入自建服务。
 
-## 私有演示服务器
+## 正式后端 · aiohttp + SQLite（自建）
 
 1. 按 README 构建。使用独立主机、HTTPS 域名和持久化存储。设置 CAMPUS_PUBLIC_ORIGIN 为 HTTPS 源地址（无路径），设置 CAMPUS_DATA 为可写的私有绝对路径。以密钥管理器注入 CAMPUS_INVITE_KEY，值为 24 到 96 个 URL 安全字符，建议使用 Python secrets.token_urlsafe(32) 生成。
 2. 在服务端配置 CAMPUS_SMTP_HOST、CAMPUS_SMTP_USER、CAMPUS_SMTP_PASSWORD，默认 SMTP_SSL 端口 465，可用 CAMPUS_SMTP_PORT 调整。禁止将这些值写入静态网页、镜像或日志。未配置时公网模式拒绝启动。

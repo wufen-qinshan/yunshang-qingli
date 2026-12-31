@@ -1,5 +1,6 @@
 """Local accounts, saved trips and moderated place edits."""
 from contextlib import closing
+from collections import deque
 from hashlib import sha256, scrypt
 from http.cookies import SimpleCookie, CookieError
 import re
@@ -17,6 +18,8 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS members(
  id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, salt BLOB NOT NULL,
  verifier BLOB NOT NULL, created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS retired_member_id(
+ singleton INTEGER PRIMARY KEY CHECK(singleton=1), last_id INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS logins(
  digest BLOB PRIMARY KEY, owner INTEGER NOT NULL REFERENCES members, expires INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS by_expiry ON logins(expires);
@@ -68,7 +71,8 @@ class Members:
         self.catalog = catalog
         self.verification = Verification(mailer_from_env())
         self.lock = threading.Lock()
-        self.attempts = {}
+        self.attempts = deque()
+        self.mail_attempts = deque()
         self.slots = threading.BoundedSemaphore(2)
         with closing(self.connect()) as db:
             db.executescript(SCHEMA)
@@ -81,58 +85,129 @@ class Members:
         db.execute("PRAGMA foreign_keys=ON")
         return db
 
-    def authenticate(self, db, action, data, digest, now):
+    def throttle(self, email, ip, now):
+        # A rolling global bound also limits the size of the two finer counters.
+        with self.lock:
+            while self.attempts and now-self.attempts[0][0] >= 300:
+                self.attempts.popleft()
+            if (len(self.attempts) >= 60 or
+                    sum(item[1] == ip for item in self.attempts) >= 12 or
+                    sum(item[2] == email for item in self.attempts) >= 6):
+                raise Problem(429, "尝试过于频繁，请稍后再试")
+            self.attempts.append((now, ip, email))
+
+    def throttle_mail(self, ip, now):
+        # Code delivery has a separate IP quota so an email challenge does
+        # not spend a password attempt. Verification also limits each inbox.
+        with self.lock:
+            while self.mail_attempts and now-self.mail_attempts[0][0] >= 300:
+                self.mail_attempts.popleft()
+            if len(self.mail_attempts) >= 60 or sum(addr==ip for _,addr in self.mail_attempts) >= 6:
+                raise Problem(429, "验证码请求过于频繁，请稍后再试")
+            self.mail_attempts.append((now, ip))
+
+    def verified(self, email):
+        # Success clears the email penalty only. Rotating accounts must not
+        # bypass the IP budget.
+        with self.lock:
+            self.attempts = deque((t, addr, None if addr_email == email else addr_email)
+                                  for t, addr, addr_email in self.attempts)
+
+    def derive(self, pwd, salt):
+        if not isinstance(pwd, str) or not 10 <= len(pwd) <= 128 or not pwd.strip():
+            raise Invalid("密码需要 10 至 128 个字符")
+        if not self.slots.acquire(blocking=False):
+            raise Problem(429, "登录请求较多，请稍后再试")
+        try:
+            return scrypt(pwd.encode(), salt=salt, n=2**15, r=8, p=3, maxmem=64*1024**2, dklen=32)
+        finally:
+            self.slots.release()
+
+    @staticmethod
+    def revoke(db, uid):
+        for table in ("mobile68_pairs", "mobile68_sessions", "logins"):
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
+                db.execute(f"DELETE FROM {table} WHERE owner=?", (uid,))
+
+    def erase(self, db, uid):
+        self.revoke(db, uid)
+        tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        # The social and mobile extensions are optional. Clean both sides of
+        # relationships and remove moderation snapshots before deleting posts.
+        if "reports" in tables:
+            db.execute("DELETE FROM reports WHERE reporter=? OR moment IN (SELECT id FROM moments WHERE author=?)", (uid,uid))
+        for table, columns in (
+                ("blocks", ("owner","other")), ("pairs", ("lo","hi")),
+                ("bookmarks", ("owner",)), ("comments", ("owner",)), ("hearts", ("owner",)),
+                ("moments", ("author",)), ("profiles", ("id",)), ("mission67", ("owner",)),
+                ("signups", ("owner",)), ("saved", ("owner",)), ("proposals", ("owner",))):
+            if table in tables:
+                where = " OR ".join(c+"=?" for c in columns)
+                db.execute(f"DELETE FROM {table} WHERE {where}", (uid,)*len(columns))
+        db.execute("""INSERT INTO retired_member_id VALUES(1,?)
+                      ON CONFLICT(singleton) DO UPDATE SET last_id=max(last_id,excluded.last_id)""", (uid,))
+        db.execute("DELETE FROM members WHERE id=?", (uid,))
+
+    def authenticate(self, db, action, data, digest, now, ip):
         email = clean(data.get("email"), 254).lower()
         name = email.partition("@")[0]
         if not EMAIL.fullmatch(email) or len(name) > 64 or name.startswith(".") or name.endswith(".") or ".." in name:
             raise Invalid("请填写有效的邮箱地址")
-        if action == "send-code":
+        if action in ("send-code","send-reset-code"):
+            self.throttle_mail(ip, now)
+        else:
+            self.throttle(email, ip, now)
+        row = db.execute("SELECT * FROM members WHERE email=?", (email,)).fetchone()
+        reset = action in ("send-reset-code","reset-password")
+        binding = (row["id"],row["salt"]) if row and reset else None
+        if action in ("send-code","send-reset-code"):
             if not self.verification.send:
-                raise Problem(409,"当前为本机演示模式")
+                raise Problem(409,"当前服务未启用邮件验证")
             try:
-                issued = self.verification.issue(email)
+                issued = self.verification.issue(email, "reset" if reset else "register", binding)
             except Exception:
                 raise Problem(503,"邮件发送失败，请检查邮件服务配置") from None
             if not issued:
                 raise Problem(429,"验证码请求过于频繁，请稍后再试")
             return {"ok":True}, None
-        pwd = data.get("password")
-        if not isinstance(pwd, str) or not 10 <= len(pwd) <= 128 or not pwd.strip():
-            raise Invalid("密码需要 10 至 128 个字符")
-        with self.lock:
-            self.attempts = {k:v for k,v in self.attempts.items() if now-v[0] < 300}
-            start, count = self.attempts.get(email, (now, 0))
-            if count >= 6 or sum(v[1] for v in self.attempts.values()) >= 60:
-                raise Problem(429, "尝试过于频繁，稍后再试")
-            self.attempts[email] = start, count+1
-        row = db.execute("SELECT * FROM members WHERE email=?", (email,)).fetchone()
-        salt = row["salt"] if row else secrets.token_bytes(16)
-        if not self.slots.acquire(blocking=False):
-            raise Problem(429, "登录请求较多，请稍后再试")
-        try:
-            if action == "register" and self.verification.send and not self.verification.consume(email,data.get("code")):
-                raise Invalid("验证码有误或已过期，请核对或重新获取")
-            check = scrypt(pwd.encode(), salt=salt, n=2**15, r=8, p=3, maxmem=64*1024**2, dklen=32)
-        finally:
-            self.slots.release()
+        if reset and not self.verification.send:
+            raise Problem(409,"当前服务未启用密码重置")
+        salt = row["salt"] if row and action == "login" else secrets.token_bytes(16)
+        check = self.derive(data.get("password"), salt)
+        if reset:
+            if not self.verification.consume(email,data.get("code"),"reset",binding) or not row:
+                raise Invalid("验证码有误或已过期")
+            updated = db.execute("UPDATE members SET salt=?,verifier=? WHERE id=? AND salt=?",
+                                 (salt,check,row["id"],row["salt"]))
+            if not updated.rowcount:
+                raise Invalid("验证码已失效")
+            self.revoke(db,row["id"])
+            self.verified(email)
+            return {"ok":True,"_revoked":row["id"]}, None
         if action == "register":
+            if self.verification.send and not self.verification.consume(email,data.get("code")):
+                raise Invalid("验证码有误或已过期，请核对或重新获取")
             try:
-                uid = db.execute("INSERT INTO members(email,salt,verifier,created) VALUES(?,?,?,?)",
-                                 (email,salt,check,now)).lastrowid
+                uid = db.execute("""INSERT INTO members(id,email,salt,verifier,created)
+                    VALUES(1+max(coalesce((SELECT max(id) FROM members),0),
+                        coalesce((SELECT last_id FROM retired_member_id),0)),?,?,?,?)""",
+                    (email,salt,check,now)).lastrowid
             except sqlite3.IntegrityError:
                 raise Conflict("该邮箱已注册，请登录")
         elif row and secrets.compare_digest(check, row["verifier"]):
             uid = row["id"]
+            db.execute("BEGIN IMMEDIATE")
+            if not db.execute("SELECT 1 FROM members WHERE id=? AND verifier=?", (uid,check)).fetchone():
+                raise Problem(401, "登录信息已失效")
         else:
             raise Problem(401, "邮箱或密码不正确")
-        with self.lock:
-            self.attempts.pop(email, None)
+        self.verified(email)
         token = secrets.token_urlsafe(32)
         db.execute("DELETE FROM logins WHERE expires<=? OR digest=?", (now,digest))
         db.execute("INSERT INTO logins VALUES(?,?,?)", (sha256(token.encode()).digest(),uid,now+LIFETIME))
         return {"email":email}, cookie(token)
 
-    def handle(self, path, header, data, admin):
+    def handle(self, path, header, data, admin, ip="local"):
         digest = session_digest(header)
         now = int(time.time())
         with closing(self.connect()) as db, db:
@@ -143,8 +218,8 @@ class Members:
                     rows = db.execute(f"SELECT {PUBLIC_FIELDS} FROM proposals WHERE state='pending' ORDER BY id LIMIT 100")
                     return [dict(row) for row in rows], None
                 return self.review(db, data, now), None
-            if path in ("login","register","send-code"):
-                return self.authenticate(db,path,data,digest,now)
+            if path in ("login","register","send-code","send-reset-code","reset-password"):
+                return self.authenticate(db,path,data,digest,now,ip)
             if path == "logout":
                 db.execute("DELETE FROM logins WHERE digest=?", (digest,))
                 return {"ok":True}, cookie("")
@@ -160,6 +235,15 @@ class Members:
                 saved = db.execute("SELECT origin,destination,via FROM saved WHERE owner=? ORDER BY created DESC,rowid DESC", (uid,))
                 edits = db.execute(f"SELECT {PUBLIC_FIELDS} FROM proposals WHERE owner=? ORDER BY id DESC LIMIT 100",(uid,))
                 return {"email":user["email"],"saved":[{k:v for k,v in dict(r).items() if k!='via' or v} for r in saved],"edits":[dict(r) for r in edits]}, None
+            if path == "delete-account":
+                self.throttle(user["email"], ip, now)
+                row = db.execute("SELECT salt,verifier FROM members WHERE id=?", (uid,)).fetchone()
+                check = self.derive(data.get("password"), row["salt"])
+                if data.get("confirm") is not True or not secrets.compare_digest(check,row["verifier"]):
+                    raise Invalid("请确认注销并输入正确的当前密码")
+                self.erase(db,uid)
+                self.verified(user["email"])
+                return {"ok":True,"_revoked":uid}, cookie("")
             if path in ("save","remove"):
                 a = clean(data.get("origin"),8)
                 b = data.get("destination","")

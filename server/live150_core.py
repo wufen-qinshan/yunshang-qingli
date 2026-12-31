@@ -17,7 +17,7 @@ BASE=Path(__file__).resolve().parent
 BUNDLE=BASE/'tools/v300.zip'
 TYPES={'.mesh':'application/octet-stream','.glb':'model/gltf-binary','.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp',
        '.svg':'image/svg+xml','.bin':'application/octet-stream','.png':'image/png','.json':'application/json'}
-MEMBER_POST={'login','logout','register','send-code','save','remove','propose'}
+MEMBER_POST={'login','logout','register','send-code','send-reset-code','reset-password','delete-account','save','remove','propose'}
 def create_app(folder,origin,invite=None,console_key=None,bundle=BUNDLE,hub_class=Hub,social_class=Social,actions=ACTIONS,insights_class=Insights,request_limit=8192,coach_class=None,mobile_class=None,static_delivery_class=None):
     if hashlib.sha256(bundle.read_bytes()).hexdigest()!=bundle.with_suffix('.sha256').read_text().strip():
         raise RuntimeError('联机包校验失败，请重新构建')
@@ -35,6 +35,19 @@ def create_app(folder,origin,invite=None,console_key=None,bundle=BUNDLE,hub_clas
     hub=hub_class(social)
     coach=coach_class(members,social,assets) if coach_class else None
     mobile=mobile_class(members,coach) if mobile_class else None
+    proxy=os.getenv("CAMPUS_TRUSTED_PROXY")
+    trusted_proxy=ipaddress.ip_address(proxy) if proxy else None
+
+    def client_ip(request):
+        peer=ipaddress.ip_address(request.remote or "0.0.0.0")
+        # Only a single, explicitly configured reverse proxy may replace
+        # X-Real-IP. Forwarded chains and guest-provided headers are ignored.
+        if peer==trusted_proxy:
+            try:peer=ipaddress.ip_address(request.headers.get("X-Real-IP",""))
+            except ValueError:raise web.HTTPBadRequest(text="Missing proxy client IP")
+        if peer.version==6 and peer.ipv4_mapped:peer=peer.ipv4_mapped
+        return str(peer)
+
     secure=origin.startswith('https://')
     host=urlsplit(origin).netloc
     dashboard=insights_class(members,hub,console_key) if console_key and host.startswith('127.0.0.1:') and not invite and not secure else None
@@ -124,7 +137,11 @@ def create_app(folder,origin,invite=None,console_key=None,bundle=BUNDLE,hub_clas
         if (data is None and action in ('events','traffic')) or (data is not None and action in ('join','withdraw')):
             return web.json_response(await asyncio.to_thread(ops.handle,action,header,data,False))
         if (data is None and action=='me') or (data is not None and action in MEMBER_POST):
-            result,cookie=await asyncio.to_thread(members.handle,action,header,data,False)
+            result,cookie=await asyncio.to_thread(members.handle,action,header,data,False,client_ip(request))
+            revoked=result.pop("_revoked",None) if isinstance(result,dict) else None
+            if revoked is not None:
+                peer=hub.users.get(revoked)
+                if peer:await peer.ws.close(code=4001)
             response=web.json_response(result)
             if cookie:
                 response.headers['Set-Cookie']=cookie.replace('qhit_member=','qhit_live=')+('; Secure' if secure else '')

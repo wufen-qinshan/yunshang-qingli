@@ -46,7 +46,7 @@ python server/live300.py
 | --- | --- | --- |
 | hotfix303-walk-entry.js、walk303-boot.js 及依赖 | hotfix303-drive.js | 访客版三维漫游 |
 | map303-boot.js 及依赖 | hotfix303-map.js | 访客版三维地图 |
-| 校园与地面二进制分片 | hotfix301-campus-full.mesh、hotfix301-campus-lite.mesh、hotfix301-ground.mesh | 按顺序拼接，核对模型长度、摘要与预加载地址 |
+| assets/model-parts/ 二进制分片 | hotfix301-campus-full.mesh、hotfix301-campus-lite.mesh、hotfix301-ground.mesh | 按顺序拼接，核对模型长度、摘要与预加载地址 |
 | server/web-files.json、根目录资源、server/overlay/ | server/tools/v300.zip 及 v300.sha256 | 自建版，优先使用账号和联机模块 |
 
 `tools/build.mjs` 使用 ESM、ES2022 和压缩选项。只重建静态资源可运行 `npm run web`。GitHub Pages 直接发布仓库文件，提交源码时须一起提交生成的静态资源。自建版 ZIP 和数据库不入库。模型分片、独立网格、图片和影片是构建输入，构建不要求 Blender 或本机影像。
@@ -54,6 +54,7 @@ python server/live300.py
 | 目录或入口 | 能力 |
 | --- | --- |
 | 根目录、GitHub Pages | 访客版三维模型、道路、导览、角色和单机驾驶 |
+| archive/legacy/ | 旧首页、历史脚本和发布记录，退出正式构建 |
 | archive/cloud/ | 独立实验，Worker + D1，文字房间上限 24 人 |
 | server/ | aiohttp、SQLite、注册登录、收藏、社交、WebSocket 房间与位置同步，单房间上限 30 人，进程上限 120 人，均为配置值 |
 | server/overlay/ | 服务器构建时启用的客户端代码，静态站不加载 |

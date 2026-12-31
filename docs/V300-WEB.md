@@ -1,6 +1,6 @@
 # V300 公网版对照说明
 
-论文初版保留在 [固定快照](https://github.com/wufen-qinshan/yunshang-qingli/tree/f7b487fb9f33a3c87f23a311b7a015cb10024ac4)。当前维护版与初版的体验和下载包不同。本文的本机参照物为原工程 tools/v300.zip，散列值见 public-build.json 的 source_sha256。
+论文初版保留在 [固定快照](https://github.com/wufen-qinshan/yunshang-qingli/tree/f7b487fb9f33a3c87f23a311b7a015cb10024ac4)。当前维护版与初版的体验和下载包不同。本文的本机参照物为原工程 tools/v300.zip，散列值见 [public-build.json](../archive/legacy/public-build.json) 的 source_sha256。
 
 ## 校园影像与场景
 

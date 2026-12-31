@@ -48,6 +48,7 @@ jobs:
         run: |
           npm run release
           git diff --exit-code
+          python server/tests/assets.py
           cp server/tools/v300.zip "$RUNNER_TEMP/first.zip"
           npm run build
           cmp "$RUNNER_TEMP/first.zip" server/tools/v300.zip

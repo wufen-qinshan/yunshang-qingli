@@ -19,7 +19,7 @@ const chunks = {
   'hotfix301-ground.mesh': [0,1,2].map(i => `ground-${i}.mesh`)
 }
 for (const [file, parts] of Object.entries(chunks)) {
-  emit(file, Buffer.concat(parts.map(part => readFileSync(part))))
+  emit(file, Buffer.concat(parts.map(part => readFileSync("assets/model-parts/" + part))))
 }
 
 // Both the preload URL and runtime size/hash must agree with the shipped bytes.

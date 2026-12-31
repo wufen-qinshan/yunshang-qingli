@@ -63,7 +63,7 @@ export function lap49(signal){
   }
  }
 }
-export function circuit(scene,road,lap,service=false,scenic=false){
+export function circuit(scene,road,lap,service=false,scenic=false,axis=false){
  // Use vertex colors, a shared lamp material and one atlas for the entire loop.
  const sets={solid:[],light:[],sign:[],flora:[],pools:[]}
  let seed=174
@@ -122,7 +122,7 @@ export function circuit(scene,road,lap,service=false,scenic=false){
   r.addColorStop(0,'#ffd9a1');r.addColorStop(.4,'#ffb76580');r.addColorStop(1,'#ffbf6b00')
   g.fillStyle=r;g.fillRect(0,0,96,96)
  })
- const streetWeather=streets64(scene,spans,sample,service,scenic)
+ const streetWeather=streets64(scene,spans,sample,service,scenic,axis)
  const asphalt=[]
  for(const [i,length] of spans.entries()){
   // Continuous UVs follow the actual campus bends.
@@ -138,7 +138,7 @@ export function circuit(scene,road,lap,service=false,scenic=false){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   geo.setIndex(idx);geo.computeVertexNormals();asphalt.push(geo)
-  const crossings=crossings64(i,length)
+  const crossings=crossings64(i,length,axis)
   for(let d=14;d<length-14;d+=3){
    if(crossings.some(x=>Math.abs(x-d)<3.6))continue
 

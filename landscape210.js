@@ -125,7 +125,7 @@ export function landscape210(scene,onWater,arrival=false){
    if(Math.abs(x)<.34||Math.abs(z)<.25)continue
    const r=29.1+rand()*.88
    if(!clear(958+x*r,1143+z*r,.95))continue
-   cluster(blob,x*r,1.82+rand()*.18,z*r,.89)
+   cluster(blob,x*r,(arrival?1.37:1.82)+rand()*.18,z*r,.89)
    if(i%3===0)light(x*27.5,.53,z*27.5,1.56,.054,.105,0xffd688,Math.PI/2-a)
   }
  })

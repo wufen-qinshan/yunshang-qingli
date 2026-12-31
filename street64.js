@@ -109,16 +109,16 @@ function batch(scene,name,map,cutout){
  }
  return {quad,finish}
 }
-export const crossings64=(i,length)=>[
- [22,199,278,432,length-18],[22,71,204,338,432,length-18],
+export const crossings64=(i,length,axis=false)=>[
+ [22,199,axis?289:278,432,length-18],[22,71,204,338,432,length-18],
  [22,48,116,197,291,444,length-18],[22,106,297,410,length-18]
 ][i]
-export function streets64(scene,spans,sample,service,scenic){
+export function streets64(scene,spans,sample,service,scenic,axis=false){
  const pavingBatch=batch(scene,'环线 · 石板步道与盲道',paving(),false)
  const ink=batch(scene,'环线 · 标线和排水设施',paint(),true)
  const white=2,yellow=3
  for(const [i,length] of spans.entries()){
-  const crossings=crossings64(i,length)
+  const crossings=crossings64(i,length,axis)
   const platform=(d,s)=>service&&i===0&&s===1&&[107,254,484].some(k=>Math.abs(k-d)<10)
   function mark(d,x,w,l,tile,flip=false,h=.043){
    const t=sample(i,d),u=(tile%4)*.25,v=tile>=4?0:.5

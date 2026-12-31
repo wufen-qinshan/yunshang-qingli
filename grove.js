@@ -202,7 +202,7 @@ function form(near,kind,rich=false){
  }
  return [mergeGeometries(limbs),mergeGeometries(sprays)]
 }
-export function grove(scene,model,terrain,renderer,overview=false,arrival=false){
+export function grove(scene,model,terrain,renderer,overview=false,arrival=false,extra=[]){
  trim(model)
  const trunk=bark(),snow={value:0},breeze={value:0},storm={value:0},calm=matchMedia('(prefers-reduced-motion:reduce)')
  const greens=[broadleaf(),spray(true)]
@@ -273,10 +273,10 @@ export function grove(scene,model,terrain,renderer,overview=false,arrival=false)
  const rim=overview?null:batch(new T.TorusGeometry(.8,.061,5,20).rotateX(-Math.PI/2),
   new T.MeshLambertMaterial({color:0xc2b6a2}),128,'树池压边',false)
  const green313=[new T.Color(0x427146),new T.Color(0x4c802f)]
- const anchors=planted.map(([x,y,h,w],n)=>{
+ const anchors=planted.concat(extra).map(([x,y,h,w],n)=>{
   const rand=random((n+17)*31457)
   const gate=Math.abs(x-945)<18&&y>1420
-  const kind=gate?(y<1430?1:0):n%11<2?1:n%11<5?2:0
+  const kind=n>=planted.length?0:gate?(y<1430?1:0):n%11<2?1:n%11<5?2:0
   return {x,y,h:h*unit*(.92+.155*rand()),w:w*(.89+.22*rand()),n,d:0,kind,gate,angle:rand()*tau,tone:rand()}
  })
  const bins=new Map(),cell=x=>Math.floor(x/96)

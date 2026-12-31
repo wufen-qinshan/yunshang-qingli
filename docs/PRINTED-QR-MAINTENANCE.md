@@ -140,3 +140,12 @@ python server/tools/ridges306.py ../N36E101.hgt.gz
 参考[简单点发布的网院漫游视频](https://www.douyin.com/video/7724698152124599595) 的 00:39 至 00:46 和 02:12，关注镜头距离、建筑遮挡及树冠层次。项目没有采用对方的素材或代码，也不推断其具体引擎。
 
 运行 `python -B server/tests/arrival313.py`，可附公开站点根地址。桌面测试穿过门楼到达中轴，触屏测试省流入口。可设置 GATE313_SHOTS 为已有的输出目录。另运行 rain312、flight311 以验证默认路径。缓存键为 313gate。
+
+## V314 · 从正南门走到智慧学术中心
+
+从 [原首页](https://wufen-qinshan.github.io/yunshang-qingli/visit.html) 右上角打开「校园菜单」，在「探索校园」下选择「中轴漫步」。也可以[直接出发](https://wufen-qinshan.github.io/yunshang-qingli/explore.html?place=p29&arrival=1&stroll=1&time=day&season=green)或[从水庭开始](https://wufen-qinshan.github.io/yunshang-qingli/explore.html?place=p29&arrival=1&stop=court&time=day&season=green)。
+
+- 漫步依次经过正南门、中轴草坪、旗台、圆形广场、水庭和智慧学术中心。操作条中间暂停或继续，两侧切换站点。触碰画面、键盘移动、打开设置或离开页面会暂停。偏离后可点「回到路线」。到达台阶上方可选择进入室内。
+- 速度跟随步行设置，最后约七米减速。开启系统「减少动态效果」时需手动开始。手机与低画质保留简化水面，较宽屏幕在画质允许时使用反射相机。
+- 在 V313 样段上增加草坪铺装、树木支架、花境、旗面、窗框与台阶细节，调整过街标线。上述布局和尺寸为参考已有模型所作的设计，未经实地测量。约 445 米为漫步曲线的模型长度。论文使用的路网、406 米路线示例、paper-v300 快照和默认漫游入口均未替换。
+- 保持上述公开入口地址。缓存键为 314axis。重建方法见本页双入口打包命令。运行 node server/tests/axis314.mjs 检查整条路线的碰撞、过街范围与转向，再运行 python -B server/tests/axis314.py 验证桌面和触屏尺寸的首页入口、切站、进出楼及手动接管。后者可附站点根地址，AXIS_SHOTS 可指定已有截图目录。触屏模拟不覆盖真机微信。

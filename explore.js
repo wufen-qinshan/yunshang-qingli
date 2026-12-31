@@ -1,3 +1,5 @@
+import {stroll314} from './promenade314.js'
+import {axis314,trimAxis314,saplings314} from './axis314.js'
 import {forecourt313,reviseGate313,rise313} from './arrival313.js'
 import {footSpeed,walkTime} from './pace300.js'
 import './stations210.js'
@@ -47,7 +49,11 @@ async function start(){
  const [places,terrain]=await Promise.all([read('places.json'),read('terrain.json')])
  const arrival=args.get('arrival')==='1'&&!args.has('drive')
  const precinct=arrival?forecourt313(scene,terrain):null
- if(arrival)document.documentElement.dataset.arrival313='south'
+ let stroll=null,avenue=null
+ if(arrival){
+  document.documentElement.dataset.arrival313='south'
+  for(const [u,v] of saplings314)terrain.ellipses.push([u,v,.39,.39])
+ }
  const find=id=>places.find(p=>p.id===id)
  let saved=choose(args.get('from'),args.get('to'),args.get('via')),savedDistance=0
  const point=args.get('origin')?.split(',').map(Number)
@@ -185,6 +191,7 @@ async function start(){
   park()
   keys.clear();drag=null;stick.onlostpointercapture();if(running)pause()
   motorGame?.clear()
+  stroll?.pause();avenue?.release()
   inside.enter(nearDoor,quick,quick?args:null)
  }
  el('enter').onclick=()=>enter()
@@ -270,6 +277,7 @@ async function start(){
  addEventListener('keyup',e=>keys.delete(e.code))
  canvas.onpointerdown=e=>{
   if(drag)return
+  stroll?.pause()
   canvas.setPointerCapture(e.pointerId)
   drag={id:e.pointerId,x:e.clientX,y:e.clientY}
   if(running)pause()
@@ -346,7 +354,7 @@ async function start(){
  model.scene.updateMatrixWorld(true)
  function prepareMesh(o){
   if(!o.isMesh)return
-  if(arrival)reviseGate313(o)
+  if(arrival){reviseGate313(o);trimAxis314(o)}
   o.receiveShadow=true
   o.matrixAutoUpdate=false;o.updateMatrix()
   if(o.name.startsWith('树阵_')){
@@ -371,7 +379,8 @@ async function start(){
  const trips=trips65(terrain)
  const life=createLife(scene,el('life'),trips,terrain)
  greetNearby=life.greet
- const details210=landscape210(scene,null,arrival),landmark150=architecture150(scene),exterior=exterior65(scene),flights=flights65(scene)
+ if(arrival)avenue=axis314(scene)
+ const details210=landscape210(scene,avenue?.water,arrival),landmark150=architecture150(scene),exterior=exterior65(scene),flights=flights65(scene)
  canvas.dataset.trips65=String(trips.length)
  let dressLighting
  const lightOffset=createLighting({onMaterialReady:fn=>{dressLighting=fn},campus:model.scene,scene,sun,ambient,dome,renderer,onChange:()=>{dirty=true}})
@@ -397,7 +406,7 @@ async function start(){
 
  const gardens=gardens51(scene,arrival)
  const artPark=createArtPark(scene,dome)
- const canopy=grove(scene,model.scene,terrain,renderer,false,arrival)
+ const canopy=grove(scene,model.scene,terrain,renderer,false,arrival,arrival?saplings314:[])
  model.scene.traverse(o=>{if(o.isMesh&&o.name.startsWith('树阵_'))o.visible=false})
  tiles.length=0
  const mini=el('mini').getContext('2d')
@@ -421,6 +430,7 @@ async function start(){
    mini.lineWidth=10;mini.strokeStyle='white';mini.stroke()
    mini.lineWidth=6;mini.strokeStyle='#096ddd';mini.stroke()
   }
+  if(!route)stroll?.radar(mini)
   mini.font='bold 19px Microsoft YaHei';mini.textAlign='center';mini.textBaseline='middle'
   let labelY=-1000
   for(const p of places){
@@ -446,6 +456,7 @@ async function start(){
  }
  function look(a,b){return Math.atan2(a-x,y-b)}
  function reset(){
+  stroll?.reset()
   quest106?.invalidate('使用返回起点，挑战结束。')
   park()
   featured=route?null:spawn
@@ -612,6 +623,19 @@ async function start(){
   openTrip(saved,Number.isFinite(startAt)?startAt:0)
   if(args.has('free'))doFree(spawn)
  }else{syncMode();reset()}
+ if(arrival&&!route&&spawn.id==='p29'&&!args.has('stamp')&&!args.has('inside')){
+  stroll=stroll314(args,terrain,({x:u,y:v,yaw:a,pitch:b,heading},jump,dt)=>{
+   if(!third)b=(b-.18)*.6
+   if(jump){
+    park();height=elevation(u,v)
+    yaw=a;facing=heading;pitch=b;lastRadar=-Infinity;refreshRange=true
+   }else{
+    yaw+=Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw))*(1-Math.exp(-dt*4.8))
+    pitch+=(b-pitch)*(1-Math.exp(-dt*2.4))
+   }
+   x=u;y=v;featured=null;dirty=true
+  })
+ }
  function nearest(){
   let best=Infinity,winner
   for(const p of places){
@@ -765,7 +789,7 @@ async function start(){
   // Do not stall the wheel at 1–2fps or replay a long background pause.
   const vehicleDt=document.hidden||elapsed<=0||elapsed>1500?0:Math.min(elapsed/1000,.5)
   if(clock.step(dt))dirty=true
-  quality.sample(elapsed,!inside.active&&!!(motorGame?.moving||running||joy!==null||keys.size||drag))
+  quality.sample(elapsed,!inside.active&&!!(motorGame?.moving||stroll?.active||running||joy!==null||keys.size||drag))
   if(inside.active){
    geo77.update({inside:true,now})
    quest106?.invalidate('进入室内，挑战结束。')
@@ -785,6 +809,11 @@ async function start(){
    const count=Math.max(1,Math.ceil(travel/.04))
    for(let i=0;i<count;i++)advance(travel/count)
   }
+  if(stroll){
+   const manual=!!(keys.size||drag||joy!==null||ride.lift)
+   const hide=!!(ride.mode||route||examining||window.racing27||window.challenge27?.locked()||spawn.id!=='p29')
+   stroll.step(footDt,x,y,manual,hide,footSpeed())
+  }
   const moved=Math.hypot(x-prevX,y-prevY)*unit
   if(window.challenge27?.frame(now,x,y,yaw,moved))dirty=true
   if(motorGame)facing=yaw
@@ -800,9 +829,9 @@ async function start(){
   if(examining&&!document.documentElement.classList.contains('quiet27')&&now-lastRest>32){dirty=true;lastRest=now}
   if(settling||(!lean&&!running&&now-lastRest>120&&!document.hidden&&!document.querySelector('dialog[open]'))){dirty=true;lastRest=now}
   const delta=elevation(x,y)-height
-  if(Math.abs(delta)>.002){height+=delta*(1-Math.exp(-dt*14));dirty=true}
+  if(Math.abs(delta)>.002){height+=delta*(1-Math.exp(-(stroll?.active?footDt*31:dt*14)));dirty=true}
   const remote=window.campusLive?.frame(scene,cam,dt,'yard',(x-825)*unit,.022+height*unit+(arrival?rise313(x,y):0),(y-760.5)*unit,facing,false,motorGame?.ride59??ride.mode,ride.lift,motorGame?.paint59??0,motorGame?.model59??0)
-  const motion=!motorGame&&!el('overview').open&&life(now,x,y,lean,dirty,yaw)
+  const motion=!motorGame&&!el('overview').open&&life(now,x,y,lean,dirty,yaw,arrival&&third&&!examining&&!ride.mode)
   artPark(now,lean,x,y)
   if(!dirty){
    if(remote||motion){window.campusLive?.labels();renderer.render(scene,cam)}
@@ -854,7 +883,7 @@ async function start(){
   onward.hidden=!(onward.hasAttribute("href")&&route&&route.from===stops[leg]&&route.to===stops[leg+1]&&!manual&&distance>=route.meters-.01)
   const close=route&&distance>=route.meters&&!manual?find(route.to):nearest(),[doorX,doorY]=coords(close)
   nearDoor=running?null:featured?(indoors(featured.id)?featured:null):indoors(close.id)&&Math.hypot(x-doorX,y-doorY)<=20?close:null
-  if(motorGame||arrival&&nearDoor?.id==='p29'&&Math.hypot(x-945,y-1405)>14)nearDoor=null
+  if(motorGame||stroll?.active||arrival&&nearDoor?.id==='p29'&&Math.hypot(x-945,y-1405)>14)nearDoor=null
   el('enter').hidden=!nearDoor
   if(nearDoor)set('enter',(ride.mode?'下车进入':'进入')+nearDoor.name+'  ↗')
   canvas.dataset.heading=String(Math.round(yaw*180/Math.PI))
@@ -878,6 +907,7 @@ async function start(){
    sun.target.position.copy(cam.position)
    sun.position.copy(cam.position).add(lightOffset);renderer.shadowMap.needsUpdate=true
   }
+  avenue?.frame(x,y,level,now,seasons.level.value,renderer,cam)
   window.campusLive?.labels()
   renderer.render(scene,cam)
   if(now-lastRadar>=64||!motorGame&&!running&&!keys.size&&joy===null){radar();lastRadar=now}
@@ -932,7 +962,7 @@ async function start(){
  }else{
   window.challenge27=courier(scene,relocateRider,atlas)
   const {highway}=await import('./road45.js')
-  walkRoad=highway(scene,false,true)
+  walkRoad=highway(scene,false,true,arrival)
   renderer.shadowMap.needsUpdate=true
  }
  if(args.has('wind')&&!args.has('game')&&!inside.active&&!args.has('friends')&&!args.has('race')&&!document.querySelector('dialog[open]')){

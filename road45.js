@@ -9,7 +9,7 @@ const roadY=x=>1271+(x-757)*Math.tan(.033)
 const laneY=x=>roadY(x)+2.35
 const pts=[814,884,931]
 const mk=(x,y)=>new T.Vector3((x-825)*unit,0,(y-760.5)*unit)
-export function highway(scene,service=false,scenic=false){
+export function highway(scene,service=false,scenic=false,axis=false){
  const lap=lap49(detail=>dispatchEvent(new CustomEvent('ql-chime',{detail})))
  // One repeating surface shared by the four legs of the circuit.
  const tile=asphalt64()
@@ -28,7 +28,7 @@ export function highway(scene,service=false,scenic=false){
    }
    #include <opaque_fragment>`)
  }
- const lights=circuit(scene,mat,lap,service,scenic)
+ const lights=circuit(scene,mat,lap,service,scenic,axis)
  function weather64(){
   const sky=document.documentElement.dataset.weather
   wet.value=sky==='rain'?1:sky==='after'?.76:0

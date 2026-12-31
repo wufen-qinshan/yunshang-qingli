@@ -12,7 +12,7 @@ export function meadow(scene,texture,arrival=false){
  g.drawImage(texture.image,0,0,1650,1521)
  // Remove the walkable network before sampling turf, including paths modeled above the atlas.
  maskRoads(g);maskPromenades(g)
- if(arrival)g.clearRect(835,1404,220,38)
+ if(arrival){g.clearRect(835,1404,220,38);g.clearRect(918,1292,56,94)}
  const pixels=g.getImageData(0,0,1650,1521).data
  const geo=new T.BufferGeometry()
  const blades=[],tones=[]

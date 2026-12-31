@@ -188,7 +188,7 @@ export function createLife(scene,button,trips=[],terrain){
   cooldown=performance.now()+2850
   for(const [j,i] of nearby.slice(0,2).entries())responses.set(i,elapsed+.24+j*.32)
  }
- function frame(now,x,y,lean,moving,yaw){
+ function frame(now,x,y,lean,moving,yaw,streetCamera=false){
   if(document.hidden)return false
   const first=last<0
   if(!enabled){last=now;return first}
@@ -242,6 +242,13 @@ export function createLife(scene,button,trips=[],terrain){
   for(const {i,p,a,d,meters,conversation,friendOf} of chosen){
    base(p,a.scale)
    previousCrowd.add(i)
+   // Keep the longer south-gate chase camera clear. Retain the simulation
+   // and avoidance state when a passer-by is between the lens and avatar.
+   if(streetCamera&&d<11**2){
+    const back=((x-p.x)*east+(y-p.y)*south)*unit
+    const across=Math.abs((x-p.x)*south-(y-p.y)*east)*unit
+    if(back>0&&back<6.8&&across<(sky==='rain'?.95:.61)+.26*(1-back/6.8))continue
+   }
    let turn=0,nod=0,wave=0
    if(conversation){
     const [listen,beat]=exchange309(elapsed,friendOf??i,friendOf!=null)

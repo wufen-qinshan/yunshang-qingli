@@ -1,5 +1,5 @@
 // Release inputs live in the public checkout. No paths to a developer's workspace.
-import { build } from 'esbuild'
+import { build, transform } from 'esbuild'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
@@ -60,3 +60,29 @@ function stamp(page, file) {
 }
 stamp('explore.html', 'hotfix303-drive.js')
 stamp('map.html', 'hotfix303-map.js')
+
+// Preserve the original deferred script order and shared classic-script globals.
+// The relief renderer was an ES module with its own scope. Keep it isolated.
+const scripts = [
+  'network180.js', 'shared69.js', 'guide151.js', 'trip250.js', 'trip-view250.js',
+  'unified69.js', 'stations210.js', 'portal151.js', 'relief.js', 'sound151.js',
+  'journeys290.js', 'archive170.js', 'together300.js'
+]
+const styles = ['unified69.css', 'atrium.css', 'trip250.css', 'cinema310.css']
+const code = scripts.map(name => {
+  let source = read(name)
+  if (name === 'relief.js') return '(()=>{"use strict";\n' + source + '\n})()'
+  if (name === 'portal151.js') {
+    for (const file of ['hotfix303-map.js', 'hotfix303-drive.js']) {
+      source = source.replaceAll(file, versions.get(file))
+    }
+  }
+  return source
+}).join('\n;\n')
+
+for (const [loader, source] of [['js', code], ['css', styles.map(read).join('\n')]]) {
+  const file = 'homepage.' + loader
+  const result = await transform(source, { loader, minify: true, charset: 'utf8', target: 'es2022' })
+  emit(file, Buffer.from(result.code))
+  for (const page of ['index.html', 'visit.html']) stamp(page, file)
+}

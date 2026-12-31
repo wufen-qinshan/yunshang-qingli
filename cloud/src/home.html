@@ -28,11 +28,11 @@ section,details{border-top:1px solid #becdc6;padding:17px 0 0;margin-top:18px}su
 <div class="controls"><a class="btn primary" id="walk">三维带路 ↗</a><button class="btn" id="save">云收藏</button><button class="btn" id="share">分享路线</button></div>
 <p role="status" id="status"></p><input id="copyField" aria-label="复制链接" hidden readonly>
 <details><summary id="stepsTitle">分段指引</summary><ol id="steps"></ol></details>
-<section id="lobby"><div class="row"><h2>约同学出发</h2><button class="btn" id="create">创建同行房间</button></div><p class="muted">登录后发起邀请，分享同一条路线，在房间里约定集合时间。限 24 人，24 小时后失效。</p></section>
+<section id="lobby"><div class="row"><h2>约同学出发</h2><button class="btn" id="create">创建文字房间</button></div><p class="muted">独立文字聊天，不同步三维人物或位置。登录后可发起邀请。限 24 人，24 小时后失效。</p></section>
 <section id="invitation" hidden><h2>收到同行邀请</h2><p class="muted">加入后显示房间编号，其他成员能读到你的发言。只把链接分享给同行者。</p><button class="btn primary" id="join">加入同行</button>　<button id="ignore" class="link">忽略邀请</button></section>
 <section id="room" hidden><div class="row"><h2 id="roomTitle">同行房间</h2><button class="btn" id="invite">复制邀请</button></div><p id="roomSub" class="muted"></p><div id="log" role="log" aria-live="polite"></div>
 <form class="bubble"><input id="text" required maxlength="140" autocomplete="off" placeholder="说说在哪里集合…" aria-label="同行消息"><button class="btn primary">发送</button></form>
 <p class="muted">约每 5 秒刷新，保留最近 100 条，显示最新 50 条。请勿发送真实位置或联系方式。</p>
 <div class="row"><button class="link" id="exit">返回路线选择</button><button id="close" class="link danger" hidden>结束房间</button></div></section>
-<section><h2>我的行程</h2><div id="personal"></div><p id="notice" class="muted">可匿名查看路线。使用 ChatGPT 登录后，可跨设备读取收藏和同行房间。此处不保存邮箱、密码或真实轨迹。</p></section></aside></main>
+<section><h2>我的行程</h2><div id="personal"></div><p id="notice" class="muted">可匿名查看路线。使用 ChatGPT 登录后，可跨设备读取收藏和同行房间。仅保存你在此处主动收藏的路线。校园主站本机收藏不会自动上传。</p></section></aside></main>
 <script>/*CLIENT*/</script></body></html>

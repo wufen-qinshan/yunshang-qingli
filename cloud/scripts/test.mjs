@@ -1,11 +1,18 @@
 import {sandbox} from './db-local.mjs'
 import worker from '../dist/server/index.js'
 import assert from 'node:assert/strict'
-const DB=sandbox(),origin='https://campus.test'
+const DB=sandbox(),origin='https://qingli-together.proudherb8.chatgpt.site'
+const trusted={DB,TRUSTED_SITES_ORIGIN:origin}
+for(const [host,env] of [[origin,{DB}],[origin,{DB,TRUSTED_SITES_ORIGIN:'true'}],['https://campus.test',trusted]]){
+ const headers={'oai-authenticated-user-id':'test-user'}
+ const res=await worker.fetch(new Request(host+'/api/me',{headers}),env)
+ assert.equal((await res.json()).signedIn,false)
+ assert.equal((await worker.fetch(new Request(host+'/api/save',{method:'POST',headers}),env)).status,401)
+}
 async function call(path,body,user='a',code=200,site=origin){
  const headers={'Content-Type':'application/json','X-Qingli':'300','Origin':site}
  if(user)headers['oai-authenticated-user-id']=user
- const r=await worker.fetch(new Request(origin+'/api/'+path,{headers,method:body?'POST':'GET',body:body?JSON.stringify(body):null}),{DB})
+ const r=await worker.fetch(new Request(origin+'/api/'+path,{headers,method:body?'POST':'GET',body:body?JSON.stringify(body):null}),trusted)
  const j=await r.json()
  assert.equal(r.status,code,path+' '+JSON.stringify(j));return j
 }
@@ -13,6 +20,7 @@ const route={src:'p29',dst:'p22'}
 assert.equal((await call('route?from=p29&to=p22',null,'')).meters,406)
 await call('route?from=p22&to=p22',null,'',400)
 await call('save',route,'',401)
+await call('save',route,'a,b',401)
 await call('save',route,'a',403,'https://outside.invalid')
 await call('save',route);await call('save',route)
 assert.equal((await call('me')).saved.length,1);assert.equal((await call('me',null,'b')).saved.length,0)

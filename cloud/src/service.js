@@ -4,8 +4,15 @@ const fail=(text,status=400)=>json({error:text},status)
 const allowed=(a,b)=>Object.hasOwn(ROUTES,a+'-'+b)
 const validID=id=>typeof id==='string'&&/^[a-f0-9]{32}$/.test(id)
 const ttl=24*60*60*1000
-async function api(request,db,url){
- const user=request.headers.get('oai-authenticated-user-id')||null
+// Only the Sites dispatch endpoint may assert identity. The deployment
+// binding is opt-in. A matching request Host alone is never sufficient.
+function sitesUser(request,env,url){
+ const gateway='https://qingli-together.proudherb8.chatgpt.site'
+ if(env.TRUSTED_SITES_ORIGIN!==gateway||url.origin!==gateway)return null
+ const id=request.headers.get('oai-authenticated-user-id')
+ return id&&/^[^,\s]{1,256}$/u.test(id)?id:null
+}
+async function api(request,db,url,user){
  const now=Date.now()
  const stmt=(sql,...params)=>db.prepare(sql).bind(...params)
  const rows=async(...params)=>(await stmt(...params).all()).results
@@ -99,7 +106,7 @@ export default {
  async fetch(request,env){
   const url=new URL(request.url)
   try{
-   if(url.pathname.startsWith('/api/'))return await api(request,env.DB,url)
+   if(url.pathname.startsWith('/api/'))return await api(request,env.DB,url,sitesUser(request,env,url))
    if(url.pathname!=='/')return fail('页面不存在。',404)
    return new Response(HOME,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-cache','referrer-policy':'no-referrer','x-content-type-options':'nosniff','permissions-policy':'geolocation=(),camera=(),microphone=()'}})
   }catch{return fail('服务暂时无法连接，请稍后重试。',503)}

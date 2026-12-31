@@ -1,5 +1,7 @@
 # 云上青理
 
+[![Campus checks](https://github.com/wufen-qinshan/yunshang-qingli/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wufen-qinshan/yunshang-qingli/actions/workflows/ci.yml)
+
 以青海理工学院为例的三维校园导览与多人交互原型。可在浏览器里选起终点、查看分段路线、漫游或模拟驾驶。
 
 [进入三维校园](https://wufen-qinshan.github.io/yunshang-qingli/visit.html) · [轻量导览](https://yunshang-qingli.proudherb8.chatgpt.site/guide300/) · [实验复现](docs/REPRODUCE.md) · [部署说明](docs/DEPLOY.md) · [微信真机验收清单](docs/wechat-checklist.md)
@@ -25,6 +27,10 @@ python server/live300.py
 ```
 
 访问 http://127.0.0.1:8818/ 。仅运行自建服务时用 `python server/build.py` 代替 `npm run release`。若端口已占用，可加 `--port 8820`。首次运行自动创建本机空数据库。请使用虚构的测试账号和独立密码，本机默认不发邮件。按 Ctrl+C 退出。
+
+## 回归测试
+
+每次推送和 PR 会在 Linux 上重建两次、比对产物，并检查路网、中轴几何与六站操作、地图渲染、房间隔离与双端重连、账号安全和访客收藏。点击上方徽章查看运行记录。运行 `npm test` 可检查几何与镜头，浏览器及服务端测试见[复现步骤](docs/REPRODUCE.md)。
 
 ## 从源码构建
 

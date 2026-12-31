@@ -8,9 +8,14 @@ python -m playwright install chromium
 python server/tests/reproduce.py
 python server/tests/hub270.py
 python server/tests/meet270.py
+python server/tests/accounts.py
+python server/tests/account_ui.py
+python server/tests/guest.py
+python server/tests/axis314.py
+python server/tests/film310.py
 ```
 
-Windows 有 Edge 时，可在 PowerShell 设置 `$env:CAMPUS_BROWSER='msedge'` 跳过浏览器安装。文件名中的 270 是协议来源版本，测试加载当前构建的 v300.zip。保留 Python 断言，勿使用 -O。
+Windows 有 Edge 时，可在 PowerShell 设置 `$env:CAMPUS_BROWSER='msedge'` 跳过浏览器安装。文件名中的 270 是协议来源版本，测试加载当前构建的 v300.zip。保留 Python 断言，勿使用 -O。账号测试使用临时数据库与模拟邮件。访客、漫步和短片脚本可传入公开站点根地址作为首个参数。浏览器测试与[微信真机验收](wechat-checklist.md)分开记录。
 
 ## 路线一致性
 

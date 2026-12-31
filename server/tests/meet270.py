@@ -4,7 +4,7 @@ import asyncio,hashlib,secrets,socket,sqlite3,tempfile,time,io
 from PIL import Image
 from aiohttp import ClientSession,web
 from playwright.async_api import async_playwright
-import sys
+import sys,os
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from live150_core import create_app
 from realtime270 import Hub,Peer
@@ -26,12 +26,13 @@ async def main():
    db.execute('INSERT INTO pairs(lo,hi,sender,accepted) VALUES(1,2,1,1)')
   try:
    async with async_playwright() as pw,ClientSession() as client:
-    browser=await pw.chromium.launch(channel=__import__('os').getenv('CAMPUS_BROWSER') or None,args=['--enable-unsafe-swiftshader','--no-proxy-server'])
+    browser=await pw.chromium.launch(channel=os.getenv('CAMPUS_BROWSER') or None,args=['--enable-unsafe-swiftshader','--no-proxy-server'])
     errors=[];d=BASE/'work/v300';d.mkdir(exist_ok=True,parents=True)
     async def member(i,w):
-     ctx=await browser.new_context(viewport={'width':w,'height':810},has_touch=i==1)
+     software=os.getenv('CAMPUS_SOFTWARE_RENDERING')=='1'
+     ctx=await browser.new_context(device_scale_factor=0.5 if software else 1,viewport={'width':w,'height':810},has_touch=i==1)
      await ctx.add_cookies([dict(name='qhit_live',value=tokens[i],domain='127.0.0.1',path='/api',httpOnly=True,sameSite='Strict')])
-     p=await ctx.new_page();p.set_default_timeout(35000)
+     p=await ctx.new_page();p.set_default_timeout(90000 if software else 35000)
      p.on('pageerror',lambda err:(print('PAGE ERROR',str(err)),errors.append(str(err))))
      p.on('console',lambda m:print('console',i,m.text[:125]) if m.type=='error' else None)
      await p.goto(base+'/explore.html?place=p29&live=1&room=peaks&save=1',timeout=90000)

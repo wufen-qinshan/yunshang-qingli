@@ -4,8 +4,11 @@ from surfaces305 import sample
 
 
 def verify(browser, base, mobile):
-    page=browser.new_page(viewport=dict(width=390 if mobile else 1120, height=790 if mobile else 650),has_touch=mobile)
-    page.set_default_timeout(60000)
+    software=os.getenv('CAMPUS_SOFTWARE_RENDERING')=='1'
+    page=browser.new_page(device_scale_factor=0.5 if software else 1, viewport=dict(width=390 if mobile else 1120, height=790 if mobile else 650),has_touch=mobile)
+    if software:
+        page.add_init_script("localStorage.setItem('walk-quality','low')")
+    page.set_default_timeout(90000 if software else 60000)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('console',lambda m:errors.append(m.text[:1000]) if m.type=='error' and 'Failed to load resource' not in m.text else None)
@@ -56,7 +59,7 @@ def verify(browser, base, mobile):
     page.wait_for_selector('#stroll314[data-stop=hall]')
     step.click()
     page.wait_for_selector('#stroll314[data-stop=door]')
-    page.locator('#enter').click(timeout=6500)
+    page.locator('#enter').click(timeout=60000 if software else 6500)
     page.wait_for_selector('body.indoors #rooms')
     assert page.locator('#stroll314').is_hidden()
     assert page.locator('#rooms').get_attribute('data-place')=='p22'

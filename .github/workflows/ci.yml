@@ -29,6 +29,13 @@ jobs:
         run: docker compose down
 
   verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [backend, pages]
+    env:
+      CAMPUS_SOFTWARE_RENDERING: '1'
+      PYTHONUNBUFFERED: '1'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -60,16 +67,20 @@ jobs:
           python -m pip install -r server/requirements-v300.txt playwright==1.65.1
           python -m playwright install --with-deps chromium
       - name: Routes and connected map
+        if: matrix.suite == 'backend'
         run: python server/tests/reproduce.py
       - name: Room isolation, capacity and reconnect
+        if: matrix.suite == 'backend'
         run: |
           python server/tests/hub270.py
           python server/tests/meet270.py
       - name: Account security and UI
+        if: matrix.suite == 'backend'
         run: |
           python server/tests/accounts.py
           python server/tests/account_ui.py
       - name: Pages guest and six stops
+        if: matrix.suite == 'pages'
         run: |
           python server/tests/guest.py
           python server/tests/axis314.py

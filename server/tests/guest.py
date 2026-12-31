@@ -5,7 +5,11 @@ from film310 import Static, partial, ThreadingHTTPServer, Path, Thread, sys, os,
 
 def verify(browser, root, mobile):
     errors = []
-    page = browser.new_page(viewport=dict(width=390 if mobile else 1280, height=820),has_touch=mobile)
+    software = os.getenv('CAMPUS_SOFTWARE_RENDERING') == '1'
+    page = browser.new_page(device_scale_factor=0.5 if software else 1, viewport=dict(width=390 if mobile else 1280, height=820),has_touch=mobile)
+    if software:
+        page.set_default_timeout(90000)
+        page.add_init_script("localStorage.setItem('walk-quality','low')")
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(root+'/visit.html', wait_until='domcontentloaded')
     if mobile:

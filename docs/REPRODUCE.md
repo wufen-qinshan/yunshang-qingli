@@ -5,6 +5,7 @@
 ```sh
 python -m pip install playwright==1.65.1
 python -m playwright install chromium
+python server/tests/assets.py
 python server/tests/reproduce.py
 python server/tests/hub270.py
 python server/tests/meet270.py
@@ -16,6 +17,8 @@ python server/tests/film310.py
 ```
 
 Windows 有 Edge 时，可在 PowerShell 设置 `$env:CAMPUS_BROWSER='msedge'` 跳过浏览器安装。文件名中的 270 是协议来源版本，测试加载当前构建的 v300.zip。保留 Python 断言，勿使用 -O。账号测试使用临时数据库与模拟邮件。访客、漫步和短片脚本可传入公开站点根地址作为首个参数。浏览器测试与[微信真机验收](wechat-checklist.md)分开记录。
+
+GitHub Actions 使用无独立显卡的 Linux 运行器。设置 `CAMPUS_SOFTWARE_RENDERING=1` 时，访客、六站和双浏览器房间用例使用 0.5 倍设备像素比和流畅画质，CSS 视口保持原尺寸。断言仍验证真实的 WebGL 渲染、点击、状态切换及 WebSocket 消息。默认本机运行不设置这个变量。首页性能数据使用独立脚本，见 [README](../README.md)。
 
 ## 路线一致性
 

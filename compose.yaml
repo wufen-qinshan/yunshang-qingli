@@ -1,0 +1,20 @@
+services:
+  campus:
+    build: .
+    ports:
+      - "127.0.0.1:8818:8818"
+    environment:
+      CAMPUS_LOCAL_DEMO: "1"
+    volumes:
+      - campus-data:/var/lib/qingli
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8818/healthz',timeout=3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+
+volumes:
+  campus-data:

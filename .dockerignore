@@ -7,6 +7,9 @@
 **/*.key
 **/__pycache__
 **/node_modules
+archive
+docs
+.github
 server/work
 server/data
 server/tools/v300.*

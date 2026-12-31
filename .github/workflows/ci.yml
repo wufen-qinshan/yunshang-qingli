@@ -12,6 +12,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and verify loopback demo
+        run: |
+          docker compose up --build --wait
+          python3 server/tests/container.py
+      - if: failure()
+        run: docker compose logs --tail=80
+      - if: always()
+        run: docker compose down
+
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

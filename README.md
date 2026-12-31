@@ -14,6 +14,12 @@
 
 正式后端选用 **server/（aiohttp + SQLite）**。它在同一进程内处理邮箱账号、路线收藏和 WebSocket 人物同步，单机即可复现注册、登录、收藏和双浏览器联机。房间状态在内存，重启会丢失。Worker + D1 使用独立平台身份，已移入 archive/ 作为实验，未迁移或合并用户数据。
 
+## 使用 Docker 一键启动
+
+安装 Docker 和 Compose v2 后，克隆本仓库，进入仓库根目录执行 `docker compose up --build --wait`。首次运行会下载镜像与依赖。打开 [本机校园](http://127.0.0.1:8818/)，使用虚构邮箱和独立测试密码注册。可用两个浏览器配置文件演示联机。只运行 Docker 时，宿主机无需另装 Node.js 或 Python。
+
+`docker compose ps` 查看健康状态，`docker compose logs campus` 查看日志，`docker compose down` 停止服务并保留 SQLite 数据卷。默认仅发布到宿主机 127.0.0.1，演示环境不发邮件，密码重置不可用。请勿把本机演示配置直接对外开放。公网模式另见[部署说明](docs/DEPLOY.md)。
+
 ## 本机快速启动
 
 安装 Python 3.14、Node.js 24（含 npm）和 Git。推荐先创建并激活独立虚拟环境。仅运行自建服务时可以使用已提交的网页资源，不需要安装 Node.js。

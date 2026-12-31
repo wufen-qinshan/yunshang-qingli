@@ -42,7 +42,10 @@ def main():
   async def launch(app):asyncio.get_running_loop().call_later(.5,webbrowser.open,url)
   app.on_startup.append(launch)
  print('Qingli V300 server: '+origin,flush=True)
- host='0.0.0.0' if public and os.getenv('CAMPUS_CONTAINER')=='1' else '127.0.0.1'
+ # Compose binds the published port only on the host loopback interface.
+ container = os.getenv('CAMPUS_CONTAINER') == '1'
+ demo = os.getenv('CAMPUS_LOCAL_DEMO') == '1'
+ host='0.0.0.0' if container and (public or demo) else '127.0.0.1'
  port=int(os.getenv('PORT',args.port)) if public else args.port
  web.run_app(app,host=host,port=port,access_log=None)
 if __name__=='__main__':main()

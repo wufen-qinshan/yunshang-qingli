@@ -1,6 +1,13 @@
+FROM node:24-bookworm-slim AS web
+WORKDIR /src
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY . .
+RUN npm run web
+
 FROM python:3.14-slim AS assets
 WORKDIR /src
-COPY . .
+COPY --from=web /src/ ./
 RUN python server/build.py
 FROM python:3.14-slim
 WORKDIR /app

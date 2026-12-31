@@ -20,7 +20,7 @@ from verification import Verification
 
 
 class Accounts(unittest.IsolatedAsyncioTestCase):
-    async def start(self, smtp=True, proxy=''):
+    async def start(self, smtp=True, proxy='', coach=None):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.db = Path(tmp.name)/'campus.sqlite3'
@@ -31,9 +31,10 @@ class Accounts(unittest.IsolatedAsyncioTestCase):
             sock.bind(('127.0.0.1',0))
             port = sock.getsockname()[1]
         self.base = f'http://127.0.0.1:{port}'
-        with patch('members.mailer_from_env',return_value=send if smtp else None),              patch.dict(os.environ, CAMPUS_TRUSTED_PROXY=proxy):
+        with patch('members.mailer_from_env',return_value=send if smtp else None), \
+                patch.dict(os.environ, CAMPUS_TRUSTED_PROXY=proxy):
             app = create_app(Path(tmp.name), self.base, social_class=Social,
-                             actions=ACTIONS, hub_class=Hub, mobile_class=Mobile68)
+                             actions=ACTIONS, hub_class=Hub, mobile_class=Mobile68, coach_class=coach)
         runner = web.AppRunner(app,access_log=None)
         await runner.setup()
         self.addAsyncCleanup(runner.cleanup)

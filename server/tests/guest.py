@@ -3,11 +3,13 @@ from urllib.parse import urlsplit, parse_qs
 from film310 import Static, partial, ThreadingHTTPServer, Path, Thread, sys, os, sync_playwright
 
 
-def verify(browser, root):
+def verify(browser, root, mobile):
     errors = []
-    page = browser.new_page()
+    page = browser.new_page(viewport=dict(width=390 if mobile else 1280, height=820),has_touch=mobile)
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(root+'/visit.html', wait_until='domcontentloaded')
+    if mobile:
+        page.locator('#more').tap()
     page.locator('[data-tab="1"]:visible').first.click()
     page.locator('#source').select_option('p29')
     page.locator('#target').select_option('p22')
@@ -43,7 +45,8 @@ if __name__ == '__main__':
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(channel=os.getenv('CAMPUS_BROWSER') or None,
                                              args=['--enable-unsafe-swiftshader','--mute-audio'])
-                verify(browser,base)
+                for mobile in (False,True):
+                    verify(browser,base,mobile)
                 browser.close()
         finally:
             server.shutdown()

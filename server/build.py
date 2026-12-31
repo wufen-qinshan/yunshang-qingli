@@ -37,9 +37,6 @@ def build():
             data = path.read_bytes()
             if name.endswith(('.js','.css','.html','.json','.txt','.svg')):
                 data = data.replace(b'\r\n', b'\n')
-            if name in ('index.html', 'visit.html'):
-                data = (data.decode().replace('账号与设备连接（本机版）','账号与设备连接')
-                        .replace('离线模式，本公网版本仅保留本地收藏。','离线模式，登录后跨端同步。').encode())
             if name in ('explore.html', 'map.html'):
                 data = connected_page(name, data)
             if name == 'portal151.js':

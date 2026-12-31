@@ -104,7 +104,7 @@ if(home||walk){
  ['camera','校园留影','campusSnap'],['shirt','角色换装','closet'],['face','角色动作','emote'],
  ['chat',document.querySelector('script[src^="together300.js"]')?'外部文字房间':'联机与动态','liveBadge'],['star','校园助手','assistant'],['map','路线总览','radar'],['info','按键说明','keysHelp'],
  ['home','回到首页','./'],['map','三维地图','back'],['camera','采风相册','album']
- ]:[['shirt','角色换装','closet'],['camera','我的相册','album'],['pin','全部地点','directory'],['map','多站路线','lite.html'],['chat','邀请同行','explore.html?place=p29&friends=1'],['star','校园活动','events.html'],['eye','光影画廊','postcard'],['info','学校概况','about'],['home','我的校园','member.html'],['map','路线规划','map.html?route=1'],['pin','学生宿舍','explore.html?place=p02&inside=1'],['star','离线校园','offlineOpen']]
+ ]:[['shirt','角色换装','closet'],['camera','我的相册','album'],['pin','全部地点','directory'],['map','多站路线','lite.html'],['chat','邀请同行','explore.html?place=p29&friends=1'],['star','校园活动','events.html'],['eye','光影画廊','postcard'],['info','学校概况','about'],['home','我的校园','member.html'],['map','路线规划','map.html?route=1'],['pin','学生宿舍','explore.html?place=p02&inside=1']]
  const menu=panel('menu27',walk?'漫游菜单':'校园服务','<section class="qGrid">'+entries.map(([k,label,id])=>btn('go-'+id,k,label,'data-cmd="'+id+'"')).join('')+'</section>'+(walk?'<div id="locations27" hidden><label for="jump">前往校园地点</label></div>':''))
  if(walk){
   const groups=[
@@ -142,14 +142,12 @@ if(home||walk){
    $('go-emote').disabled=!!window.racing27
    $('go-pov').querySelector('span').textContent=$('pov').textContent
   }
-  if(home&&!$('offlineOpen'))$('go-offlineOpen').hidden=true
   show(menu)
  }
  $(walk?'tools27':'more27').onclick=openMenu
  menu.querySelector('.qGrid').onclick=e=>{
   const cmd=e.target.closest('[data-cmd]')?.dataset.cmd
   if(!cmd)return
-  if(cmd==='offlineOpen'&&!$('offlineOpen'))return
   if(cmd==='jump27'){$('locations27').hidden=false;$('jump').focus();return}
   menu.close()
   if(cmd.includes('.')){location.assign(cmd);return}

@@ -44,12 +44,42 @@ python server/live300.py
 
 | 输入 | 输出 | 用途 |
 | --- | --- | --- |
+| tools/build.mjs 列出的首页脚本和样式 | homepage.js、homepage.css | 访客版首页，保留原脚本顺序和画廊预览 |
 | hotfix303-walk-entry.js、walk303-boot.js 及依赖 | hotfix303-drive.js | 访客版三维漫游 |
 | map303-boot.js 及依赖 | hotfix303-map.js | 访客版三维地图 |
 | assets/model-parts/ 二进制分片 | hotfix301-campus-full.mesh、hotfix301-campus-lite.mesh、hotfix301-ground.mesh | 按顺序拼接，核对模型长度、摘要与预加载地址 |
 | server/web-files.json、根目录资源、server/overlay/ | server/tools/v300.zip 及 v300.sha256 | 自建版，优先使用账号和联机模块 |
 
-`tools/build.mjs` 使用 ESM、ES2022 和压缩选项。只重建静态资源可运行 `npm run web`。GitHub Pages 直接发布仓库文件，提交源码时须一起提交生成的静态资源。自建版 ZIP 和数据库不入库。模型分片、独立网格、图片和影片是构建输入，构建不要求 Blender 或本机影像。
+`tools/build.mjs` 使用 ESM、ES2022 和压缩选项。首页样式、脚本和三维入口按文件内容生成缓存参数，构建时同时更新 index.html、visit.html、explore.html 和 map.html。只重建静态资源可运行 `npm run web`。GitHub Pages 直接发布仓库文件，提交源码时须一起提交生成的静态资源。自建版 ZIP 和数据库不入库。模型分片、独立网格、图片和影片是构建输入，构建不要求 Blender 或本机影像。
+
+## 性能对照
+
+[原始样本](docs/results/performance.json) 取自 Windows、Edge 158、390 × 820 触屏模拟。对照 [阶段 1](https://github.com/wufen-qinshan/yunshang-qingli/tree/d6b3d91) 和 [优化后的页面](https://github.com/wufen-qinshan/yunshang-qingli/tree/bec202d)，使用本机 HTTP 服务，每次 GET 额外等待 80 毫秒，不限制吞吐量。两版各预热一次，再交替用新浏览器上下文各测 7 次，报告中位数。
+
+| 项目 | 优化前 | 优化后 |
+| --- | ---: | ---: |
+| 访客首页外链脚本和样式表数量 | 18 | 3 |
+| 首次内容绘制 FCP | 228 ms | 216 ms |
+| DOMContentLoaded 结束 | 436 ms | 242 ms |
+| 从导航开始到点击菜单并显示导航按钮 | 574 ms | 389 ms |
+| 完整场景主网格 | 1,001,107 B | 908,588 B |
+| 建筑细节 | 622,742 B | 561,330 B |
+| 漫游角色 | 990,583 B | 958,522 B |
+| 三份模型合计 | 2,614,432 B | 2,428,440 B |
+
+首页合并资源后菜单操作耗时下降约 32.2%。首次内容绘制仅相差 12 毫秒，受设备负载影响。外链数量仅统计 HTML 声明的脚本和样式。上述时间不包含三维世界加载，也不能代表公网、微信真机或实际用户体验。
+
+模型用 Zopfli 0.4.0 以 5 轮迭代重新编码 gzip，合计减小 7.1%。对比脚本会逐字节检查三份模型解压结果。地面纹理、省流模型和视频未计入。构建使用已提交的压缩输入，无需安装 Zopfli。
+
+安装[浏览器测试依赖](docs/REPRODUCE.md)后，在仓库根目录复测。基线需要完整 Git 历史。
+
+```sh
+git worktree add --detach ../qingli-baseline d6b3d91
+python tools/benchmark.py ../qingli-baseline
+git worktree remove ../qingli-baseline
+```
+
+## 目录和服务边界
 
 | 目录或入口 | 能力 |
 | --- | --- |

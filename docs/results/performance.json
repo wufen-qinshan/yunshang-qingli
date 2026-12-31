@@ -1,0 +1,129 @@
+{
+  "browser": "158.0.4370.33",
+  "delay_ms": 80,
+  "runs": 7,
+  "bytes": {
+    "before": {
+      "hotfix301-campus-full.mesh": 1001107,
+      "architecture.mesh": 622742,
+      "walker.mesh": 990583
+    },
+    "after": {
+      "hotfix301-campus-full.mesh": 908588,
+      "architecture.mesh": 561330,
+      "walker.mesh": 958522
+    }
+  },
+  "samples": {
+    "before": [
+      {
+        "fcp": 228,
+        "dom": 436,
+        "files": 18,
+        "menu": 572
+      },
+      {
+        "fcp": 228,
+        "dom": 437,
+        "files": 18,
+        "menu": 574
+      },
+      {
+        "fcp": 220,
+        "dom": 435,
+        "files": 18,
+        "menu": 580
+      },
+      {
+        "fcp": 220,
+        "dom": 436,
+        "files": 18,
+        "menu": 568
+      },
+      {
+        "fcp": 232,
+        "dom": 436,
+        "files": 18,
+        "menu": 570
+      },
+      {
+        "fcp": 224,
+        "dom": 439,
+        "files": 18,
+        "menu": 602
+      },
+      {
+        "fcp": 244,
+        "dom": 440,
+        "files": 18,
+        "menu": 600
+      }
+    ],
+    "after": [
+      {
+        "fcp": 220,
+        "dom": 258,
+        "files": 3,
+        "menu": 398
+      },
+      {
+        "fcp": 220,
+        "dom": 248,
+        "files": 3,
+        "menu": 389
+      },
+      {
+        "fcp": 212,
+        "dom": 240,
+        "files": 3,
+        "menu": 380
+      },
+      {
+        "fcp": 216,
+        "dom": 241,
+        "files": 3,
+        "menu": 385
+      },
+      {
+        "fcp": 212,
+        "dom": 245,
+        "files": 3,
+        "menu": 387
+      },
+      {
+        "fcp": 212,
+        "dom": 239,
+        "files": 3,
+        "menu": 390
+      },
+      {
+        "fcp": 216,
+        "dom": 242,
+        "files": 3,
+        "menu": 402
+      }
+    ]
+  },
+  "medians": {
+    "before": {
+      "fcp": 228,
+      "dom": 436,
+      "files": 18,
+      "menu": 574
+    },
+    "after": {
+      "fcp": 216,
+      "dom": 242,
+      "files": 3,
+      "menu": 389
+    }
+  },
+  "baseline": "d6b3d91",
+  "candidate": "bec202d",
+  "viewport": [
+    390,
+    820
+  ],
+  "os": "Windows",
+  "channel": "msedge"
+}

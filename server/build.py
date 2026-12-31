@@ -43,7 +43,10 @@ def build():
                 data = data.replace(b'hotfix303-map.js?v=trust', b'boot.js').replace(b'hotfix303-drive.js?v=trust', b'boot.js')
             if name == 'shared69.js':
                 data = data.replace('公开静态站不支持这些服务。正式公网服务器尚未开通。'.encode(), b'')
-            out.writestr(ZipInfo(name, (2026,1,1,0,0,0)), data, compress_type=ZIP_DEFLATED)
+            info = ZipInfo(name, (2026,1,1,0,0,0))
+            info.create_system = 3  # Stable ZIP metadata on Windows and Linux.
+            info.external_attr = 0o100644 << 16
+            out.writestr(info, data, compress_type=ZIP_DEFLATED)
     tmp.replace(BUNDLE)
     digest = sha256(BUNDLE.read_bytes()).hexdigest()
     BUNDLE.with_suffix('.sha256').write_text(digest, encoding='ascii')

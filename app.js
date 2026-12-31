@@ -13,7 +13,7 @@ import {GLTFLoader} from './vendor/loaders/GLTFLoader.js'
 import {grove} from './grove.js'
 import {loadCampus,enrich} from './model.js'
 import {fastCore,fastDecor} from './map303-model.js'
-import placeData303 from './places.json'
+import placeData303 from './places.json' with {type:'json'}
 const $=s=>document.querySelector(s), el=id=>$('#'+id)
 const paths={
  walk:'M14 4a1.6 1.6 0 1 1-3.2 0A1.6 1.6 0 0 1 14 4M5 13l1-4 5-2 4 4 4 1M11 7l-1 7 5 3 1 5M10 14l-2 5-4 3',

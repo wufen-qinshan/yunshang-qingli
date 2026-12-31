@@ -1,0 +1,12 @@
+{
+  "name": "yunshang-qingli",
+  "private": true,
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "web": "node tools/build.mjs",
+    "build": "npm run web && python server/build.py",
+    "release": "npm ci && npm run build",
+    "test": "node server/tests/axis314.mjs && node server/tests/path311.mjs && node server/tests/landscape308.mjs"
+  },
+  "devDependencies": { "esbuild": "0.25.12" }
+}

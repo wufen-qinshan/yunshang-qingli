@@ -14,15 +14,30 @@
 
 ## 本机快速启动
 
-使用 Python 3.14，在解压后的项目根目录运行。推荐先创建并激活独立虚拟环境。
+安装 Python 3.14、Node.js 24（含 npm）和 Git。推荐先创建并激活独立虚拟环境。仅运行自建服务时可以使用已提交的网页资源，不需要安装 Node.js。
 
 ```sh
+git clone https://github.com/wufen-qinshan/yunshang-qingli.git
+cd yunshang-qingli
 python -m pip install -r server/requirements-v300.txt
-python server/build.py
+npm run release
 python server/live300.py
 ```
 
-访问 http://127.0.0.1:8818/ 。若端口已占用，可加 `--port 8820`。首次运行自动创建本机空数据库。请使用虚构的测试账号和独立密码，本机默认不发邮件。按 Ctrl+C 退出。
+访问 http://127.0.0.1:8818/ 。仅运行自建服务时用 `python server/build.py` 代替 `npm run release`。若端口已占用，可加 `--port 8820`。首次运行自动创建本机空数据库。请使用虚构的测试账号和独立密码，本机默认不发邮件。按 Ctrl+C 退出。
+
+## 从源码构建
+
+在仓库根目录执行 `npm run release` 即可重建发布产物。首次运行需要网络。它先用 `npm ci` 按 package-lock.json 安装 esbuild 0.25.12，再运行 `npm run build`。开发时依赖不变可直接运行后者。
+
+| 输入 | 输出 | 用途 |
+| --- | --- | --- |
+| hotfix303-walk-entry.js、walk303-boot.js 及依赖 | hotfix303-drive.js | 访客版三维漫游 |
+| map303-boot.js 及依赖 | hotfix303-map.js | 访客版三维地图 |
+| 校园与地面二进制分片 | hotfix301-campus-full.mesh、hotfix301-campus-lite.mesh、hotfix301-ground.mesh | 按顺序拼接，核对模型长度、摘要与预加载地址 |
+| server/web-files.json、根目录资源、server/overlay/ | server/tools/v300.zip 及 v300.sha256 | 自建版，优先使用账号和联机模块 |
+
+`tools/build.mjs` 使用 ESM、ES2022 和压缩选项。只重建静态资源可运行 `npm run web`。GitHub Pages 直接发布仓库文件，提交源码时须一起提交生成的静态资源。自建版 ZIP 和数据库不入库。模型分片、独立网格、图片和影片是构建输入，构建不要求 Blender 或本机影像。
 
 | 目录或入口 | 能力 |
 | --- | --- |

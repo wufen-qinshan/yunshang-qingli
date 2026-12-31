@@ -1,9 +1,6 @@
 # V300 printed QR maintenance (2026-12-27)
 The printed `visit.html` address is unchanged. The paper-v300 snapshot f7b487f and the e15e201 maintenance revision remain available, and this is an in-place network compatibility maintenance, not a new model or experiment. The original school photographs and model chunks are retained. The gallery displays inline previews, then loads original local photographs when bandwidth allows. Smaller JPEGs remain available for data saving and recovery. Campus full, economy and atlas files are exact byte concatenations of their existing chunks. Auto mode selects the economy scene with Save-Data or reported 2G/3G connections. Screen width alone no longer changes the scene; users may select full resources in the menu or via the loading retry link. The complete desktop scene and route controls stay available.
-The original JS source remains in the repository. Rebuild the single public 3-D entry with official esbuild 0.25.12:
-```
-esbuild hotfix301-entry.js --bundle --format=esm --target=es2022 --minify --outfile=hotfix301-public.js
-```
+The original single bundle was superseded by separate map and walking entries. Use `npm run release` from the repository root. See the [current build instructions](../README.md).
 The same original 3D models, route data and public guest limitations are retained. No account, WebSocket, or GPU server is deployed through this change.
 
 The comparison gallery additionally embeds small versions of all four real/model image pairs in its existing script, so switching displays the same source evidence without another HTTP request; high-resolution photographs upgrade in place.

@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 import json
 ROOT=Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
- b=pw.chromium.launch(channel=__import__('os').getenv('CAMPUS_BROWSER') or None,args=['--no-proxy-server'])
+ b=pw.chromium.launch(channel=__import__('os').getenv('CAMPUS_BROWSER') or None,args=['--no-proxy-server','--enable-unsafe-swiftshader'])
  p=b.new_page()
  p.goto('http://127.0.0.1:'+str(int(__import__('os').getenv('CAMPUS_TEST_PORT','8818')))+'/')
  report=p.evaluate("""async()=>{
@@ -51,6 +51,12 @@ with sync_playwright() as pw:
   }
   return {version:document.title,points:ids.length,count,segments:edges.size,samples,detours,cuts,worst,shifted,errors,mismatch,blocked,unsafe,asymmetric,timeDiff,badSteps}
  }""")
+ # The connected edition loads native modules, unlike the Pages bundle.
+ failures=[]
+ p.on('pageerror', lambda e: failures.append(str(e)))
+ p.goto('http://127.0.0.1:'+str(int(__import__('os').getenv('CAMPUS_TEST_PORT','8818')))+'/map.html?save=1')
+ p.wait_for_selector('html[data-map303-drawn]', state='attached', timeout=60000)
+ assert not failures, failures
  b.close()
 assert 'V300' in report['version']
 (ROOT/'work/v300').mkdir(parents=True,exist_ok=True)

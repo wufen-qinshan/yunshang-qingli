@@ -1,7 +1,7 @@
 // First frame contains an exact subset of V300's original economy GLB nodes.
 import {restore} from './model.js'
 import {gunzipSync} from './vendor/fflate.js'
-import specs from './map303-spec.json'
+import specs from './map303-spec.json' with {type:'json'}
 const pending=new Map()
 async function transfer(spec,primary){
  const [file,size,digest]=spec,url=new URL(file+'?v='+digest,import.meta.url).href

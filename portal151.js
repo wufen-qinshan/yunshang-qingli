@@ -226,7 +226,7 @@
  let restore300=null
  function open(i){restore300=document.activeElement;$('directory').close();panel.showModal();show(i);
   if(!navigator.connection?.saveData&&!document.getElementById('warmScene301')){
-    const l=document.createElement('link');l.id='warmScene301';l.rel='prefetch';l.as='script';l.href=window.net180?.mobile?.()?'hotfix303-map.js?v=314axis':'hotfix303-drive.js?v=314axis';document.head.append(l)
+    const l=document.createElement('link');l.id='warmScene301';l.rel='prefetch';l.as='script';l.href=window.net180?.mobile?.()?'hotfix303-map.js?v=trust':'hotfix303-drive.js?v=trust';document.head.append(l)
   }
  }
  window.compare250=id=>{const i=data.findIndex(x=>x.id===id);if(i>=0)open(i)}

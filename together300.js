@@ -30,7 +30,7 @@
   if (intro && !get('cloudRoom')) {
    const a = document.createElement('a')
    a.id = 'cloudRoom'
-   a.textContent = '云端文字房间 · 最多 24 人 ↗'
+   a.textContent = '外部文字房间 · 最多 24 人 · 不同步位置 ↗'
    a.style.cssText = 'display:block;padding:12px 0;text-align:center;color:inherit;text-decoration:underline;text-underline-offset:4px'
    a.href = link()
    a.target = '_blank'
@@ -41,7 +41,7 @@
   if (badge && !badge.dataset.together) {
    badge.dataset.together = '1'
    const label = () => {
-    if (badge.textContent.includes('未开放')) badge.textContent = '同行房间'
+    if (badge.textContent.includes('未开放')) badge.textContent = '外部文字房间'
    }
    label()
    new MutationObserver(label).observe(badge, {childList:true})

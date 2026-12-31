@@ -102,7 +102,7 @@ if(home||walk){
  const entries=walk?[
  ['pin','校园足迹','passport151.html'],['face','近看角色','inspect39'],['flag','环校试驾','explore.html?drive=1'],['pin','切换地点','jump27'],['eye','切换视角','pov'],['back','回到起点','reset'],
  ['camera','校园留影','campusSnap'],['shirt','角色换装','closet'],['face','角色动作','emote'],
- ['chat','联机与动态','liveBadge'],['star','校园助手','assistant'],['map','路线总览','radar'],['info','按键说明','keysHelp'],
+ ['chat',document.querySelector('script[src^="together300.js"]')?'外部文字房间':'联机与动态','liveBadge'],['star','校园助手','assistant'],['map','路线总览','radar'],['info','按键说明','keysHelp'],
  ['home','回到首页','./'],['map','三维地图','back'],['camera','采风相册','album']
  ]:[['shirt','角色换装','closet'],['camera','我的相册','album'],['pin','全部地点','directory'],['map','多站路线','lite.html'],['chat','邀请同行','explore.html?place=p29&friends=1'],['star','校园活动','events.html'],['eye','光影画廊','postcard'],['info','学校概况','about'],['home','我的校园','member.html'],['map','路线规划','map.html?route=1'],['pin','学生宿舍','explore.html?place=p02&inside=1'],['star','离线校园','offlineOpen']]
  const menu=panel('menu27',walk?'漫游菜单':'校园服务','<section class="qGrid">'+entries.map(([k,label,id])=>btn('go-'+id,k,label,'data-cmd="'+id+'"')).join('')+'</section>'+(walk?'<div id="locations27" hidden><label for="jump">前往校园地点</label></div>':''))

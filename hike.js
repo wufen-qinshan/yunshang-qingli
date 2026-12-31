@@ -5,11 +5,11 @@ op.id='companions';op.textContent='同行';op.setAttribute('aria-haspopup','dial
 bar.append(op)
 const panel=document.createElement('dialog')
 panel.id='hike';panel.setAttribute('aria-labelledby','hikeTitle')
-panel.innerHTML=`<header><h2 id="hikeTitle">青理同行</h2><button id="hikeClose" aria-label="关闭同行面板">×</button></header>
-<p id="hikeState" role="status">2–8 人校园竞速，也可以只聊天、逛校园。</p>
+panel.innerHTML=`<header><h2 id="hikeTitle">浏览器直连实验</h2><button id="hikeClose" aria-label="关闭同行面板">×</button></header>
+<p id="hikeState" role="status">浏览器直连实验 · 2–8 人校园竞速，也可以只聊天、逛校园。</p>
 <section id="hikeIntro">
 <p>房主保持页面打开。同行会共享角色的虚拟位置、驾驶状态、车漆、穿搭、动作、消息、动态和比赛成绩。新成员也能查看房间动态。房主可移出成员。房间只在本次连接期间保留。WebRTC 直连可能向对方显示网络 IP，使用 PeerJS 信令与 Cloudflare STUN。不需要相机、麦克风或真实定位。</p>
-<button id="hikeCreate">创建房间</button>
+<button id="hikeCreate">创建直连房间</button>
 <form id="hikeForm"><input id="hikeCode" aria-label="同行码" placeholder="输入 12 位同行码" autocomplete="off" maxlength="256" autocapitalize="characters" required><button>加入</button></form>
 <small>仅和信任的人交换邀请码。部分网络无法直连，可换网络或继续单人漫游。</small></section>
 <section id="hikeActive" hidden><div class="token"><strong id="hikeToken"></strong><button id="hikeCopy">复制邀请链接</button></div>
@@ -26,7 +26,7 @@ function show(){
 }
 op.onclick=show
 if(new URLSearchParams(location.search).get('drive')==='1'){
- $('hikeState').textContent='2–8 人同行 · 可看见队友驾驶、步行和进楼。车辆互不碰撞，任务与追捕各自进行。'
+ $('hikeState').textContent='直连实验 · 2–8 人同行 · 可看见队友驾驶、步行和进楼。车辆互不碰撞，任务与追捕各自进行。'
  $('hikeActive').querySelector('small').textContent='同一区域内能看到队友。返回游戏后按 T 或从暂停菜单打开聊天。'
 }
 if(new URLSearchParams(location.search).has('crew')){

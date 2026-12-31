@@ -10,7 +10,7 @@
   jump.textContent='三维看'+['学术中心','正南门','中轴广场','学术中心','体育馆','学术中心暮色'][i]+' ↗'
  }
  function play(){v.play().catch(()=>{if(modal.open&&v.paused)$('filmNote').textContent='请点播放器继续，或下载 MP4 观看。'})}
- trigger.onclick=()=>{modal.showModal();if(!v.getAttribute('src'))v.src='light150.mp4';if(v.ended)v.currentTime=0;play()}
+ trigger.onclick=()=>{modal.showModal();if(!v.getAttribute('src'))v.src='light310-360.mp4';if(v.ended)v.currentTime=0;play()}
  $('closeFilm').onclick=()=>modal.close()
  modal.onclose=()=>{v.pause();trigger.focus({preventScroll:true})}
  v.ontimeupdate=()=>mark(v.currentTime)

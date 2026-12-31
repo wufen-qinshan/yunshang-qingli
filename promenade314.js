@@ -59,6 +59,19 @@ export function stroll314(args,terrain,move){
  wrap.innerHTML='<button aria-label="上一站">‹</button><button id="walk314"><i></i><span></span></button><button aria-label="下一站">›</button><em></em>'
  const [prev,toggle,next]=wrap.querySelectorAll('button')
  const label=toggle.querySelector('span'),progress=wrap.querySelector('em')
+ const stations=document.createElement('ol')
+ stations.className='walk-stations'
+ stations.setAttribute('aria-label','中轴漫步六站')
+ const buttons=stops.map(({name,at},i)=>{
+  const item=document.createElement('li'),button=document.createElement('button')
+  button.type='button'
+  button.textContent=name
+  button.setAttribute('aria-label','第'+(i+1)+'站 '+name)
+  button.onclick=()=>jump(at,playing)
+  item.append(button);stations.append(item)
+  return button
+ })
+ wrap.insertBefore(stations,next)
  document.body.append(wrap)
  const chapter=()=>{
   let i=stops.length-1
@@ -73,6 +86,10 @@ export function stroll314(args,terrain,move){
   last=key
   wrap.dataset.playing=String(playing)
   wrap.dataset.stop=end?'door':stops[index].id
+  buttons.forEach((button,i)=>{
+   if(i===index&&!detached)button.setAttribute('aria-current','step')
+   else button.removeAttribute('aria-current')
+  })
   prev.disabled=index===0&&at===0
   next.disabled=end
   label.textContent=playing?stops[index].name:end?'再走一次':detached?'回到路线':at===0?'中轴漫步':'继续漫步'

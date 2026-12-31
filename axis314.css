@@ -22,3 +22,42 @@
  #stroll314 button{height:40px}
 }
 @media(max-height:480px) and (min-width:671px){#stroll314{bottom:10px}}
+
+/* Keep the six landmarks visible, including when walking is paused. */
+#stroll314{display:grid;grid-template-columns:44px auto 44px auto;border-radius:22px;white-space:nowrap}
+#stroll314>button[aria-label="下一站"]{grid-column:3;grid-row:1}
+#stroll314 .walk-stations{
+ display:flex;align-items:center;list-style:none;padding:0 10px 0 8px;margin:0;
+ grid-column:4;grid-row:1;border-left:1px solid #ffffff3d
+}
+#stroll314 .walk-stations button{
+ display:block;height:38px;min-width:44px;border-radius:14px;padding:0 9px;
+ font:500 14px/1 system-ui;color:#d7e5ed
+}
+#stroll314 .walk-stations [aria-current]{
+ color:#ffdf96;background:#ffda881c;font-weight:700
+}
+#stroll314 .walk-stations [aria-current]::before{
+ content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#ffda88;
+ margin-right:5px;vertical-align:2px
+}
+@media(max-width:1110px){
+ #stroll314{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 51px)}
+}
+@media(max-width:700px){
+ #stroll314{width:min(418px,calc(100vw - 20px));grid-template-columns:1fr 112px 1fr;border-radius:17px}
+ #stroll314>button:first-child{justify-self:end}
+ #stroll314>button[aria-label="下一站"]{justify-self:start}
+ #stroll314 .walk-stations{
+  grid-column:1/-1;grid-row:2;justify-content:space-evenly;border:0;border-top:1px solid #ffffff24;
+  padding:1px 2px 4px
+ }
+ #stroll314 .walk-stations button{font-size:clamp(12px,3.55vw,14px);padding:0 3px;min-width:36px;height:35px}
+ #stroll314 .walk-stations [aria-current]::before{display:none}
+}
+@media(max-width:329px){
+ #stroll314 .walk-stations button{padding:0 1px;min-width:28px}
+}
+@media(min-width:701px) and (max-height:480px){
+ #stroll314{top:auto;bottom:10px}
+}

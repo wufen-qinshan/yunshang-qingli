@@ -33,10 +33,23 @@ def verify(browser, base, mobile):
         page.locator('#walk314').click()
     page.wait_for_selector('#stroll314[data-playing=false]')
     sample(page)
+    stations=page.locator('#stroll314 .walk-stations button')
+    assert stations.all_text_contents()==['正南门','中轴草坪','旗台','圆形广场','水庭','学术中心']
+    assert stations.evaluate_all('''buttons=>buttons.every(b=>{
+        const r=b.getBoundingClientRect()
+        return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight &&
+            b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+    })''')
+    for index,name in [(4,'court'),(0,'gate')]:
+        station=stations.nth(index)
+        station.tap() if mobile else station.click()
+        page.wait_for_selector('#stroll314[data-stop='+name+']')
+        assert station.get_attribute('aria-current')=='step'
     step=page.locator('#stroll314 button').last
     for i,name in enumerate(['gate','lawn','flag','circle','court','hall','door']):
         if i:step.tap() if mobile else step.click()
         page.wait_for_selector('#stroll314[data-stop='+name+']')
+        assert stations.nth(min(i,5)).get_attribute('aria-current')=='step'
         shot(name)
     assert '智慧学术中心' in page.locator('#enter').inner_text()
     page.locator('#stroll314 button').first.click()

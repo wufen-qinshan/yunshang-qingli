@@ -15,10 +15,11 @@
   <h2 id="authTitle">登录云上青理</h2>
   <p id="prompt">登录后可查看收藏和纠错进度。</p>
   <label>邮箱<input type="email" id="email" required maxlength="254" placeholder="name@example.com" autocomplete="username"></label>
-  <label>密码<input type="password" id="password" required minlength="10" maxlength="128" placeholder="至少 10 个字符" autocomplete="current-password"></label>
+  <label><span id="passwordLabel">密码</span><input type="password" id="password" required minlength="10" maxlength="128" placeholder="至少 10 个字符" autocomplete="current-password"></label>
   <div id="verify" hidden><label>邮箱验证码<span class="row"><input id="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="6 位数字" autocomplete="one-time-code"><button type="button" id="sendCode">获取验证码</button></span></label></div>
   <button class="primary" id="submit">登录</button>
   <button type="button" id="switch">没有账号？注册新账号</button>
+  <button type="button" id="forgot" hidden>忘记密码？</button>
   <small id="accountNotice">学生作品 · 账号仅保存在本机服务中。邮箱用作账号名，未验证归属。请勿使用学校统一认证密码。</small>
  </form>
 </section>
@@ -36,6 +37,15 @@
  </div>
  <div class="tabs"><a href="explore.html?place=p29&amp;live=1">&#32852;&#26426;&#28459;&#28216; &#8599;</a><button id="favorites" aria-pressed="true">我的收藏</button><button id="edits" aria-pressed="false">纠错记录</button><a href="events.html?mine=1">我的活动 ↗</a></div>
  <div id="items"></div>
+ <details id="closure">
+  <summary>注销账号</summary>
+  <form id="eraseAccount">
+   <p>注销后将永久删除此服务上的账号、收藏、报名、好友和动态等记录，并退出所有设备。已发布的地图修订、本机存档及外部文字房间数据会保留。</p>
+   <label>当前密码<input id="currentPassword" type="password" required minlength="10" maxlength="128" autocomplete="current-password"></label>
+   <label><input id="confirmErase" type="checkbox" required> 我确认永久注销此账号</label>
+   <button type="submit">永久注销账号</button>
+  </form>
+ </details>
 </section>
 <p id="status" role="status">正在读取账号…</p>
 </main>

@@ -85,3 +85,10 @@ summary{color:#005986;cursor:pointer;margin-top:12px}
 }
 
 #sendCode{white-space:nowrap;color:#036a96;padding:10px 0}#sendCode:disabled{cursor:wait}
+
+#forgot{width:100%;padding:8px;color:#066291;font-size:14px}
+#closure{margin:18px 5% 32px;padding-top:16px;border-top:1px solid #d5e0e6}
+#closure summary{cursor:pointer;color:#933326}
+#closure p{margin:14px 0}
+#confirmErase{display:inline;width:auto;vertical-align:middle}
+#eraseAccount button{background:#932d22;color:white;padding:10px 18px;border-radius:8px}

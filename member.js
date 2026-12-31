@@ -3,7 +3,7 @@ import {onTraffic} from './traffic.js'
 const $=id=>document.getElementById(id)
 const args=new URLSearchParams(location.search)
 const origin=args.get('place')||args.get('from'),destination=args.get('to')||''
-let verification=false,places,account,register=false,tab='favorites',busy=false
+let verification=false,places,account,mode="login",tab='favorites',busy=false
 const find=id=>places.find(p=>p.id===id)
 const label=(a,b)=>find(a).name+(b?' → '+find(b).name:'')
 const params=(a,b)=>new URLSearchParams(b?{from:a,to:b}:{place:a})
@@ -93,6 +93,7 @@ function render(){
  $('back').href=valid?'map.html?'+back:'map.html'
  if(eventId>0){$('back').textContent='返回活动 ↗';$('back').href='events.html#event-'+eventId}
  if(!logged){
+  $('eraseAccount').reset();$('closure').open=false
   $('prompt').textContent=valid?'登录后继续处理「'+label(origin,destination)+'」':'登录后可查看收藏和纠错进度。'
   return
  }
@@ -116,7 +117,8 @@ async function load(){
  places=await res.json();account=user
  if(!user.email){
   verification=user.verification
-  if(verification)$('accountNotice').textContent='学生作品 · 注册需验证邮箱，账号数据保存在本机。请勿使用学校统一认证密码。'
+  $('forgot').hidden=!verification||mode!=='login'
+  $('accountNotice').textContent=verification?'注册和重置密码需要验证邮箱。请勿使用学校统一认证密码。':'本机演示未配置邮件服务，邮箱仅作账号名，无法收信重置密码。请使用测试账号。'
  }
  render()
 }
@@ -132,33 +134,57 @@ $('sendCode').onclick=()=>{
  run(async()=>{
   $('sendCode').textContent='发送中…'
   try{
-   await api('send-code',{email:$('email').value.trim()})
-   status('已发送验证码，5 分钟内有效')
+   await api(mode==='reset'?'send-reset-code':'send-code',{email:$('email').value.trim()})
+   status(mode==='reset'?'若邮箱已注册，重置码将在 5 分钟内有效':'已发送验证码，5 分钟内有效')
    $('code').focus()
   }finally{$('sendCode').textContent='重新发送'}
  })
 }
-$('switch').onclick=()=>{
- register=!register
- $('verify').hidden=!(register&&verification)
- $('code').required=register&&verification
- $('code').value='' 
- $('authTitle').textContent=register?'创建本地账号':'登录云上青理'
- $('submit').textContent=register?'注册并登录':'登录'
- $('switch').textContent=register?'已有账号？返回登录':'没有账号？注册新账号'
- $('password').autocomplete=register?'new-password':'current-password'
- $('password').value='';status()
+function authMode(next){
+ mode=next
+ const login=mode==='login',reset=mode==='reset'
+ $('verify').hidden=login||!verification
+ $('code').required=!login&&verification
+ $('code').value=''
+ $('authTitle').textContent=login?'登录云上青理':reset?'重置密码':'创建账号'
+ $('prompt').textContent=reset?'填写注册邮箱，获取验证码。重置后所有设备都需要重新登录。':login?'登录后可查看收藏和纠错进度。':'使用独立密码注册云上青理账号。'
+ $('submit').textContent=login?'登录':reset?'设置新密码':'注册并登录'
+ $('switch').textContent=login?'没有账号？注册新账号':'返回登录'
+ $('forgot').hidden=!login||!verification
+ $('passwordLabel').textContent=reset?'新密码':'密码'
+ $('password').autocomplete=login?'current-password':'new-password'
+ $('password').value=''
+ $('sendCode').textContent='获取验证码'
+ status()
 }
+$('switch').onclick=()=>authMode(mode==='login'?'register':'login')
+$('forgot').onclick=()=>authMode('reset')
 $('credentials').onsubmit=e=>{
  e.preventDefault()
  run(async()=>{
-  await api(register?'register':'login',{email:$('email').value.trim(),password:$('password').value,code:$('code').value})
+  const resetting=mode==='reset'
+  await api(resetting?'reset-password':mode,{email:$('email').value.trim(),password:$('password').value,code:$('code').value})
   $('credentials').reset()
-  if(register)$('switch').onclick()
+  authMode('login')
+  if(resetting){
+   sessionStorage.removeItem('ql.live')
+   status('密码已重置，请使用新密码登录')
+   return
+  }
   if(args.has('live')){const target=new URLSearchParams(args.get('live'));target.set('live','1');location.replace('explore.html?'+target);return}
   if(args.has('events')){location.replace('events.html?mine=1');return}
   if(eventId>0){location.replace('events.html#event-'+eventId);return}
   await load()
+ })
+}
+$('eraseAccount').onsubmit=e=>{
+ e.preventDefault()
+ run(async()=>{
+  try{
+   await api('delete-account',{password:$('currentPassword').value,confirm:$('confirmErase').checked})
+   sessionStorage.removeItem('ql.live')
+   account=null;tab='favorites';$('propose').reset();render();await load();status('账号已注销')
+  }finally{$('eraseAccount').reset()}
  })
 }
 $('logout').onclick=()=>run(async()=>{

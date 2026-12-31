@@ -1,8 +1,8 @@
 // Runtime reads assembled files only. Source chunks live under assets/model-parts.
 const saveData=new URLSearchParams(location.search).get('save')==='1'
-const extras={"walker": ["walker.mesh", 990583, "9a70c5e0b969ebfe671b48a1e09f264fc54a6483af32128b7cd52a81773844af"], "architecture": ["architecture.mesh", 622742, "6d831e9c55721ab14cb52fdaa2f66d791d6731fa2d05015959aaac71b9f1e1df"]}
+const extras={"walker": ["walker.mesh", 958522, "3782109c9c1beb5839c31d3535d85b3e2038bbebacec97b7262f1b5d7a143bd0"], "architecture": ["architecture.mesh", 561330, "7508f1d465973f4f3743aaf857b9e5cf99bf775484fc75b0e1f770c45bb91624"]}
 const compact={"walker": ["eco180-walker-0.mesh", 519600, "852773e9847ab49c7b48856282afe878426abe8ef2b9464eefa4ac1a7f8affb2"], "architecture": ["eco180-architecture-0.mesh", 226814, "387e782720ba47e523b896c12a4ed3ab36ce79d5f83900a9e6abddf068c03446"]}
-const core=saveData?[["hotfix301-campus-lite.mesh", 584836, "dac63064181eb495a74cdd15a8c8e8bb2ff9b584bb232523f8253af16aba30f8"]]:[["hotfix301-campus-full.mesh", 1001107, "e067ebe7aacb1bded8ae65eee5b88772edebecb94e207fbc6c57d6f50451843c"]]
+const core=saveData?[["hotfix301-campus-lite.mesh", 584836, "dac63064181eb495a74cdd15a8c8e8bb2ff9b584bb232523f8253af16aba30f8"]]:[["hotfix301-campus-full.mesh", 908588, "fd431c57c3aaa972854512eff90840c27f997ede756dcad28132463949210d80"]]
 extras.atlas=[["hotfix301-ground.mesh", 1400625, "2a1d44aeee90ebe08c097094b2bad0cbc32b6c2a4e8030b6740b5667079db154"]]
 if(saveData)Object.assign(extras,{walker:compact.walker,architecture:compact.architecture})
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))

@@ -3,6 +3,7 @@ from pathlib import Path
 from hashlib import sha256
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import json
+import re
 
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parent
@@ -12,7 +13,11 @@ BUNDLE = BASE / 'tools/v300.zip'
 def connected_page(name, data):
     # Public bundles embed the guest version of live.js. Load the overlay modules instead.
     walk = name == 'explore.html'
-    bundle = 'hotfix303-drive.js?v=trust' if walk else 'hotfix303-map.js?v=trust'
+    filename = 'hotfix303-drive.js' if walk else 'hotfix303-map.js'
+    match = re.search(re.escape(filename) + r'\?v=[a-z0-9]+', data.decode())
+    if not match:
+        raise ValueError(f'Missing guest bundle in {name}')
+    bundle = match.group()
     html = data.decode().replace('<script async src="together300.js?v=external"></script>', '')
     tag = '<script type="module"' + (' id="bootstrap290"' if walk else '') + ' src="' + bundle + '"></script>'
     if tag not in html:
@@ -40,7 +45,7 @@ def build():
             if name in ('explore.html', 'map.html'):
                 data = connected_page(name, data)
             if name == 'portal151.js':
-                data = data.replace(b'hotfix303-map.js?v=trust', b'boot.js').replace(b'hotfix303-drive.js?v=trust', b'boot.js')
+                data = re.sub(rb'hotfix303-(map|drive)\.js', b'boot.js', data)
             if name == 'shared69.js':
                 data = data.replace('公开静态站不支持这些服务。正式公网服务器尚未开通。'.encode(), b'')
             info = ZipInfo(name, (2026,1,1,0,0,0))

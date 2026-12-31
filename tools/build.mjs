@@ -8,7 +8,9 @@ process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 const digest = data => createHash('sha256').update(data).digest('hex')
 const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n')
 
+const versions = new Map()
 function emit(file, data) {
+  versions.set(file, file + '?v=' + digest(data).slice(0, 12))
   writeFileSync(file, data)
   console.log(file, data.length, digest(data))
 }
@@ -49,3 +51,12 @@ for (const [entry, outfile] of [
   })
   emit(outfile, result.outputFiles[0].contents)
 }
+
+function stamp(page, file) {
+  const html = read(page)
+  const pattern = new RegExp(file.replaceAll('.', '\\.') + '\\?v=[a-z0-9]+', 'g')
+  if (!pattern.test(html)) throw Error('Missing versioned link in ' + page + ': ' + file)
+  writeFileSync(page, html.replace(pattern, versions.get(file)))
+}
+stamp('explore.html', 'hotfix303-drive.js')
+stamp('map.html', 'hotfix303-map.js')

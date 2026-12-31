@@ -61,13 +61,13 @@
 </script><script>/* Begin downloading the same V300 data while the renderer is arriving. */
 (()=>{const q=new URLSearchParams(location.search);if(q.get('inside')==='1')return;
  const lite=q.get('save')==='1',map=location.pathname.endsWith('/map.html');
- const core=lite?['hotfix301-campus-lite.mesh','dac63064181eb495a74cdd15a8c8e8bb2ff9b584bb232523f8253af16aba30f8']:['hotfix301-campus-full.mesh','e067ebe7aacb1bded8ae65eee5b88772edebecb94e207fbc6c57d6f50451843c'];
- const walker=lite?['eco180-walker-0.mesh','852773e9847ab49c7b48856282afe878426abe8ef2b9464eefa4ac1a7f8affb2']:['walker.mesh','9a70c5e0b969ebfe671b48a1e09f264fc54a6483af32128b7cd52a81773844af'];
- const arch=lite?['eco180-architecture-0.mesh','387e782720ba47e523b896c12a4ed3ab36ce79d5f83900a9e6abddf068c03446']:['architecture.mesh','6d831e9c55721ab14cb52fdaa2f66d791d6731fa2d05015959aaac71b9f1e1df'];
+ const core=lite?['hotfix301-campus-lite.mesh','dac63064181eb495a74cdd15a8c8e8bb2ff9b584bb232523f8253af16aba30f8']:['hotfix301-campus-full.mesh','fd431c57c3aaa972854512eff90840c27f997ede756dcad28132463949210d80'];
+ const walker=lite?['eco180-walker-0.mesh','852773e9847ab49c7b48856282afe878426abe8ef2b9464eefa4ac1a7f8affb2']:['walker.mesh','3782109c9c1beb5839c31d3535d85b3e2038bbebacec97b7262f1b5d7a143bd0'];
+ const arch=lite?['eco180-architecture-0.mesh','387e782720ba47e523b896c12a4ed3ab36ce79d5f83900a9e6abddf068c03446']:['architecture.mesh','7508f1d465973f4f3743aaf857b9e5cf99bf775484fc75b0e1f770c45bb91624'];
  for(const [i,[file,hash]] of [core,...(map?[]:[walker]),arch].entries()){
   const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.fetchPriority=i===0?'high':'auto';l.href=file+'?v='+hash;document.head.append(l);
  }
-})()</script><title>开放校园 · 自由漫游 · 云上青理</title><link rel="modulepreload" href="hotfix303-drive.js?v=trust"><link rel="stylesheet" href="explore.css"><link rel="stylesheet" href="court307.css?v=309people"><link rel="stylesheet" href="lighting.css">
+})()</script><title>开放校园 · 自由漫游 · 云上青理</title><link rel="modulepreload" href="hotfix303-drive.js?v=7646b23efd08"><link rel="stylesheet" href="explore.css"><link rel="stylesheet" href="court307.css?v=309people"><link rel="stylesheet" href="lighting.css">
 
 <link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="walk11.css"><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="console.css?v=312rain"><link rel="stylesheet" href="axis314.css?v=stations"><link rel="stylesheet" href="journey.css"><style>
         #loading:not([hidden]),#status:not([hidden]){z-index:18;display:grid;place-items:center;align-content:center;gap:0;pointer-events:auto}
@@ -188,6 +188,6 @@
  setTimeout(missing,6500)
 })()
 
-</script><script type="module" id="bootstrap290" src="hotfix303-drive.js?v=trust"></script>
+</script><script type="module" id="bootstrap290" src="hotfix303-drive.js?v=7646b23efd08"></script>
 <script async src="together300.js?v=external"></script>
 </body></html>

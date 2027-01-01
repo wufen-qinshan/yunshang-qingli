@@ -1,0 +1,60 @@
+# Local-only demo. The database, cache and routing port are not published.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: campus
+      MYSQL_USER: campus
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-local-demo-only}
+    volumes:
+      - campus-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -ucampus campus -e 'SELECT 1'"]
+      interval: 4s
+      timeout: 5s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 4s
+      timeout: 3s
+      retries: 15
+  routing:
+    build:
+      context: ..
+      dockerfile: fullstack/Dockerfile
+      target: routing
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/health',timeout=2).close()"]
+      interval: 4s
+      timeout: 4s
+      retries: 15
+  campus:
+    build:
+      context: ..
+      dockerfile: fullstack/Dockerfile
+      target: campus
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      routing: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:8820:8820"
+    environment:
+      CAMPUS_DEMO: "1"
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-local-demo-only}
+      CAMPUS_SMTP_URL: ${CAMPUS_SMTP_URL:-}
+      CAMPUS_SMTP_FROM: ${CAMPUS_SMTP_FROM:-campus@example.test}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8820/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  campus-db:

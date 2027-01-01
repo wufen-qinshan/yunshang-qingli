@@ -33,3 +33,42 @@ badge.id = 'liveBadge'
 badge.textContent = '同行房间'
 badge.onclick = () => parent.postMessage({ channel: 'open-room' }, location.origin)
 document.body.appendChild(badge)
+
+// The vehicle pause menu and its T shortcut still call the legacy companions button.
+const companions = document.createElement('button')
+companions.id = 'companions'
+companions.textContent = badge.textContent
+companions.hidden = true
+companions.onclick = () => badge.click()
+document.body.appendChild(companions)
+document.addEventListener(
+  'click',
+  (event) => {
+    const link = event.target instanceof Element ? event.target.closest('a') : null
+    if (!link || link.origin !== location.origin || event.ctrlKey || event.metaKey || event.shiftKey) return
+    if (link.pathname === '/game.html') {
+      event.preventDefault()
+      parent.postMessage({ channel: 'open-games' }, location.origin)
+    } else if (link.pathname === '/explore.html') {
+      link.pathname = '/scene.html'
+    }
+  },
+  true,
+)
+window.addEventListener(
+  'game-ready',
+  () => {
+    const roomLabel = document.querySelector('#go-liveBadge span')
+    if (roomLabel) roomLabel.textContent = '同行房间'
+    const tool = new URLSearchParams(location.search).get('tool')
+    if (tool === 'closet' || tool === 'directory') {
+      const button = document.createElement('button')
+      button.hidden = true
+      button.dataset.portal = tool
+      document.body.append(button)
+      button.click()
+      button.remove()
+    }
+  },
+  { once: true },
+)

@@ -18,6 +18,11 @@ for (const file of [
   copyFileSync('../' + file, out + file)
 }
 copyFileSync('web/index.html', out + 'index.html')
+copyFileSync('web/drive.jpg', out + 'drive.jpg')
+writeFileSync(
+  out + 'game.html',
+  '<!doctype html><meta charset="utf-8"><title>校园游戏</title><meta http-equiv="refresh" content="0;url=/?play=lobby"><a href="/?play=lobby">游戏大厅</a>',
+)
 const scene = readFileSync('../explore.html', 'utf8')
   .replaceAll(/hotfix303-drive\.js\?v=[a-z0-9]+/g, 'scene.js')
   .replace('<script async src="together300.js?v=external"></script>', '')
@@ -27,7 +32,7 @@ const options = { bundle: true, format: 'esm', target: 'es2022', minify: true, c
 await build({
   ...options,
   entryPoints: ['web/main.tsx'],
-  external: ['/scenes/*'],
+  external: ['/scenes/*', '/drive.jpg'],
   jsx: 'automatic',
   outfile: out + 'workspace.js',
 })

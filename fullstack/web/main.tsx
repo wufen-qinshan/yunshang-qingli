@@ -5,6 +5,7 @@ import { api, useRoom } from './client'
 import type { Profile, Route, Trip } from '../contracts'
 import places from '../../places.json'
 import './workspace.css'
+import { Games, Explore, initialPlay, initialGame, gameFor } from './Games'
 
 const place = (id: string) => places.find((p) => p.id === id)?.name || id
 const options = places.map((p) => (
@@ -12,13 +13,13 @@ const options = places.map((p) => (
     {p.name}
   </option>
 ))
-const tabs = ['路线', '同行', '账号'] as const
+const tabs = ['路线', '探索', '同行', '账号'] as const
 const scenes = {
   漫游: '/scene.html?place=p29',
   中轴: '/scene.html?place=p29&arrival=1&stroll=1&time=day&season=green',
   俯瞰: '/map.html?place=p29',
 }
-type Mode = keyof typeof scenes
+type Mode = keyof typeof scenes | '游戏'
 type Tab = (typeof tabs)[number]
 type Me = { verification: boolean; user: Profile | null }
 
@@ -122,9 +123,10 @@ function Chat({
 
 function Campus() {
   const [tab, setTab] = useState<Tab>('路线')
-  const [expanded, setExpanded] = useState(!matchMedia('(max-width: 760px)').matches)
-  const [src, setSrc] = useState(scenes.漫游)
-  const [mode, setMode] = useState<Mode>('漫游')
+  const [expanded, setExpanded] = useState(!initialGame && !matchMedia('(max-width: 760px)').matches)
+  const [lobby, setLobby] = useState(initialPlay === 'lobby')
+  const [src, setSrc] = useState(initialGame?.url || scenes.漫游)
+  const [mode, setMode] = useState<Mode>(initialGame && initialGame.id !== 'walk' ? '游戏' : '漫游')
   const [me, setMe] = useState<Me | null>(null)
   const [sessionError, setSessionError] = useState('')
   const [retry, setRetry] = useState(0)
@@ -144,6 +146,14 @@ function Campus() {
       show('账号')
     },
   )
+  useEffect(() => {
+    function fromScene(e: MessageEvent) {
+      if (e.origin !== location.origin || e.source !== live.scene.current?.contentWindow) return
+      if (e.data?.channel === 'open-games') setLobby(true)
+    }
+    window.addEventListener('message', fromScene)
+    return () => window.removeEventListener('message', fromScene)
+  }, [])
   const setUser = (next: Profile | null) => {
     if (user?.id !== next?.id) live.join('')
     setMe((old) => old && { ...old, user: next })
@@ -191,11 +201,14 @@ function Campus() {
       setSaving(false)
     }
   }
-  function navigate(next: Mode, url = scenes[next]) {
+  function navigate(next: Mode, url: string) {
+    setLobby(false)
+    const game = gameFor(new URL(url, location.origin).search)
+    history.replaceState(null, '', game ? '/?play=' + game.id : '/')
     setMode(next)
     if (src === url && live.scene.current) live.scene.current.src = url
     else setSrc(url)
-    if (matchMedia('(max-width: 760px)').matches) setExpanded(false)
+    if (next === '游戏' || matchMedia('(max-width: 760px)').matches) setExpanded(false)
   }
   return (
     <main className={expanded ? 'expanded' : ''}>
@@ -209,17 +222,41 @@ function Campus() {
           云上青理
         </a>
         <nav aria-label="场景">
-          {(Object.keys(scenes) as Mode[]).map((name) => (
-            <button key={name} aria-pressed={name === mode} onClick={() => navigate(name)}>
+          {(Object.keys(scenes) as (keyof typeof scenes)[]).map((name) => (
+            <button key={name} aria-pressed={name === mode} onClick={() => navigate(name, scenes[name])}>
               {name}
             </button>
           ))}
+          <button
+            className="game-launch"
+            aria-haspopup="dialog"
+            aria-pressed={mode === '游戏'}
+            onClick={() => setLobby(true)}
+          >
+            <svg
+              aria-hidden="true"
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            >
+              <path d="M9 6h6q5-1 6 5l1 6q-1 5-5 1l-2-2H9l-2 2q-4 4-5-1l1-6q1-6 6-5Z" />
+              <path d="M6 11h4m-2-2v4m7-1h.2m2-2h.2" />
+            </svg>
+            游戏
+          </button>
         </nav>
         <button
           className="toggle"
           aria-expanded={expanded}
           aria-controls="panel"
-          onClick={() => setExpanded(!expanded)}
+          onClick={() => {
+            if (expanded) live.scene.current?.contentWindow?.focus()
+            setExpanded(!expanded)
+          }}
         >
           {expanded ? '收起' : '导览'}
           {!expanded && live.unread > 0 && ' · ' + live.unread}
@@ -234,7 +271,10 @@ function Campus() {
             </button>
           ))}
         </nav>
-        <div className="body">
+        <div className="body" key={tab}>
+          {tab === '探索' && (
+            <Explore visit={(url) => navigate(url.startsWith('/map.html') ? '俯瞰' : '漫游', url)} />
+          )}
           {tab === '路线' && (
             <section>
               <div className="hero">
@@ -329,12 +369,27 @@ function Campus() {
             ))}
         </div>
         <footer>
-          <a href="/visit.html">访客站 ↗</a>
+          <a href="/visit.html" target="_blank" rel="noopener">
+            原版首页 ↗
+          </a>
           <a href="/docs" target="_blank" rel="noopener">
             接口文档 ↗
           </a>
         </footer>
       </aside>
+      {lobby && (
+        <Games
+          close={() => {
+            setLobby(false)
+            if (location.search === '?play=lobby') history.replaceState(null, '', '/')
+            live.scene.current?.contentWindow?.focus()
+          }}
+          launch={(game) => {
+            navigate(game.id === 'walk' ? '漫游' : '游戏', game.url)
+            setExpanded(false)
+          }}
+        />
+      )}
       <iframe
         ref={live.scene}
         title="三维校园"
@@ -348,7 +403,13 @@ function Campus() {
             if (pathname === '/explore.html' && !frame.document.querySelector('script[src="scene.js"]'))
               frame.location.replace('/scene.html' + search)
             if (pathname === '/map.html') setMode('俯瞰')
-            if (pathname === '/scene.html') setMode(search.includes('stroll=1') ? '中轴' : '漫游')
+            if (pathname === '/scene.html' || frame.document.querySelector('script[src="scene.js"]')) {
+              const game = gameFor(search)
+              if (game) history.replaceState(null, '', '/?play=' + game.id)
+              else if (!lobby && location.search.startsWith('?play=')) history.replaceState(null, '', '/')
+              setMode(game ? '游戏' : search.includes('stroll=1') ? '中轴' : '漫游')
+              if (game) frame.focus()
+            }
           } catch {
             /* External resources cannot access the campus bridge. */
           }

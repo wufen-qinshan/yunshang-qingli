@@ -1,0 +1,195 @@
+.games {
+  width: min(630px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  color: var(--ink);
+  background: #fcfdfb;
+  box-shadow: 0 24px 80px #001a2966;
+  overscroll-behavior: contain;
+}
+.games::backdrop {
+  background: #061d2ca6;
+  backdrop-filter: blur(5px);
+}
+.game-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+}
+.game-title h2 {
+  font-size: 20px;
+}
+.game-title button {
+  font-size: 26px;
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  line-height: 1;
+}
+.drive-cover {
+  width: 100%;
+  border-radius: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: clamp(180px, 29vh, 258px);
+  background:
+    linear-gradient(90deg, #071e32f5, #0e2d4266 44%, transparent 72%),
+    url('/drive.jpg') center 54% / cover;
+  padding: 24px;
+  color: white;
+}
+.drive-cover:hover {
+  background-color: #0c3441;
+}
+.drive-cover strong {
+  font-size: clamp(26px, 5vw, 36px);
+  letter-spacing: 2px;
+}
+.drive-cover small {
+  color: #d2e8eb;
+  font-weight: 500;
+}
+.drive-cover span {
+  background: #ffcf83;
+  color: #102e41;
+  padding: 8px 16px;
+  border-radius: 7px;
+  margin-top: 18px;
+  transition: transform 0.2s;
+}
+.drive-cover:hover span {
+  transform: translateX(4px);
+}
+.games nav {
+  margin: 14px 18px 8px;
+  border-bottom: 1px solid var(--line);
+  gap: 6px;
+}
+.games nav button {
+  border-radius: 0;
+  color: #56717b;
+}
+.games nav button[aria-pressed='true'] {
+  color: var(--sea);
+  background: transparent;
+  box-shadow: inset 0 -3px;
+}
+.game-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 18px;
+}
+.game-list button {
+  background: #eaf3f1;
+  text-align: left;
+  color: var(--ink);
+  padding: 12px 15px;
+}
+.game-list button:hover {
+  background: #d6ede8;
+}
+.game-list small {
+  display: block;
+  color: #496973;
+  font-weight: 400;
+  margin-top: 3px;
+}
+.games p {
+  color: #56717b;
+  font-size: 13px;
+  margin: 12px 20px 18px;
+}
+header .game-launch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: 6px;
+  background: #ffe0a5;
+  color: #123a4c;
+}
+header .game-launch:hover,
+header .game-launch[aria-pressed='true'] {
+  background: #ffc570;
+  color: #0c3043;
+}
+.explore button,
+.explore a {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.explore a span,
+.explore button span {
+  color: var(--sea);
+}
+@media (max-width: 760px) {
+  header .game-launch svg {
+    display: none;
+  }
+  header .game-launch {
+    margin-left: 2px;
+  }
+}
+@media (max-width: 430px) {
+  header {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+  header button {
+    padding: 9px 6px;
+  }
+  .brand svg {
+    display: none;
+  }
+  .brand {
+    font-size: 16px;
+    letter-spacing: 0;
+  }
+  .game-list button {
+    padding: 10px;
+  }
+  .game-list small {
+    font-size: 12px;
+  }
+  .games nav,
+  .game-list {
+    margin-inline: 12px;
+  }
+  .games nav button {
+    flex: 1;
+    padding: 8px 2px;
+    font-size: 14px;
+  }
+  .drive-cover {
+    padding: 14px;
+    min-height: 184px;
+  }
+}
+@media (max-width: 355px) {
+  header {
+    gap: 2px;
+  }
+  header button {
+    padding-inline: 4px;
+  }
+  .brand {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drive-cover span {
+    transition: none;
+  }
+}

@@ -12,6 +12,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  fullstack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: fullstack/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - name: Check walking graph and install browser
+        run: |
+          npm ci --prefix fullstack --no-fund --no-audit
+          python -m pip install aiohttp==3.14.5 playwright==1.65.1
+          python fullstack/routing/test_service.py
+          python -m playwright install --with-deps chromium
+      - name: Build and verify MySQL, Redis, NestJS and Python
+        run: |
+          docker compose -f fullstack/compose.yaml up --build --wait
+          node fullstack/tests/acceptance.mjs
+      - name: Join a room from two browser contexts
+        run: python fullstack/tests/browser.py
+      - name: Check SMTP verification and password reset with a disposable mailbox
+        run: |
+          docker compose -f fullstack/compose.yaml down
+          docker compose -f fullstack/compose.yaml -f fullstack/compose.mail.yaml up --wait
+          node fullstack/tests/acceptance.mjs --mail
+      - if: failure()
+        run: docker compose -f fullstack/compose.yaml logs --tail=80 campus routing
+      - if: always()
+        run: docker compose -f fullstack/compose.yaml -f fullstack/compose.mail.yaml down
+
   container:
     runs-on: ubuntu-24.04
     timeout-minutes: 12

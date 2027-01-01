@@ -9,15 +9,15 @@ docker compose -f fullstack/compose.yaml up --build --wait
 docker compose -f fullstack/compose.yaml ps
 ```
 
-- 打开 [校园](http://127.0.0.1:8820/)，用虚构邮箱和独立测试密码注册。使用地址中的 127.0.0.1，Host 和 Origin 必须匹配。
-- 从顶部「游戏」进入[游戏大厅](http://127.0.0.1:8820/?play=lobby)。[自由驾驶](http://127.0.0.1:8820/?play=drive)支持方向键、WASD 或屏幕箭头，停车后按 F 上下车。暂停菜单可选车辆、衣橱、建筑、追捕设置和同行聊天。大厅还提供校园接驳、星野邮差、雨夜驾驶、四章「高原来信」和四条探索任务。
-- 「导览 → 探索」提供衣橱、建筑与室内、助手和天气场景。原版首页、宣传片、实景、足迹和 GIS 在另一个标签页打开。游戏进度与衣橱使用原来的本机存储。登录后同房间可同步附近角色和车辆，任务与追捕由各自浏览器运行。
-- 在「路线」页从正南门到智慧学术中心，预计 406 米、6 分钟。点击「在三维中出发」查看引导。点「收藏」，刷新后从「账号」重新打开。
+- 打开 [校园首页](http://127.0.0.1:8820/)，点击右上角「账号」，用虚构邮箱和独立测试密码注册。使用地址中的 127.0.0.1，Host 和 Origin 必须匹配。
+- 从顶部「游戏」进入[游戏大厅](http://127.0.0.1:8820/campus.html?play=lobby)。[自由驾驶](http://127.0.0.1:8820/campus.html?play=drive)支持方向键、WASD 或屏幕箭头，停车后按 F 上下车。暂停菜单可选车辆、衣橱、建筑、追捕设置和同行聊天。大厅还提供校园接驳、星野邮差、雨夜驾驶、四章「高原来信」和四条探索任务。
+- 点「进入校园」打开[三维校园](http://127.0.0.1:8820/campus.html)，小屏默认进入俯瞰总览。点左上角校徽返回首页。「导览 → 探索」提供衣橱、建筑与室内、助手和天气场景。原版首页、宣传片、实景、足迹和 GIS 在另一个标签页打开。游戏进度与衣橱使用原来的本机存储。登录后同房间可同步附近角色和车辆，任务与追捕由各自浏览器运行。
+- 首页选中地标后点击距离可带入目的地。也可以打开[校园导航](http://127.0.0.1:8820/campus.html?panel=route)（手机在右上角菜单里），从正南门到智慧学术中心预计 406 米、6 分钟。点击「在三维中出发」查看引导。点「收藏」，刷新后从「账号」重新打开。
 - 用另一个浏览器配置文件创建第二个账号。两人从正南门进入同一个房间，例如 campus。试发全房间消息，在附近挥手，再让一人离开。普通新标签页会共用 Cookie，请使用独立配置文件。
 - 在 [Swagger](http://127.0.0.1:8820/docs) 查看请求结构，先在校园页登录，再在同一浏览器访问接口。查看 [OpenAPI JSON](http://127.0.0.1:8820/docs-json) 或 [服务健康状态](http://127.0.0.1:8820/api/health)。
 - 用 `docker compose -f fullstack/compose.yaml logs campus routing` 排查故障。用 `docker compose -f fullstack/compose.yaml down` 停止，保留 MySQL 数据卷。演示环境重启后需要重新登录。
 
-GitHub Pages 上的 [论文访客站](https://wufen-qinshan.github.io/yunshang-qingli/visit.html) 仍然使用本机收藏与外部文字房间。旧的 [SQLite 自建版](../docs/DEPLOY.md) 保留好友、动态、管理等模块。三个入口不会互相导入账号或收藏。新界面仅在 8820 的根路径启用，选「访客站」会切回静态体验。
+GitHub Pages 上的 [论文访客站](https://wufen-qinshan.github.io/yunshang-qingli/visit.html) 仍然使用本机收藏与外部文字房间。旧的 [SQLite 自建版](../docs/DEPLOY.md) 保留好友、动态、管理等模块。三个入口不会互相导入账号或收藏。在本机可打开[访客站](http://127.0.0.1:8820/visit.html)对照。首页菜单的「访客导航」只使用本机收藏。
 
 ## 一次请求怎样走完
 
@@ -31,7 +31,7 @@ GitHub Pages 上的 [论文访客站](https://wufen-qinshan.github.io/yunshang-q
        └── Python aiohttp  只读路网与最短路径
 ```
 
-1. [构建脚本](build.mjs) 从已发布资源清单复制静态文件。React 入口在 [web/main.tsx](web/main.tsx)，[场景适配器](web/bridge.ts) 只在内嵌漫游包替换旧联机模块。原来的访客包和 visit.html 不会被改写。
+1. [构建脚本](build.mjs) 从已发布资源清单复制静态文件。[首页模板适配](web/landing.mjs)从 visit.html 生成本机首页，复用校园线稿、实景夜色、地标和短片。用户选择漫游、游戏或账号等入口后才加载 campus.html。旧链接 /?play=drive 和 /game.html 仍可用。React 入口在 [web/main.tsx](web/main.tsx)，[场景适配器](web/bridge.ts) 只在内嵌漫游包替换旧联机模块。原来的访客包和 visit.html 不会被改写。
 2. 切换账号、路线、同行面板时保留 iframe。React 负责表单、会话和 WebSocket，[渲染层](../peers.js) 负责远端角色、气泡和动作。双方用 postMessage 交换 [TypeScript 消息](contracts.ts)，同时核对来源窗口和源地址。场景仍保留原来的操作按钮与室内界面。iframe 是渲染生命周期边界，同源代码仍然互信。
 3. [NestJS 控制器](api/controller.ts) 校验参数和会话。路线请求示例为 [GET /api/route?from=p29&to=p22](http://127.0.0.1:8820/api/route?from=p29&to=p22)。命中 Redis 时直接返回，否则转交内部路网服务，结果缓存 300 秒。
 4. 构建时 [graph.mjs](graph.mjs) 从现有 walk.js 导出 34 个入口和 238 条边。[Python 服务](routing/service.py) 使用 Dijkstra 计算路线，返回模型坐标、分段道路、距离和分钟数。三维场景仍按相同图和起终点在本地绘制路线。测试对照全部 1,122 组有向起终点的距离、时间和端点。模型距离不能用于实地精度证明。

@@ -22,7 +22,7 @@ cd yunshang-qingli
 docker compose -f fullstack/compose.yaml up --build --wait
 ```
 
-打开 [全栈版校园](http://127.0.0.1:8820/) 和 [Swagger 接口文档](http://127.0.0.1:8820/docs)。使用虚构邮箱和独立测试密码注册。选一条路线，点「收藏」，再从「账号」打开它。用另一个浏览器配置文件注册第二个账号，双方在正南门加入同一个房间，查看对方角色和消息。停止服务用 `docker compose -f fullstack/compose.yaml down`，保留 MySQL 数据卷。
+打开 [全栈版校园](http://127.0.0.1:8820/) 和 [Swagger 接口文档](http://127.0.0.1:8820/docs)。从首页右上角「账号」使用虚构邮箱和独立测试密码注册。切到「路线」页，选一条路线，点「收藏」，再从「账号」打开它。用另一个浏览器配置文件注册第二个账号，双方在正南门加入同一个房间，查看对方角色和消息。停止服务用 `docker compose -f fullstack/compose.yaml down`，保留 MySQL 数据卷。
 
 React 和 Three.js 通过同源消息通信。NestJS 处理账号、路线收藏、WebSocket 房间和路网查询，MySQL 保存账号与收藏，Redis 负责会话撤销、限流、验证码与缓存，Python 服务计算步行路线。选用 NestJS 是为了让前后端共享 TypeScript 类型，同时保留现有三维引擎和 Python 路网处理。见[架构、接口和复现实验](fullstack/README.md)。
 

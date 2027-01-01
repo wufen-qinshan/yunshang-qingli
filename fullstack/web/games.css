@@ -6,8 +6,8 @@
   padding: 0;
   border: 0;
   border-radius: 18px;
-  color: var(--ink);
-  background: #fcfdfb;
+  color: #ebf5ff;
+  background: #0b1c30;
   box-shadow: 0 24px 80px #001a2966;
   overscroll-behavior: contain;
 }
@@ -58,7 +58,7 @@
   font-weight: 500;
 }
 .drive-cover span {
-  background: #ffcf83;
+  background: #ffe0a5;
   color: #102e41;
   padding: 8px 16px;
   border-radius: 7px;
@@ -75,7 +75,7 @@
 }
 .games nav button {
   border-radius: 0;
-  color: #56717b;
+  color: #b4cade;
 }
 .games nav button[aria-pressed='true'] {
   color: var(--sea);
@@ -89,22 +89,22 @@
   margin: 12px 18px;
 }
 .game-list button {
-  background: #eaf3f1;
+  background: #122e49;
   text-align: left;
-  color: var(--ink);
+  color: #ebf5ff;
   padding: 12px 15px;
 }
 .game-list button:hover {
-  background: #d6ede8;
+  background: #1d4061;
 }
 .game-list small {
   display: block;
-  color: #496973;
+  color: #bbd2e8;
   font-weight: 400;
   margin-top: 3px;
 }
 .games p {
-  color: #56717b;
+  color: #b4cade;
   font-size: 13px;
   margin: 12px 20px 18px;
 }
@@ -113,12 +113,15 @@ header .game-launch {
   align-items: center;
   gap: 7px;
   margin-left: 6px;
-  background: #ffe0a5;
-  color: #123a4c;
+  background: #ffdc980a;
+  border: 1px solid #ffe0a58c;
+  color: var(--gold);
+  padding: 7px 16px;
+  border-radius: 28px;
 }
 header .game-launch:hover,
 header .game-launch[aria-pressed='true'] {
-  background: #ffc570;
+  background: var(--gold);
   color: #0c3043;
 }
 .explore button,
@@ -139,6 +142,7 @@ header .game-launch[aria-pressed='true'] {
     display: none;
   }
   header .game-launch {
+    padding: 7px 9px;
     margin-left: 2px;
   }
 }
@@ -150,12 +154,8 @@ header .game-launch[aria-pressed='true'] {
   header button {
     padding: 9px 6px;
   }
-  .brand svg {
-    display: none;
-  }
-  .brand {
-    font-size: 16px;
-    letter-spacing: 0;
+  .brand img {
+    width: clamp(72px, 25vw, 108px);
   }
   .game-list button {
     padding: 10px;
@@ -184,8 +184,8 @@ header .game-launch[aria-pressed='true'] {
   header button {
     padding-inline: 4px;
   }
-  .brand {
-    font-size: 14px;
+  .brand img {
+    width: 80px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

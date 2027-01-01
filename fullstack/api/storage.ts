@@ -9,12 +9,18 @@ export const router = process.env.ROUTING_URL || 'http://routing:8080'
 @Injectable()
 export class Storage implements OnModuleInit, OnModuleDestroy {
   readonly db = createPool({
-    host:process.env.MYSQL_HOST || 'mysql', database:'campus', user:'campus',
-    password:process.env.MYSQL_PASSWORD, connectionLimit:10, queueLimit:50,
-    charset:'utf8mb4', connectTimeout:5000
+    host: process.env.MYSQL_HOST || 'mysql',
+    database: 'campus',
+    user: 'campus',
+    password: process.env.MYSQL_PASSWORD,
+    connectionLimit: 10,
+    queueLimit: 50,
+    charset: 'utf8mb4',
+    connectTimeout: 5000,
   })
   readonly cache = createClient({
-    url:process.env.REDIS_URL || 'redis://redis:6379', disableOfflineQueue:true
+    url: process.env.REDIS_URL || 'redis://redis:6379',
+    disableOfflineQueue: true,
   }).on('error', () => console.error('Redis unavailable'))
 
   async onModuleInit() {
@@ -34,11 +40,12 @@ export class Storage implements OnModuleInit, OnModuleDestroy {
   }
 
   // Set the counter's deadline atomically so a crash cannot leave a permanent ban.
-  async limit(key:string, max:number, seconds=300) {
+  async limit(key: string, max: number, seconds = 300) {
     const attempts = await this.cache.eval(
       "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]) end; return n",
-      {keys:['limit:'+key], arguments:[String(seconds)]})
-    if (Number(attempts)>max) throw new HttpException('操作过于频繁，请稍后重试',429)
+      { keys: ['limit:' + key], arguments: [String(seconds)] },
+    )
+    if (Number(attempts) > max) throw new HttpException('操作过于频繁，请稍后重试', 429)
   }
 
   async onModuleDestroy() {

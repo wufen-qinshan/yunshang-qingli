@@ -41,6 +41,8 @@ jobs:
           node fullstack/tests/acceptance.mjs
       - name: Join a room from two browser contexts
         run: python fullstack/tests/browser.py
+      - name: Open the game lobby, drive and visit a dorm on desktop and touch
+        run: python fullstack/tests/games.py
       - name: Check SMTP verification and password reset with a disposable mailbox
         run: |
           docker compose -f fullstack/compose.yaml down

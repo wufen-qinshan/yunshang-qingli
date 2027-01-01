@@ -10,6 +10,8 @@ docker compose -f fullstack/compose.yaml ps
 ```
 
 - 打开 [校园](http://127.0.0.1:8820/)，用虚构邮箱和独立测试密码注册。使用地址中的 127.0.0.1，Host 和 Origin 必须匹配。
+- 从顶部「游戏」进入[游戏大厅](http://127.0.0.1:8820/?play=lobby)。[自由驾驶](http://127.0.0.1:8820/?play=drive)支持方向键、WASD 或屏幕箭头，停车后按 F 上下车。暂停菜单可选车辆、衣橱、建筑、追捕设置和同行聊天。大厅还提供校园接驳、星野邮差、雨夜驾驶、四章「高原来信」和四条探索任务。
+- 「导览 → 探索」提供衣橱、建筑与室内、助手和天气场景。原版首页、宣传片、实景、足迹和 GIS 在另一个标签页打开。游戏进度与衣橱使用原来的本机存储。登录后同房间可同步附近角色和车辆，任务与追捕由各自浏览器运行。
 - 在「路线」页从正南门到智慧学术中心，预计 406 米、6 分钟。点击「在三维中出发」查看引导。点「收藏」，刷新后从「账号」重新打开。
 - 用另一个浏览器配置文件创建第二个账号。两人从正南门进入同一个房间，例如 campus。试发全房间消息，在附近挥手，再让一人离开。普通新标签页会共用 Cookie，请使用独立配置文件。
 - 在 [Swagger](http://127.0.0.1:8820/docs) 查看请求结构，先在校园页登录，再在同一浏览器访问接口。查看 [OpenAPI JSON](http://127.0.0.1:8820/docs-json) 或 [服务健康状态](http://127.0.0.1:8820/api/health)。
@@ -90,6 +92,7 @@ python fullstack/routing/test_service.py
 docker compose -p campus-check -f fullstack/compose.yaml up --build --wait
 node fullstack/tests/acceptance.mjs
 python fullstack/tests/browser.py
+python fullstack/tests/games.py
 docker compose -p campus-check -f fullstack/compose.yaml down
 docker compose -p campus-check -f fullstack/compose.yaml -f fullstack/compose.mail.yaml up --wait
 node fullstack/tests/acceptance.mjs --mail

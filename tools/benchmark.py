@@ -8,6 +8,9 @@ import json
 import os
 from pathlib import Path
 from statistics import median
+import subprocess
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 from threading import Thread
 import time
 
@@ -68,13 +71,29 @@ def measure(browser, url):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('baseline', type=Path, help='directory of the previous checkout')
+    parser.add_argument('baseline', nargs='?', type=Path, help='optional baseline checkout directory')
     parser.add_argument('--runs', type=int, default=7)
     parser.add_argument('--delay', type=int, default=80, help='milliseconds added per local GET')
     args = parser.parse_args()
     if args.runs < 1 or args.delay < 0:
         parser.error('Invalid runs or delay')
-    roots = {'before': args.baseline.resolve(), 'after': ROOT}
+    if args.baseline:
+        compare(args, args.baseline.resolve())
+        return
+
+    # Avoid checking old CRCRLF blobs into a worktree with LF attributes.
+    with TemporaryDirectory(prefix='qingli-benchmark-') as folder:
+        archive = Path(folder) / 'baseline.zip'
+        baseline = Path(folder) / 'site'
+        subprocess.run(['git', 'archive', '--format=zip', '-o', str(archive),
+                        'd6b3d914c6c7cf149a58684a2defab0c166c9ecb'], cwd=ROOT, check=True)
+        with ZipFile(archive) as source:
+            source.extractall(baseline)
+        compare(args, baseline)
+
+
+def compare(args, baseline):
+    roots = {'before': baseline, 'after': ROOT}
     if roots['before'] == ROOT:
         parser.error('Specify a separate baseline checkout')
     sizes = {k: {} for k in roots}

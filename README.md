@@ -71,13 +71,7 @@ python server/live300.py
 
 模型用 Zopfli 0.4.0 以 5 轮迭代重新编码 gzip，合计减小 7.1%。对比脚本会逐字节检查三份模型解压结果。地面纹理、省流模型和视频未计入。构建使用已提交的压缩输入，无需安装 Zopfli。
 
-安装[浏览器测试依赖](docs/REPRODUCE.md)后，在仓库根目录复测。基线需要完整 Git 历史。
-
-```sh
-git worktree add --detach ../qingli-baseline d6b3d91
-python tools/benchmark.py ../qingli-baseline
-git worktree remove ../qingli-baseline
-```
+安装[浏览器测试依赖](docs/REPRODUCE.md)后，在仓库根目录执行 `python tools/benchmark.py`。脚本从 Git 历史导出阶段 1 的提交到临时目录，测完自动清理。浅克隆缺少该提交时，可用 `python tools/benchmark.py 旧版目录` 指定已有的阶段 1 副本。
 
 ## 目录和服务边界
 

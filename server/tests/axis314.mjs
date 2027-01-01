@@ -8,6 +8,26 @@ import {sample as roadSample,spans} from '../../circuit49.js'
 import {crossings64} from '../../street64.js'
 import {Scene} from '../../vendor/three.module.js'
 
+// The replay must progress on a software renderer even below two fps.
+let visibilityChanged
+globalThis.document = {
+ hidden:false, documentElement:{dataset:{}},
+ addEventListener(name,fn){if(name==='visibilitychange')visibilityChanged=fn}
+}
+const {walkTime}=await import('../../pace300.js')
+assert.equal(walkTime(16),.016)
+assert.equal(walkTime(3000),0)
+assert.equal(walkTime(1000),.25)
+assert.equal(walkTime(2500),.25)
+document.hidden=true
+visibilityChanged()
+assert.equal(walkTime(1200),0)
+document.hidden=false
+visibilityChanged()
+assert.equal(walkTime(15000),0)
+assert.equal(walkTime(33),.033)
+delete globalThis.document
+
 const terrain=JSON.parse(readFileSync(new URL('../../terrain.json',import.meta.url),'utf8'))
 for(const [x,y] of saplings314)terrain.ellipses.push([x,y,.39,.39])
 forecourt313(new Scene(),terrain)

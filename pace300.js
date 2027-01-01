@@ -15,7 +15,14 @@ export function setPace(value){
 }
 export const getPace=()=>preset
 export const footSpeed=(sprint=false)=>sprint?speeds.run:speeds[preset]
+// Ignore an isolated loading stall. Repeated slow frames must still advance
+// the walker without replaying the full wall time after a pause.
+let previousSlow=false
+document.addEventListener('visibilitychange',()=>{previousSlow=false})
 export function walkTime(ms){
- // Never replay a hidden tab, debugger pause or a long loading stall.
- return document.hidden||!(ms>0)||ms>500?0:ms/1000
+ const visible=!document.hidden&&Number.isFinite(ms)&&ms>0
+ const slow=visible&&ms>500
+ const dt=!visible?0:slow?(previousSlow ? .25 : 0):ms/1000
+ previousSlow=slow
+ return dt
 }

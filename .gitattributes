@@ -5,6 +5,7 @@
 *.webp -text
 *.png -text
 *.js text eol=lf
+homepage.css text eol=lf
 *.html text eol=lf
 *.py text eol=lf
 *.json text eol=lf

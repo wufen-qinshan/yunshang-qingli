@@ -1,0 +1,103 @@
+.top {
+  gap: clamp(20px, 2.45vw, 38px);
+}
+.top .desktopnav,
+.campus-links {
+  gap: clamp(20px, 2.45vw, 38px);
+}
+.campus-links,
+.top a.campus-games {
+  display: flex;
+  align-items: center;
+}
+.top nav a,
+.campus-links a {
+  letter-spacing: 0.06em;
+  font:
+    450 15px/1.6 'Microsoft YaHei',
+    'PingFang SC',
+    sans-serif;
+  padding: 10px 0;
+  color: #d7e7f3;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.top nav a:hover,
+.campus-links a:hover {
+  color: white;
+}
+.top .campus-games {
+  padding: 8px 17px;
+  border-radius: 30px;
+  gap: 8px;
+  border: 1px solid #ffe0a58c;
+  color: #ffe1a8;
+  background: #ffdc980a;
+}
+.top .campus-games:hover {
+  color: #071c30;
+  background: #ffe1a8;
+}
+#directory .quick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-bottom: 16px;
+}
+#directory .quick :is(a, button) {
+  display: grid;
+  place-items: center;
+  font: inherit;
+  background: #b8e9ff10;
+  padding: 10px 4px;
+  width: auto;
+  color: #e5f0fa;
+  text-decoration: none;
+  border: none;
+  border-radius: 7px;
+}
+#directory .quick :is(a, button):hover {
+  background: #b8e9ff24;
+}
+@media (max-width: 950px) {
+  .top .desktopnav,
+  .top,
+  .campus-links {
+    gap: 16px;
+  }
+  .top .desktopnav a,
+  .top .desktopnav button,
+  .campus-links a {
+    font-size: 14px;
+  }
+  .brand img {
+    width: 156px;
+  }
+}
+@media (max-width: 760px) {
+  .campus-links {
+    margin-left: auto;
+  }
+  .top .campus-games {
+    padding: 6px 12px;
+    gap: 5px;
+  }
+  .top .brand img {
+    width: clamp(115px, 34vw, 152px);
+  }
+  .top,
+  .campus-links {
+    gap: clamp(9px, 3vw, 18px);
+  }
+}
+@media (max-width: 370px) {
+  .top .campus-games svg {
+    display: none;
+  }
+  .top .campus-games {
+    padding: 6px 10px;
+  }
+  .top .brand img {
+    width: 110px;
+  }
+}

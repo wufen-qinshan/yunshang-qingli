@@ -1,4 +1,5 @@
 """Exercise two independent browser sessions against the local Compose service."""
+import os
 from uuid import uuid4
 
 from playwright.sync_api import sync_playwright, expect
@@ -17,8 +18,19 @@ def student(browser, name, mobile, errors):
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.add_init_script("localStorage.setItem('walk-quality','low')")
     page.goto(BASE, wait_until='domcontentloaded')
+    expect(page.locator('#showcase[data-station="p22"]')).to_be_visible(timeout=30000)
+    expect(page.locator('iframe')).to_have_count(0)
     if mobile:
-        button(page, '导览').click()
+        page.locator('#more').tap()
+        page.locator('#directory .quick a[href="/campus.html?panel=route"]').tap()
+    else:
+        page.locator('#next300').click()
+        expect(page.locator('#showcase')).to_have_attribute('data-station', 'p23')
+        page.locator('#route300').click()
+        expect(page.get_by_label('终点', exact=True)).to_have_value('p23', timeout=30000)
+        page.get_by_label('终点', exact=True).select_option('p22')
+    expect(page.locator('iframe')).to_have_attribute('src', '/scene.html?place=p29', timeout=30000)
+    expect(page.get_by_label('终点', exact=True)).to_have_value('p22', timeout=30000)
     expect(page.locator('.stats')).to_contain_text('406', timeout=30000)
     button(page, '交换起终点').click()
     expect(page.get_by_label('起点', exact=True)).to_have_value('p22')
@@ -50,7 +62,8 @@ def student(browser, name, mobile, errors):
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(args=['--enable-unsafe-swiftshader'])
+    browser = pw.chromium.launch(channel=os.getenv('CAMPUS_BROWSER') or None,
+                                 args=['--enable-unsafe-swiftshader'])
     errors = []
     a = student(browser, '西海', False, errors)
     b = student(browser, '唐古', True, errors)

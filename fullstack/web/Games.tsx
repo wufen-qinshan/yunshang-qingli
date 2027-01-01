@@ -130,12 +130,12 @@ export function Explore({ visit }: { visit: (url: string) => void }) {
           <span>→</span>
         </button>
       ))}
-      <h3>原版校园</h3>
+      <h3>光影与足迹</h3>
       <p className="muted">单独打开，保留当前漫游和房间。足迹保存在本机。</p>
       {[
-        ['原版首页与实景夜色', '/visit.html'],
-        ['校园短片 · 光迹', '/visit.html?film=0'],
-        ['实景寻访', '/visit.html?compare=p29'],
+        ['校园首页与实景夜色', '/'],
+        ['校园短片 · 光迹', '/?film=0'],
+        ['实景寻访', '/?compare=p29'],
         ['校园足迹', '/passport151.html'],
         ['四站实景路线', '/trail170.html'],
         ['校园 GIS 工作台', '/gis76.html'],

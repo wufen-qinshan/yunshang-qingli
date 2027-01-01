@@ -27,7 +27,7 @@ def check(browser, mobile):
     try:
         page.goto(BASE + ('/game.html' if mobile else '/'), wait_until='domcontentloaded')
         if not mobile:
-            press(button('游戏'))
+            press(page.get_by_role('link', name='游戏', exact=True))
         lobby = page.get_by_role('dialog', name='校园游戏')
         lobby.wait_for()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -35,7 +35,7 @@ def check(browser, mobile):
             press(button(name))
             expect(lobby.locator('.game-list button')).to_have_count(4)
         press(lobby.locator('.drive-cover'))
-        expect(page).to_have_url(BASE + '/?play=drive')
+        expect(page).to_have_url(BASE + '/campus.html?play=drive')
         road = scene.locator('#road43')
         scene.locator('#road43[data-mode=drive]').wait_for(state='attached')
         scene.locator('#loading').wait_for(state='hidden')

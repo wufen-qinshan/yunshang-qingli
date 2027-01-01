@@ -1,0 +1,36 @@
+/* The outer campus toolbar already includes the school mark and home link. */
+html.in-campus:has(#map) {
+  --top: 46px;
+}
+.in-campus body > header:has(#brand) {
+  padding-inline: clamp(12px, 2vw, 24px);
+  background: #0b2138;
+}
+.in-campus header #brand,
+.in-campus header #brand + nav .back {
+  display: none;
+}
+.in-campus #brand + nav {
+  position: static;
+  transform: none;
+  gap: clamp(12px, 3vw, 30px);
+}
+.in-campus #brand + nav button {
+  font-size: 14px;
+}
+.in-campus #brand + nav .on {
+  color: #ffe0a5;
+}
+.in-campus #brand + nav .on::after {
+  height: 2px;
+  background: currentColor;
+  box-shadow: none;
+}
+/* On desktop the route panel sits on the left, so the door prompt must not
+   inherit the mobile centering transform. */
+@media (min-width: 901px) and (pointer: fine) {
+  .in-campus body.walk27:has(#nav:not([hidden])) #enter {
+    left: 20px;
+    transform: none;
+  }
+}

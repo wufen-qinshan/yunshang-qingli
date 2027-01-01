@@ -23,6 +23,41 @@ type Mode = keyof typeof scenes | '游戏'
 type Tab = (typeof tabs)[number]
 type Me = { verification: boolean; user: Profile | null }
 
+const query = new URLSearchParams(location.search)
+const panels = new Map<string, Tab>([
+  ['route', '路线'],
+  ['explore', '探索'],
+  ['room', '同行'],
+  ['account', '账号'],
+])
+const firstPanel = panels.get(query.get('panel') || '')
+const firstMode: Mode =
+  initialGame && initialGame.id !== 'walk'
+    ? '游戏'
+    : query.get('view') === 'map'
+      ? '俯瞰'
+      : query.get('stroll') === '1'
+        ? '中轴'
+        : '漫游'
+const initialTrip = {
+  origin: places.find((p) => p.id === query.get('from'))?.id || 'p29',
+  destination: places.find((p) => p.id === query.get('to'))?.id || 'p22',
+}
+function firstScene() {
+  if (initialGame) return initialGame.url
+  const params = new URLSearchParams(query)
+  for (const key of ['panel', 'view', 'play']) params.delete(key)
+  // Show the route preview at the same meeting point as a free walk.
+  // The departure button loads the navigation track after confirmation.
+  if (firstPanel === '路线') {
+    params.delete('from')
+    params.delete('to')
+    params.set('place', initialTrip.origin)
+  }
+  if (!params.has('place') && !params.has('from')) params.set('place', 'p29')
+  return (firstMode === '俯瞰' ? '/map.html?' : '/scene.html?') + params
+}
+
 function Chat({
   live,
   login,
@@ -122,15 +157,15 @@ function Chat({
 }
 
 function Campus() {
-  const [tab, setTab] = useState<Tab>('路线')
-  const [expanded, setExpanded] = useState(!initialGame && !matchMedia('(max-width: 760px)').matches)
+  const [tab, setTab] = useState<Tab>(firstPanel || '路线')
+  const [expanded, setExpanded] = useState(!!firstPanel)
   const [lobby, setLobby] = useState(initialPlay === 'lobby')
-  const [src, setSrc] = useState(initialGame?.url || scenes.漫游)
-  const [mode, setMode] = useState<Mode>(initialGame && initialGame.id !== 'walk' ? '游戏' : '漫游')
+  const [src, setSrc] = useState(firstScene)
+  const [mode, setMode] = useState<Mode>(firstMode)
   const [me, setMe] = useState<Me | null>(null)
   const [sessionError, setSessionError] = useState('')
   const [retry, setRetry] = useState(0)
-  const [trip, setTrip] = useState<Trip>({ origin: 'p29', destination: 'p22' })
+  const [trip, setTrip] = useState<Trip>(initialTrip)
   const [route, setRoute] = useState<Route | null>(null)
   const [problem, setProblem] = useState('')
   const [saving, setSaving] = useState(false)
@@ -203,8 +238,10 @@ function Campus() {
   }
   function navigate(next: Mode, url: string) {
     setLobby(false)
-    const game = gameFor(new URL(url, location.origin).search)
-    history.replaceState(null, '', game ? '/?play=' + game.id : '/')
+    const current = new URL(url, location.origin)
+    const game = gameFor(current.search)
+    if (next === '俯瞰') current.searchParams.set('view', 'map')
+    history.replaceState(null, '', '/campus.html' + (game ? '?play=' + game.id : current.search))
     setMode(next)
     if (src === url && live.scene.current) live.scene.current.src = url
     else setSrc(url)
@@ -213,13 +250,8 @@ function Campus() {
   return (
     <main className={expanded ? 'expanded' : ''}>
       <header>
-        <a className="brand" href="/visit.html" title="打开访客站">
-          <svg width="37" height="32" viewBox="0 0 42 32" fill="none" aria-hidden="true">
-            <path d="M1 26 15 4l8 13-5 8-4-7-5 8Z" fill="#abe1d8" />
-            <path d="m19 27 12-20 10 20H32l-2-6-4 6Z" fill="#fff" />
-            <path d="m21 4 4 6 3-6Z" fill="#ffb569" />
-          </svg>
-          云上青理
+        <a className="brand" href="/" title="返回云上青理首页" aria-label="返回首页">
+          <img src="/logo.png" alt="青海理工学院" width="314" height="73" />
         </a>
         <nav aria-label="场景">
           {(Object.keys(scenes) as (keyof typeof scenes)[]).map((name) => (
@@ -369,9 +401,7 @@ function Campus() {
             ))}
         </div>
         <footer>
-          <a href="/visit.html" target="_blank" rel="noopener">
-            原版首页 ↗
-          </a>
+          <a href="/">返回首页</a>
           <a href="/docs" target="_blank" rel="noopener">
             接口文档 ↗
           </a>
@@ -381,7 +411,7 @@ function Campus() {
         <Games
           close={() => {
             setLobby(false)
-            if (location.search === '?play=lobby') history.replaceState(null, '', '/')
+            if (location.search === '?play=lobby') history.replaceState(null, '', '/campus.html')
             live.scene.current?.contentWindow?.focus()
           }}
           launch={(game) => {
@@ -405,8 +435,9 @@ function Campus() {
             if (pathname === '/map.html') setMode('俯瞰')
             if (pathname === '/scene.html' || frame.document.querySelector('script[src="scene.js"]')) {
               const game = gameFor(search)
-              if (game) history.replaceState(null, '', '/?play=' + game.id)
-              else if (!lobby && location.search.startsWith('?play=')) history.replaceState(null, '', '/')
+              if (game) history.replaceState(null, '', '/campus.html?play=' + game.id)
+              else if (!lobby && location.search.startsWith('?play='))
+                history.replaceState(null, '', '/campus.html')
               setMode(game ? '游戏' : search.includes('stroll=1') ? '中轴' : '漫游')
               if (game) frame.focus()
             }
@@ -420,4 +451,4 @@ function Campus() {
 }
 
 if (window === window.top) createRoot(document.getElementById('campus')!).render(<Campus />)
-else location.replace('/visit.html')
+else location.replace('/')

@@ -59,7 +59,17 @@ async function demo() {
   const spec = await (await fetch(base + '/docs-json')).json()
   assert.ok(spec.paths['/api/login'].post && spec.paths['/api/route'].get)
   assert.equal(spec.components.securitySchemes.cookie.name, 'campus_session')
-  for (const path of ['/docs', '/', '/visit.html', '/scene.html', '/workspace.js', '/workspace.css']) {
+  for (const path of [
+    '/docs',
+    '/',
+    '/landing.js',
+    '/landing.css',
+    '/campus.html',
+    '/visit.html',
+    '/scene.html',
+    '/workspace.js',
+    '/workspace.css',
+  ]) {
     const r = await fetch(base + path)
     assert.equal(r.status, 200, path)
     await r.body.cancel()

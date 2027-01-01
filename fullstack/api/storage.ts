@@ -21,7 +21,7 @@ export class Storage implements OnModuleInit, OnModuleDestroy {
     if (!process.env.MYSQL_PASSWORD) throw new Error('Provide MYSQL_PASSWORD')
     await this.cache.connect()
     await this.db.query(`CREATE TABLE IF NOT EXISTS accounts (
-      id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT, email VARCHAR(254) UNIQUE NOT NULL,
+      id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT, email VARCHAR(254) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin UNIQUE NOT NULL,
       name VARCHAR(24) NOT NULL, salt CHAR(32) NOT NULL, password_hash CHAR(64) NOT NULL,
       revision INT UNSIGNED NOT NULL DEFAULT 1, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB`)

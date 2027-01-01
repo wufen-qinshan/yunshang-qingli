@@ -59,7 +59,7 @@ export class Accounts {
     return {id,email,name,saved:rows}
   }
 
-  private async issue(user:Account,res:Response) {
+  private async issue(user:Pick<Account,'id'|'name'|'email'|'revision'>,res:Response) {
     const jti=randomUUID(),sub=String(user.id)
     const token=this.jwt.sign({sub,jti,rev:user.revision})
     await this.store.cache.set('session:'+jti,sub,{EX:ttl})
@@ -108,14 +108,15 @@ export class Accounts {
     if(!name.trim() || !password.trim()) throw new BadRequestException('昵称和密码不能为空')
     const salt=randomBytes(16).toString('hex')
     const verifier=await derive(password,salt)
+    let result:ResultSetHeader
     try {
-      await this.store.db.execute('INSERT INTO accounts(email,name,salt,password_hash) VALUES(?,?,?,?)',
+      [result]=await this.store.db.execute<ResultSetHeader>('INSERT INTO accounts(email,name,salt,password_hash) VALUES(?,?,?,?)',
         [email,name.trim(),salt,verifier.toString('hex')])
     } catch(error) {
       if((error as {code:string}).code==='ER_DUP_ENTRY') throw new ConflictException('该邮箱已注册')
       throw error
     }
-    return this.issue(await this.find(email),res)
+    return this.issue({id:result.insertId,name:name.trim(),email,revision:1},res)
   }
 
   async login(email:string,password:string,res:Response) {

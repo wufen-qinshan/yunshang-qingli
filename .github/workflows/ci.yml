@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [backend, pages]
+        suite: [backend, desktop, touch]
     env:
       CAMPUS_SOFTWARE_RENDERING: '1'
       PYTHONUNBUFFERED: '1'
@@ -79,8 +79,11 @@ jobs:
         run: |
           python server/tests/accounts.py
           python server/tests/account_ui.py
-      - name: Pages guest and six stops
-        if: matrix.suite == 'pages'
-        run: |
-          python server/tests/guest.py
-          python server/tests/axis314.py
+      - name: Pages guest (desktop and touch)
+        if: matrix.suite == 'desktop'
+        run: python server/tests/guest.py
+      - name: Six stops, building entry and replay
+        if: matrix.suite != 'backend'
+        env:
+          CAMPUS_VIEWPORT: ${{ matrix.suite }}
+        run: python server/tests/axis314.py

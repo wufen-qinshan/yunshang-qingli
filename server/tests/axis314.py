@@ -94,7 +94,8 @@ if __name__=='__main__':
             with sync_playwright() as pw:
                 browser=pw.chromium.launch(channel=os.getenv('CAMPUS_BROWSER') or None,
                                            args=['--enable-unsafe-swiftshader','--mute-audio'])
-                for mobile in (False,True):
+                modes = {'desktop': (False,), 'touch': (True,), 'both': (False, True)}
+                for mobile in modes[os.environ.get('CAMPUS_VIEWPORT', 'both')]:
                     verify(browser,base,mobile)
                 browser.close()
         finally:

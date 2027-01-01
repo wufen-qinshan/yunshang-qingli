@@ -90,6 +90,8 @@ async function demo(){
   await delay(250)
   assert.equal(y.messages.filter(m=>m.type==='say').length,1)
   assert.ok(!z.messages.some(m=>['say','gesture'].includes(m.type)))
+  x.send({type:'away'})
+  await y.get('peers',m=>m.zone==='yard'&&m.total===2&&!m.people.length&&y.messages.indexOf(m)>y.messages.findIndex(row=>row.type==='say'))
   await request('logout',{},a.cookie)
   await x.closed(4001)
   assert.equal((await request('me',null,a.cookie)).data.user,null)

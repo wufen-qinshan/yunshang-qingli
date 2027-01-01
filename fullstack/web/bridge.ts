@@ -13,6 +13,9 @@ const world:{
   bubble(id:number,text:string):void; gesture(id:number,name:string):void
 }=crowd(send,()=>{})
 Object.assign(window,{campusLive:world})
+// Discard the previous scene's location even if the next scene has the same spawn point.
+window.addEventListener('pagehide',()=>send({type:'away'}))
+send({type:'away'})
 
 window.addEventListener('message',e=>{
   if(e.origin!==location.origin||e.source!==parent||e.data?.channel!=='campus') return

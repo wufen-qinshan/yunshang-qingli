@@ -94,6 +94,11 @@ export class Rooms implements OnModuleDestroy {
     if(this.clients.get(p.user.id)!==p) return
     const msg=JSON.parse(raw), now=Date.now()
     const {id,name}=p.user
+    if(msg.type==='away'){
+      p.at=undefined
+      p.snapshot=''
+      return
+    }
     if(msg.type==='move' && position(msg.at)){
       if(now-p.moved>=50){p.at=msg.at;p.moved=now}
       return

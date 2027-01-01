@@ -7,6 +7,7 @@ export type Profile = {id:number; email:string; name:string; saved:Trip[]}
 export type Pose = [string,number,number,number,number,boolean,...number[]]
 export type Player = {id:number; name:string; at:Pose}
 export type Outgoing =
+  | {type:'away'}
   | {type:'move'; at:Pose}
   | {type:'gesture'; name:string}
   | {type:'say'; text:string; nonce:string; scope:'room'|'nearby'}

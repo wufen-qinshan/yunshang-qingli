@@ -6,6 +6,7 @@ export async function api<T>(path:string,body?:object,signal?:AbortSignal):Promi
     signal, cache:'no-store',
     ...(body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
   })
+  if(response.status===401 && path!=='login')window.dispatchEvent(new Event('session-ended'))
   const data=await response.json()
   if(!response.ok) throw Error(typeof data.message==='string'?data.message:'请核对输入内容')
   return data
@@ -36,10 +37,15 @@ export function useRoom(open:()=>void,sessionEnded:()=>void){
     function handle(e:MessageEvent){
       if(e.origin!==location.origin||e.source!==scene.current?.contentWindow) return
       if(e.data?.channel==='open-room') handlers.current.open()
-      if(e.data?.channel==='walk' && ['move','gesture'].includes(e.data.event?.type)) send(e.data.event)
+      if(e.data?.channel==='walk' && ['move','gesture','away'].includes(e.data.event?.type)) send(e.data.event)
     }
+    const expired=()=>{setRoom('');handlers.current.sessionEnded()}
+    window.addEventListener('session-ended',expired)
     window.addEventListener('message',handle)
-    return ()=>window.removeEventListener('message',handle)
+    return ()=>{
+      window.removeEventListener('session-ended',expired)
+      window.removeEventListener('message',handle)
+    }
   },[])
   useEffect(()=>{
     setOnline(false);setLines([]);setTotal(0);setNear(0);setUnread(0);setError('')

@@ -13,6 +13,7 @@ server/work/
 server/tools/v300.zip
 server/tools/v300.sha256
 node_modules/
+/fullstack/dist/
 
 /archive/cloud/src/base.webp
 /archive/cloud/src/network.json

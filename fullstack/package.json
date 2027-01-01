@@ -1,0 +1,40 @@
+{
+  "name": "qingli-fullstack",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p web && node build.mjs",
+    "start": "node dist/api/main.js",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.2.16",
+    "@nestjs/core": "11.2.16",
+    "@nestjs/jwt": "11.0.2",
+    "@nestjs/platform-express": "11.2.16",
+    "@nestjs/swagger": "11.4.8",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.15.1",
+    "cookie": "1.1.1",
+    "mysql2": "3.27.0",
+    "nodemailer": "11.4.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "redis": "5.12.5",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.5",
+    "@types/nodemailer": "8.0.2",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/ws": "8.18.2",
+    "esbuild": "0.25.12",
+    "typescript": "5.9.3"
+  }
+}
